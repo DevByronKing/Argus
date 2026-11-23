@@ -1,20 +1,16 @@
 /**
- * Utilitário de Feedback Háptico Multiplataforma (Capacitor Mobile + Web Fallback)
- * Proporciona resposta tátil instantânea no celular ao acertar/errar questões ou virar flashcards.
+ * Utilitário de Feedback Háptico Web (HTML5 Vibration API)
+ * Proporciona resposta tátil no navegador mobile ao acertar/errar questões ou virar flashcards.
  */
-import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
-
 export const nativeHaptics = {
   /**
    * Vibração leve de toque (seleção de alternativas, clique de menu)
    */
   async lightImpact(): Promise<void> {
-    try {
-      await Haptics.impact({ style: ImpactStyle.Light });
-    } catch {
-      if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
         navigator.vibrate(15);
-      }
+      } catch {}
     }
   },
 
@@ -22,12 +18,10 @@ export const nativeHaptics = {
    * Vibração média de impacto (virar flashcard, confirmar resposta)
    */
   async mediumImpact(): Promise<void> {
-    try {
-      await Haptics.impact({ style: ImpactStyle.Medium });
-    } catch {
-      if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
         navigator.vibrate(30);
-      }
+      } catch {}
     }
   },
 
@@ -35,12 +29,10 @@ export const nativeHaptics = {
    * Vibração de sucesso (acerto de questão ou término de simulado)
    */
   async success(): Promise<void> {
-    try {
-      await Haptics.notification({ type: NotificationType.Success });
-    } catch {
-      if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
         navigator.vibrate([20, 50, 40]);
-      }
+      } catch {}
     }
   },
 
@@ -48,12 +40,21 @@ export const nativeHaptics = {
    * Vibração de alerta duplo (erro em pegadinha de banca)
    */
   async warning(): Promise<void> {
-    try {
-      await Haptics.notification({ type: NotificationType.Warning });
-    } catch {
-      if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([60, 40, 60]);
-      }
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate([40, 60, 40]);
+      } catch {}
     }
-  }
+  },
+
+  /**
+   * Vibração de erro (reprovação ou resposta incorreta)
+   */
+  async error(): Promise<void> {
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate([80, 50, 80]);
+      } catch {}
+    }
+  },
 };

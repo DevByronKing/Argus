@@ -75,10 +75,9 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
 
       onSuccess?.();
 
-      // Se a URL de autorização foi retornada, abre em Chrome Custom Tabs / Safari nativo no app mobile ou redireciona na web
-      if (result.url) {
-        const { openNativeBrowserUrl } = await import('@/lib/mobileBridge');
-        await openNativeBrowserUrl(result.url);
+      // Se a URL de autorização foi retornada, redireciona para o provedor OAuth
+      if (result.url && typeof window !== 'undefined') {
+        window.location.href = result.url;
       }
     } catch (err: any) {
       console.error('Erro ao fazer login com Google:', err);
