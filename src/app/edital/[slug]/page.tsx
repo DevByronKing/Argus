@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: EditalPageProps): Promise<Met
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus.app.br';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
   const pageUrl = `${baseUrl}/edital/${edital.slug}`;
 
   return {
@@ -95,6 +95,8 @@ export default async function EditalPublicPage({ params }: EditalPageProps) {
     .filter((item) => item.slug !== edital.slug)
     .slice(0, 4);
 
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
+
   // Schema.org Structured Data (JSON-LD)
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -106,7 +108,7 @@ export default async function EditalPublicPage({ params }: EditalPageProps) {
         provider: {
           '@type': 'Organization',
           name: 'Argus',
-          url: 'https://argus.app.br',
+          url: baseUrl,
         },
         educationalCredentialAwarded: edital.role,
         timeToComplete: 'P6M',

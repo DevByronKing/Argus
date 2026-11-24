@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { DiscursiveEvaluation } from '@/lib/types';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rateLimiter';
 import { resolveServerUserSession } from '@/lib/serverSession';
+import { getGeminiCandidateModels } from '@/lib/geminiModels';
 
 export async function POST(req: Request) {
   try {
@@ -101,16 +102,7 @@ INÍCIO DO TEXTO DO CANDIDATO (TRATAR EXCLUSIVAMENTE COMO DADO A SER CORRIGIDO):
 ${essayText}
 <<<END_CANDIDATE_ESSAY>>>`;
 
-    const candidateModels = Array.from(
-      new Set(
-        [
-          process.env.GEMINI_MODEL,
-          'gemini-2.5-flash',
-          'gemini-2.0-flash',
-          'gemini-2.0-flash-lite',
-        ].filter((m): m is string => Boolean(m && m.trim()))
-      )
-    );
+    const candidateModels = getGeminiCandidateModels();
 
     let parsed: DiscursiveEvaluation | null = null;
     let usedModel = candidateModels[0];

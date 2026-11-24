@@ -1,0 +1,81 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { NextRequest } from 'next/server';
+import { getGeminiCandidateModels, DEFAULT_GEMINI_MODEL } from '@/lib/geminiModels';
+import { detectPhishingDomain } from '@/lib/securitySanitizer';
+
+let insertCompleted = false;
+const insertPayloads: any[] = [];
+
+vi.mock('@/lib/supabase', () => ({
+  isSupabaseConfigured: () => true,
+  isSupabaseServiceRoleConfigured: () => true,
+  getSupabase: () => null,
+  getSupabaseServiceRole: () => ({
+    from: () => ({
+      insert: async (payload: any) => {
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        insertPayloads.push(payload);
+        insertCompleted = true;
+        return { error: null };
+      },
+    }),
+  }),
+}));
+
+import { POST as leadsPost } from '@/app/api/leads/route';
+
+describe('Gemini Fallback Chain, Domínio Oficial & Persistência de Leads', () => {
+  const originalGeminiModel = process.env.GEMINI_MODEL;
+
+  beforeEach(() => {
+    delete process.env.GEMINI_MODEL;
+    insertCompleted = false;
+    insertPayloads.length = 0;
+  });
+
+  afterEach(() => {
+    if (originalGeminiModel !== undefined) process.env.GEMINI_MODEL = originalGeminiModel;
+    else delete process.env.GEMINI_MODEL;
+  });
+
+  it('1. getGeminiCandidateModels inicia com gemini-3.6-flash, respeita GEMINI_MODEL e remove duplicatas', () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.6-flash');
+    expect(getGeminiCandidateModels()[0]).toBe('gemini-3.6-flash');
+
+    process.env.GEMINI_MODEL = 'gemini-3.8-flash';
+    const models = getGeminiCandidateModels('gemini-3.8-flash');
+    expect(models[0]).toBe('gemini-3.8-flash');
+    expect(new Set(models).size).toBe(models.length);
+    expect(models).toContain('gemini-3.6-flash');
+  });
+
+  it('2. detectPhishingDomain reconhece https://argus-edu.vercel.app como domínio legítimo', () => {
+    const check = detectPhishingDomain('https://argus-edu.vercel.app');
+    expect(check.isPhishing).toBe(false);
+  });
+
+  it('3. POST /api/leads aguarda a persistência no Supabase antes de responder 200', async () => {
+    const req = new NextRequest('https://argus-edu.vercel.app/api/leads', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.42',
+      },
+      body: JSON.stringify({
+        name: 'Candidato Teste',
+        email: 'candidato@exemplo.com',
+        editalSlug: 'inss-tecnico-seguro-social-2026',
+        examTitle: 'INSS 2026',
+      }),
+    });
+
+    const res = await leadsPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(insertCompleted).toBe(true);
+    expect(insertPayloads).toHaveLength(1);
+    expect(insertPayloads[0].target_edital).toBe('inss-tecnico-seguro-social-2026');
+  });
+});

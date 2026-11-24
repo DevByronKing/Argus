@@ -43,9 +43,10 @@ export const ReferralProgramModal: React.FC<ReferralProgramModalProps> = ({
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 10);
   const referralCode = `ARGUS-${rawCode || 'ELITE'}`;
+  const defaultAppUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
   const referralLink = typeof window !== 'undefined' 
     ? `${window.location.origin}?ref=${referralCode}` 
-    : `https://argus.app.br?ref=${referralCode}`;
+    : `${defaultAppUrl}?ref=${referralCode}`;
 
   useEffect(() => {
     if (isOpen) {

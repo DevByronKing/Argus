@@ -6,6 +6,7 @@ import {
   buildCopilotPrompt,
   queryGeminiCopilot,
 } from '@/lib/copilot/copilotEngine';
+import { DEFAULT_GEMINI_MODEL } from '@/lib/geminiModels';
 
 export async function POST(req: Request) {
   return measureLatency('/api/copilot', async () => {
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
         process.env.GEMINI_API_KEY ||
         process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
         process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+      const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
       const warName = studentProfile.warName || studentProfile.name || 'Estudante';
       const targetExam =

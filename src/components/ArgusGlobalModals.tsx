@@ -44,10 +44,6 @@ const SeanEllisSurveyModal = dynamic(
   () => import('@/components/SeanEllisSurveyModal').then((m) => m.SeanEllisSurveyModal),
   { ssr: false }
 );
-const MobileAppModal = dynamic(
-  () => import('@/components/MobileAppModal').then((m) => m.MobileAppModal),
-  { ssr: false }
-);
 const FlashChallengeModal = dynamic(
   () => import('@/components/FlashChallengeModal').then((m) => m.FlashChallengeModal),
   { ssr: false }
@@ -91,8 +87,6 @@ interface ArgusGlobalModalsProps {
   setIsProfileModalOpen: (open: boolean) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
-  isMobileModalOpen: boolean;
-  setIsMobileModalOpen: (open: boolean) => void;
   isAdminIngestOpen: boolean;
   setIsAdminIngestOpen: (open: boolean) => void;
   isOnboardingTerminalOpen: boolean;
@@ -139,8 +133,6 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
   setIsProfileModalOpen,
   isAuthModalOpen,
   setIsAuthModalOpen,
-  isMobileModalOpen,
-  setIsMobileModalOpen,
   isAdminIngestOpen,
   setIsAdminIngestOpen,
   isOnboardingTerminalOpen,
@@ -189,11 +181,6 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
-      />
-
-      <MobileAppModal
-        isOpen={isMobileModalOpen}
-        onClose={() => setIsMobileModalOpen(false)}
       />
 
       <AdminQuestionIngestModal

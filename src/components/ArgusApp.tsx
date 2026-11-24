@@ -165,7 +165,6 @@ export function ArgusApp() {
   const [defaultExamId, setDefaultExamId] = useState<string>(INITIAL_EXAMS[0].id);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
 
   // Retenção & Aquisição Viral (Pilar 1 e Pilar 2)
   const [isFlashChallengeOpen, setIsFlashChallengeOpen] = useState(false);
@@ -186,7 +185,6 @@ export function ArgusApp() {
     isSeanEllisSurveyOpen ||
     isProfileModalOpen ||
     isAuthModalOpen ||
-    isMobileModalOpen ||
     isFlashChallengeOpen ||
     isReferralModalOpen
   );
@@ -844,7 +842,6 @@ export function ArgusApp() {
               onOpenSettings={() => setActiveTab('settings')}
               onOpenAdminIngest={() => setIsAdminIngestOpen(true)}
               isServerVerifiedAdmin={isServerVerifiedAdmin}
-              onOpenMobileModal={() => setIsMobileModalOpen(true)}
               onOpenFlashChallenge={() => setIsFlashChallengeOpen(true)}
               onOpenReferral={() => setIsReferralModalOpen(true)}
             />
@@ -1195,8 +1192,6 @@ export function ArgusApp() {
         setIsProfileModalOpen={setIsProfileModalOpen}
         isAuthModalOpen={isAuthModalOpen}
         setIsAuthModalOpen={setIsAuthModalOpen}
-        isMobileModalOpen={isMobileModalOpen}
-        setIsMobileModalOpen={setIsMobileModalOpen}
         isAdminIngestOpen={isAdminIngestOpen}
         setIsAdminIngestOpen={setIsAdminIngestOpen}
         isOnboardingTerminalOpen={isOnboardingTerminalOpen}

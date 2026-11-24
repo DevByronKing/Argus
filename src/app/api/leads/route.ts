@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { getSupabaseServiceRole, isSupabaseConfigured } from '@/lib/supabase';
 import { getEditalBySlug } from '@/lib/editaisCatalog';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimiter';
 import { inspectSafeInput } from '@/lib/securitySanitizer';
@@ -89,23 +89,25 @@ export async function POST(req: NextRequest) {
     // 1. Armazenamento em memória
     globalLeads.push(lead);
 
-    // 2. Persistência no Supabase (se configurado)
+    // 2. Persistência no Supabase (aguardada em Serverless para não abortar antes de gravar)
     if (isSupabaseConfigured()) {
-      const client = getSupabase();
+      const client = getSupabaseServiceRole();
       if (client) {
-        client
-          .from('leads')
-          .insert({
+        try {
+          const { error } = await client.from('leads').insert({
             id: lead.id,
             name: lead.name,
             email: lead.email,
             phone: lead.phone,
             target_edital: lead.editalSlug,
             created_at: lead.createdAt,
-          })
-          .then(({ error }: any) => {
-            if (error) console.warn('Aviso Supabase (leads insert):', error.message);
           });
+          if (error) {
+            console.warn('Aviso Supabase (leads insert):', error.message);
+          }
+        } catch (dbErr: any) {
+          console.warn('Aviso Supabase (leads insert exception):', dbErr?.message || dbErr);
+        }
       }
     }
 
@@ -135,6 +137,32 @@ export async function GET(req: NextRequest) {
   const adminCheck = await assertServerAdmin(req, '/api/leads');
 
   if (adminCheck.authorized) {
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseServiceRole();
+      if (client) {
+        try {
+          const { data, error, count } = await client
+            .from('leads')
+            .select('id, name, email, phone, target_edital, created_at', { count: 'exact' })
+            .order('created_at', { ascending: false })
+            .limit(50);
+
+          if (!error && Array.isArray(data)) {
+            return NextResponse.json({
+              success: true,
+              totalLeads: typeof count === 'number' ? count : data.length,
+              leads: data,
+            });
+          }
+          if (error) {
+            console.warn('Aviso Supabase (leads select):', error.message);
+          }
+        } catch (dbErr: any) {
+          console.warn('Aviso Supabase (leads select exception):', dbErr?.message || dbErr);
+        }
+      }
+    }
+
     return NextResponse.json({
       success: true,
       totalLeads: globalLeads.length,

@@ -25,7 +25,6 @@ import {
   ChevronDown,
   ExternalLink,
   BookCheck,
-  Smartphone,
   Microscope,
   Layers,
   Database,
@@ -41,7 +40,6 @@ import {
 } from 'lucide-react';
 import { SubscriptionPlan, StudentProfile } from '@/lib/types';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
-import { MobileAppModal } from './MobileAppModal';
 import { BrandLogo } from './BrandLogo';
 import { GoogleIcon } from './GoogleSignInButton';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -67,7 +65,6 @@ interface NavbarProps {
   onOpenAdminIngest?: () => void;
   isServerVerifiedAdmin?: boolean;
   onOpenSettings?: () => void;
-  onOpenMobileModal?: () => void;
   onOpenFlashChallenge?: () => void;
   onOpenReferral?: () => void;
   navMode?: 'sidebar' | 'megamenu' | 'dock';
@@ -92,14 +89,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAdminIngest,
   isServerVerifiedAdmin = false,
   onOpenSettings,
-  onOpenMobileModal,
   onOpenFlashChallenge,
   onOpenReferral,
   navMode = 'dock',
   setNavMode,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [openPillar, setOpenPillar] = useState<string | null>(null);
@@ -862,14 +857,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         onOpenPricing={onOpenPricing}
         onTabClick={handleTabClick}
       />
-
-      {/* Modal de Onboarding Multimodal (fallback local se não controlado pelo pai) */}
-      {!onOpenMobileModal && (
-        <MobileAppModal 
-          isOpen={isMobileModalOpen} 
-          onClose={() => setIsMobileModalOpen(false)} 
-        />
-      )}
     </>
   );
 };

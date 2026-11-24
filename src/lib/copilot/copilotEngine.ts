@@ -5,6 +5,7 @@ import {
   INITIAL_EXAMS,
 } from '@/lib/mockData';
 import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
+import { getGeminiCandidateModels } from '@/lib/geminiModels';
 
 const ALL_QUESTIONS = Array.from(
   new Map([...MOCK_QUESTIONS, ...ALL_OFFICIAL_QUESTIONS].map((q) => [q.id, q])).values()
@@ -124,17 +125,7 @@ export async function queryGeminiCopilot(
   model: string,
   prompt: string
 ): Promise<CopilotAnswer | null> {
-  const candidateModels = Array.from(
-    new Set(
-      [
-        model,
-        'gemini-2.5-flash',
-        'gemini-2.0-flash',
-        'gemini-2.0-flash-lite',
-        'gemini-1.5-flash-latest',
-      ].filter((m): m is string => Boolean(m && m.trim()))
-    )
-  );
+  const candidateModels = getGeminiCandidateModels(model);
 
   for (const candidateModel of candidateModels) {
     const controller = new AbortController();

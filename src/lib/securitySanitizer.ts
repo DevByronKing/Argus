@@ -309,7 +309,7 @@ export function detectPromptInjection(prompt: string): boolean {
 // 7. PHISHING & DOMÍNIOS HOMÓGRAFOS (PUNYCODE / SPOOFING)
 // ============================================================================
 
-const LEGITIMATE_ARGUS_DOMAINS = ['argus.app.br', 'argus.ia', 'localhost'];
+const LEGITIMATE_ARGUS_DOMAINS = ['argus-edu.vercel.app', 'argus.app.br', 'argus.ia', 'localhost'];
 
 // Caracteres cirílicos e substitutos visuais comumente usados em ataques homógrafos
 const HOMOGLYPH_CYRILLIC_PATTERN = /[\u0400-\u04FF]/;

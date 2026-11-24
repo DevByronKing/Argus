@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ExamNotice, ExamSubject } from '@/lib/types';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimiter';
+import { getGeminiCandidateModels } from '@/lib/geminiModels';
 
 const generateBackendSyllabus = (title: string, role: string, banca: string, rawText: string = ''): ExamSubject[] => {
   const combined = `${title} ${role} ${rawText}`.toLowerCase();
@@ -204,11 +205,10 @@ export async function POST(req: Request) {
 
     let subjects: ExamSubject[] = [];
     const apiKey = process.env.GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+    let usedGeminiModel: string | null = null;
 
     if (apiKey && editalText.trim().length > 100) {
-      try {
-        const prompt = `
+      const prompt = `
 Você é o Analisador de Editais do Argus.
 Extraia e estruture o conteúdo programático (edital verticalizado) a partir do texto do edital:
 Título: "${examTitle}" | Cargo: "${role}" | Banca: "${banca}"
@@ -239,40 +239,50 @@ Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato:
   }
 ]
 `;
+      const candidateModels = getGeminiCandidateModels();
+
+      for (const model of candidateModels) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.1,
+                  maxOutputTokens: 2000,
+                  responseMimeType: 'application/json',
+                },
+              }),
+            }
+          );
 
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                temperature: 0.1,
-                maxOutputTokens: 2000,
-                responseMimeType: 'application/json',
-              },
-            }),
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            console.warn(`Gemini edital model ${model} returned ${response.status}`);
+            continue;
           }
-        );
 
-        clearTimeout(timeoutId);
-
-        if (response.ok) {
           const data = await response.json();
           const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawText) {
-            const parsed = JSON.parse(rawText);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              subjects = parsed;
-            }
+          if (!rawText) continue;
+
+          const parsed = JSON.parse(rawText);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            subjects = parsed;
+            usedGeminiModel = model;
+            break;
           }
+        } catch (geminiErr) {
+          clearTimeout(timeoutId);
+          console.warn(`Fallback modelo edital (${model}):`, geminiErr);
         }
-      } catch (geminiErr) {
-        console.warn('Fallback para gerador heurístico de edital:', geminiErr);
       }
     }
 
@@ -300,7 +310,7 @@ Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato:
       success: true, 
       data: parsedNotice,
       processedOnServer: true,
-      source: subjects.length > 0 && apiKey && editalText.length > 100 ? 'gemini_2.0_flash' : 'heuristica_banca',
+      source: usedGeminiModel || 'heuristica_banca',
       message: 'Edital verticalizado com sucesso no backend!'
     });
   } catch (error: any) {

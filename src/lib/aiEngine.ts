@@ -5,6 +5,7 @@
 
 // Architecture and SDD/TDD guardrails validated via AI Agents (see .agents/skills/sdd-tdd-guardrails-agent-rules)
 import { getSupabase, isSupabaseConfigured } from './supabase';
+import { getGeminiCandidateModels } from './geminiModels';
 import { SubscriptionPlan } from './types';
 
 export interface LegalDiagnosticRequest {
@@ -188,9 +189,6 @@ export class AIEngine {
     }
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), this.TIMEOUT_MS);
-
       const prompt = `
 Você é o Copiloto Jurídico do Argus especializado na banca ${req.banca}.
 Analise a resolução do aluno:
@@ -221,35 +219,55 @@ Responda ESTRITAMENTE em formato JSON com as chaves:
 }
 `;
 
-      const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.1, // temperatura mínima para eliminar alucinação
-              maxOutputTokens: 350, // Cota de saída estrita para controle de custos
-              responseMimeType: 'application/json',
-            },
-          }),
+      const candidateModels = getGeminiCandidateModels();
+      let rawText: string | undefined;
+      let lastError: Error | null = null;
+
+      for (const model of candidateModels) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), this.TIMEOUT_MS);
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.1, // temperatura mínima para eliminar alucinação
+                  maxOutputTokens: 350, // Cota de saída estrita para controle de custos
+                  responseMimeType: 'application/json',
+                },
+              }),
+            }
+          );
+
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            lastError = new Error(`Gemini API (${model}) retornou status HTTP ${response.status}`);
+            continue;
+          }
+
+          const data = await response.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!candidateText) {
+            lastError = new Error(`Resposta vazia da API do Gemini (${model})`);
+            continue;
+          }
+
+          rawText = candidateText;
+          break;
+        } catch (modelErr: any) {
+          clearTimeout(timeoutId);
+          lastError = modelErr instanceof Error ? modelErr : new Error(String(modelErr));
         }
-      );
-
-      clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        throw new Error(`Gemini API retornou status HTTP ${response.status}`);
       }
 
-      const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
       if (!rawText) {
-        throw new Error('Resposta vazia da API do Gemini');
+        throw lastError || new Error('Nenhum modelo Gemini respondeu');
       }
 
       const parsed = JSON.parse(rawText);
