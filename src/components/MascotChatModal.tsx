@@ -173,7 +173,7 @@ export const MascotChatModal: React.FC<MascotChatModalProps> = ({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-indigo-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-indigo-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
         
         {/* Header do Copiloto */}
         <div className="p-4 sm:p-5 bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/50 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 border-b border-slate-200 dark:border-indigo-500/20 flex items-center justify-between">

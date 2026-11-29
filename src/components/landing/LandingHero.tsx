@@ -251,8 +251,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#E2E8F0_1px,transparent_1px),linear-gradient(to_bottom,#E2E8F0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1E293B_1px,transparent_1px),linear-gradient(to_bottom,#1E293B_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_70%,transparent_100%)] opacity-40" />
 
         {/* Luminous Glow Auras */}
-        <div className="absolute -top-24 left-1/4 w-[600px] h-[400px] bg-gradient-to-tr from-indigo-500/25 via-blue-500/20 to-emerald-400/20 rounded-full blur-[110px] dark:from-indigo-600/35 dark:via-blue-600/25 dark:to-emerald-500/20" />
-        <div className="absolute top-36 right-10 w-[450px] h-[450px] bg-emerald-500/15 rounded-full blur-[100px] dark:bg-emerald-600/20" />
+        <div className="absolute -top-24 left-1/4 w-[min(600px,100vw)] h-[320px] sm:h-[400px] bg-gradient-to-tr from-indigo-500/25 via-blue-500/20 to-emerald-400/20 rounded-full blur-[110px] dark:from-indigo-600/35 dark:via-blue-600/25 dark:to-emerald-500/20" />
+        <div className="absolute top-36 right-10 w-[min(450px,90vw)] h-[360px] sm:h-[450px] bg-emerald-500/15 rounded-full blur-[100px] dark:bg-emerald-600/20" />
       </div>
 
       <section className="relative pt-6 sm:pt-10 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -313,11 +313,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 onClick={() => {
                   analytics.track('cta_clicked', {
                     location: 'landing_hero_primary',
-                    cta_label: 'Fazer Diagnóstico Grátis',
+                    cta_label: 'Desarmar Meu Edital',
                   });
                   onStartEdital();
                 }}
-                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-black text-sm sm:text-base shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2.5 transition-all transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[48px] px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-black text-sm sm:text-base shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2.5 transition-all transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <BrainCircuit className="w-5 h-5 text-emerald-300 shrink-0" />
                 <span>Desarmar Meu Edital</span>
@@ -337,7 +337,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     onOpenPricing();
                   }
                 }}
-                className="px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[48px] px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-slate-900 dark:text-slate-100 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Zap className="w-4 h-4 text-amber-500 shrink-0" />
                 <span>Ver Planos &amp; Preços</span>

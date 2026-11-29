@@ -121,7 +121,7 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
   };
 
   const planName = 
-    selectedPlan === 'lancamento' ? 'Oferta Fechada: Passe Até a Prova (200 Vagas)' :
+    selectedPlan === 'lancamento' ? 'Oferta de Lançamento: Passe Até a Prova' :
     selectedPlan === 'black' ? 'Plano BLACK VITALÍCIO (Até a Posse)' :
     selectedPlan === 'elite' ? 'Plano ELITE VIP' : 'Plano PRO';
 
@@ -430,12 +430,12 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-orange-700 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm">
-                      <Flame className="w-3 h-3 fill-current" /> Lote 1 • Exclusivo 200 Vagas
+                      <Flame className="w-3 h-3 fill-current" /> Lote 1 • Acesso Fundador
                     </span>
                     <span className="text-xs text-orange-600 dark:text-orange-400 font-extrabold">
-                      Restam apenas 38 vagas
+                      Condição de lançamento
                     </span>
                   </div>
                   {selectedPlan === 'lancamento' && <CheckCircle2 className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0" />}
@@ -470,7 +470,7 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                         try { localStorage.setItem('argus_target_exam', e.target.value); } catch {}
                       }}
                       aria-label="Concurso vinculado ao Passe de R$ 97"
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-orange-300 dark:border-orange-500/40 text-slate-900 dark:text-white font-bold text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer shadow-sm"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-orange-300 dark:border-orange-500/40 text-slate-900 dark:text-white font-bold text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer shadow-sm"
                     >
                       <optgroup label="🟢 Editais Abertos / Publicados">
                         {groupedExams.publicado.map((exam) => (

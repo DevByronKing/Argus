@@ -443,34 +443,36 @@ html.light .glass-input {
   color: #0f172a;
 }
 
-/* Inputs e textareas legíveis no Modo Claro */
-html.light input,
-html.light textarea,
-html.light select {
+/* Inputs e textareas legíveis no Modo Claro (preservando ilhas .preserve-dark) */
+html.light input:not(.preserve-dark *),
+html.light textarea:not(.preserve-dark *),
+html.light select:not(.preserve-dark *) {
   color: #0f172a !important;
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
 
-html.light input::placeholder,
-html.light textarea::placeholder {
+html.light input:not(.preserve-dark *)::placeholder,
+html.light textarea:not(.preserve-dark *)::placeholder {
   color: #94a3b8 !important;
 }
 
-/* Inversão inteligente de cards com fundos escuros fixos para Modo Claro */
-html.light .bg-\[\#11182c\],
-html.light .bg-\[\#111726\],
-html.light .bg-\[\#0d1322\],
-html.light .bg-\[\#0a0f1d\],
-html.light .bg-\[\#161F33\],
-html.light .bg-\[\#16203a\],
-html.light .bg-\[\#0e1424\],
-html.light .bg-\[\#0c1322\],
-html.light .bg-\[\#0c1222\],
-html.light .bg-\[\#080C14\],
-html.light .bg-\[\#080c14\],
-html.light .bg-\[\#090D16\],
-html.light .bg-\[\#090d16\] {
+/* Inversão inteligente de cards com fundos escuros fixos para Modo Claro (exceto .preserve-dark) */
+html.light :is(
+  .bg-\[\#11182c\],
+  .bg-\[\#111726\],
+  .bg-\[\#0d1322\],
+  .bg-\[\#0a0f1d\],
+  .bg-\[\#161F33\],
+  .bg-\[\#16203a\],
+  .bg-\[\#0e1424\],
+  .bg-\[\#0c1322\],
+  .bg-\[\#0c1222\],
+  .bg-\[\#080C14\],
+  .bg-\[\#080c14\],
+  .bg-\[\#090D16\],
+  .bg-\[\#090d16\]
+):not(.preserve-dark):not(.preserve-dark *) {
   background-color: rgba(255, 255, 255, 0.92) !important;
   border-color: rgba(226, 232, 240, 0.95) !important;
   box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06) !important;

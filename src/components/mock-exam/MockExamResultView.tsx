@@ -232,8 +232,12 @@ export const MockExamResultView: React.FC<MockExamResultViewProps> = ({
           <span>Desempenho Discriminado por Disciplina</span>
         </h3>
 
+        <p className="sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+          Deslize horizontalmente para ver todas as colunas →
+        </p>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left text-slate-600 dark:text-slate-300">
+          <table className="w-full min-w-[520px] text-xs text-left text-slate-600 dark:text-slate-300">
             <thead className="bg-slate-50 dark:bg-dark-surface text-slate-500 dark:text-slate-400 uppercase text-[10px] font-bold border-b border-slate-200 dark:border-white/10">
               <tr>
                 <th className="p-3">Disciplina</th>

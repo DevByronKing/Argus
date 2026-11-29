@@ -282,10 +282,10 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-black tracking-wider uppercase flex items-center gap-1.5 shadow-sm">
                 <Flame className="w-3.5 h-3.5 fill-current text-yellow-300" />
-                Lote 1 Exclusivo • Primeiros 200 Alunos
+                Lote 1 • Acesso Fundador
               </span>
               <span className="text-xs text-yellow-200 font-extrabold bg-black/20 px-2.5 py-0.5 rounded-full">
-                Restam apenas 38 vagas
+                Condição de Lançamento
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
@@ -313,7 +313,7 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
                     try { localStorage.setItem('argus_target_exam', e.target.value); } catch {}
                   }}
                   aria-label="Selecione o concurso para o Passe de R$ 97"
-                  className="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-md border-2 border-yellow-300 focus:outline-none focus:ring-2 focus:ring-white cursor-pointer"
+                  className="w-full min-h-[44px] appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-base sm:text-xs shadow-md border-2 border-yellow-300 focus:outline-none focus:ring-2 focus:ring-white cursor-pointer"
                 >
                   <optgroup label="🟢 Editais Abertos / Publicados">
                     {groupedExams.publicado.map((exam) => (
@@ -351,11 +351,8 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
                 <span>Vinculado exclusivamente a este edital. Para todos os editais, escolha o Plano PRO, ELITE ou BLACK.</span>
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-bold pt-1 text-orange-200">
-              <div className="w-48 bg-black/30 rounded-full h-2.5 overflow-hidden border border-white/20">
-                <div className="bg-yellow-300 h-full rounded-full transition-all duration-1000" style={{ width: '81%' }} />
-              </div>
-              <span>162 / 200 alunos matriculados</span>
+            <div className="flex items-center gap-2 text-xs font-bold pt-1 text-orange-100">
+              <span>✓ Acesso imediato via Pix ou Cartão • Garantia incondicional de 7 dias</span>
             </div>
           </div>
 
@@ -567,20 +564,81 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       </div>
 
       {/* Tabela de Comparação Completa */}
-      <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-white/10 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
+      <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-white/10 rounded-3xl p-5 sm:p-10 shadow-sm space-y-6">
         <div>
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
             Comparativo Completo dos 4 Planos
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Mais de 20 funcionalidades detalhadas para você comparar lado a lado:
           </p>
-          <p className="text-[11px] text-indigo-600 dark:text-indigo-400 sm:hidden font-bold flex items-center gap-1 pt-1">
-            👉 Deslize para o lado para comparar todas as colunas
-          </p>
         </div>
 
-        <div className="overflow-x-auto no-scrollbar max-w-full">
+        {/* Visualização Mobile Empilhada (< md) */}
+        <div className="md:hidden space-y-5">
+          {comparisonMatrix.map((cat, catIdx) => (
+            <div key={catIdx} className="space-y-3">
+              <h3 className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/70">
+                {cat.category}
+              </h3>
+              <div className="space-y-2.5">
+                {cat.items.map((item, itemIdx) => (
+                  <div
+                    key={itemIdx}
+                    className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-white/[0.02] space-y-2.5"
+                  >
+                    <p className="text-xs font-extrabold text-slate-900 dark:text-white">{item.name}</p>
+                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5 flex flex-col gap-0.5">
+                        <span className="text-[10px] font-black uppercase text-orange-600 dark:text-orange-400">Passe R$ 97</span>
+                        <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                          {typeof item.aspirante === 'boolean' ? (
+                            item.aspirante ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />
+                          ) : (
+                            item.aspirante
+                          )}
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5 flex flex-col gap-0.5">
+                        <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400">PRO</span>
+                        <span className="font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                          {typeof item.pro === 'boolean' ? (
+                            item.pro ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />
+                          ) : (
+                            item.pro
+                          )}
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5 flex flex-col gap-0.5">
+                        <span className="text-[10px] font-black uppercase text-amber-600 dark:text-amber-400">ELITE VIP</span>
+                        <span className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                          {typeof item.elite === 'boolean' ? (
+                            item.elite ? <Check className="w-3.5 h-3.5 text-amber-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />
+                          ) : (
+                            item.elite
+                          )}
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 flex flex-col gap-0.5">
+                        <span className="text-[10px] font-black uppercase text-amber-600 dark:text-amber-300">👑 BLACK</span>
+                        <span className="font-black text-amber-600 dark:text-amber-300 flex items-center gap-1">
+                          {typeof (item as any).black === 'boolean' ? (
+                            (item as any).black ? <Check className="w-3.5 h-3.5 text-amber-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />
+                          ) : (
+                            (item as any).black
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tabela Desktop / Tablet (>= md) */}
+        <div className="hidden md:block overflow-x-auto no-scrollbar max-w-full">
           <table className="w-full text-left text-xs min-w-[600px]">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-black">

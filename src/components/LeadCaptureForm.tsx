@@ -122,6 +122,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // Impressão / PDF
@@ -130,7 +131,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
   };
 
   return (
-    <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-b from-[#141b30] to-[#0d1322] border border-indigo-500/30 shadow-2xl relative overflow-hidden glow-brand">
+    <div className="preserve-dark p-5 sm:p-7 rounded-3xl bg-gradient-to-b from-[#141b30] to-[#0d1322] border border-indigo-500/30 shadow-2xl relative overflow-hidden glow-brand">
       <div className="absolute top-0 right-0 w-36 h-36 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
 
       {isSubmitted ? (
@@ -140,9 +141,9 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
           </div>
 
           <div>
-            <h3 className="text-xl font-black text-slate-900 dark:text-white">Material Liberado com Sucesso!</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-              Olá, <strong className="text-emerald-400">{name.split(' ')[0]}</strong>! Seu edital esquematizado para <strong className="text-slate-900 dark:text-white">{edital.institution}</strong> está pronto.
+            <h3 className="text-xl font-black text-white">Material Liberado com Sucesso!</h3>
+            <p className="text-xs text-slate-300 mt-1">
+              Olá, <strong className="text-emerald-400">{name.split(' ')[0]}</strong>! Seu edital esquematizado para <strong className="text-white">{edital.institution}</strong> está pronto.
             </p>
           </div>
 
@@ -150,7 +151,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
           <div className="space-y-2.5 pt-2">
             <button
               onClick={handleDownloadCSV}
-              className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs tracking-wide uppercase shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs tracking-wide uppercase shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Baixar Planilha Excel / CSV (.csv)</span>
@@ -158,7 +159,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
 
             <button
               onClick={handlePrint}
-              className="w-full py-3 px-4 rounded-xl bg-white dark:bg-dark-card hover:bg-slate-50 dark:hover:bg-dark-hover border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4 text-cyan-400" />
               <span>Salvar em PDF ou Imprimir</span>
@@ -167,7 +168,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
             <div className="pt-2">
               <a
                 href={`/?edital=${edital.slug}&tab=edital`}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white font-black text-xs tracking-wider uppercase shadow-xl shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all"
+                className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white font-black text-xs tracking-wider uppercase shadow-xl shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all"
               >
                 <Sparkles className="w-4 h-4 text-yellow-300 animate-pulse" />
                 <span>Iniciar Estudos com IA na Plataforma</span>
@@ -176,8 +177,8 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Você também pode acessar o simulador de questões da banca <strong>{edital.banca}</strong> sem custo.
+          <p className="text-[11px] text-slate-300">
+            Conheça os planos do Argus para treinar questões comentadas e redações da banca <strong>{edital.banca}</strong> com IA.
           </p>
         </div>
       ) : (
@@ -187,10 +188,10 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
             <span>Download 100% Gratuito</span>
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-1.5 leading-snug">
+          <h3 className="text-xl sm:text-2xl font-black text-white mb-1.5 leading-snug">
             Baixe o Edital Verticalizado
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">
+          <p className="text-xs text-slate-300 mb-5 leading-relaxed">
             Receba a planilha oficial com todos os tópicos, incidência estatística da banca <strong>{edital.banca}</strong> e colunas de controle de revisões espaçadas.
           </p>
 
@@ -202,51 +203,51 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1">
+              <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
                 Seu Nome Completo
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 pointer-events-none" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   required
                   placeholder="Ex: Lucas Barbosa"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090D16] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090D16] border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-400 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1">
+              <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
                 Seu Melhor E-mail
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 pointer-events-none" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="email"
                   required
                   placeholder="seu.email@exemplo.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090D16] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090D16] border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-400 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider block mb-1">
+              <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
                 WhatsApp (com DDD)
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 pointer-events-none" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="tel"
                   placeholder="(11) 99999-9999"
                   value={phone}
                   onChange={handlePhoneChange}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090D16] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors font-mono"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090D16] border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-400 transition-colors font-mono"
                 />
               </div>
             </div>
@@ -254,7 +255,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-black text-xs tracking-wider uppercase shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 mt-2 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-black text-xs tracking-wider uppercase shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -270,7 +271,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ edital }) => {
             </button>
           </form>
 
-          <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-center gap-2 text-[11px] text-slate-300">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>Sem spam. Seus dados estão 100% seguros com criptografia.</span>
           </div>

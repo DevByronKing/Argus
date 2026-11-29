@@ -294,8 +294,12 @@ Este comprovante é válido como recibo de prestação de serviços.
           </p>
         </div>
 
+        <p className="sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+          Deslize horizontalmente para ver todas as colunas →
+        </p>
+
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[520px] text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-black tracking-wider">
                 <th className="py-3 px-4">Data</th>

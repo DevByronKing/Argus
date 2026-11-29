@@ -799,16 +799,16 @@ export function ArgusApp() {
   const pendingMistakesCount = mistakes.filter((m) => !m.isOvercome).length;
 
   return (
-    <div className={`min-h-screen flex flex-col items-center w-full selection:bg-blue-500/25 selection:text-blue-900 dark:selection:bg-blue-500/30 dark:selection:text-blue-100 transition-colors duration-300 relative overflow-x-hidden ${
+    <div className={`min-h-[100dvh] flex flex-col items-center w-full selection:bg-blue-500/25 selection:text-blue-900 dark:selection:bg-blue-500/30 dark:selection:text-blue-100 transition-colors duration-300 relative overflow-x-hidden ${
       theme === 'light' ? 'app-bg-light text-slate-900' : 'app-bg-dark text-slate-100'
     }`}>
       {/* Ambient Background Glow Mesh Layer (Visível em ambos os modos) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden w-full h-full">
         {theme === 'dark' ? (
           <>
-            <div className="absolute -top-32 -left-32 w-[650px] h-[650px] rounded-full bg-blue-600/18 blur-[140px] animate-pulse-slow" />
-            <div className="absolute top-10 -right-32 w-[600px] h-[600px] rounded-full bg-cyan-500/12 blur-[150px]" />
-            <div className="absolute bottom-10 left-1/3 w-[700px] h-[500px] rounded-full bg-emerald-600/10 blur-[160px]" />
+            <div className="absolute -top-32 -left-32 w-[min(650px,100vw)] h-[min(650px,100vw)] rounded-full bg-blue-600/18 blur-[140px] animate-pulse-slow" />
+            <div className="absolute top-10 -right-32 w-[min(600px,100vw)] h-[min(600px,100vw)] rounded-full bg-cyan-500/12 blur-[150px]" />
+            <div className="absolute bottom-10 left-1/3 w-[min(700px,100vw)] h-[min(500px,80vw)] rounded-full bg-emerald-600/10 blur-[160px]" />
             <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
           </>
         ) : (

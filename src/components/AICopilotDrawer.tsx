@@ -259,7 +259,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
   return (
     <aside 
       aria-label="Copiloto de estudos"
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[80] w-[94vw] sm:w-[450px] md:w-[480px] h-[640px] max-h-[85vh] bg-white/98 dark:bg-[#0c1427]/98 border border-slate-200 dark:border-indigo-500/30 rounded-3xl shadow-2xl shadow-slate-900/20 dark:shadow-black/80 flex flex-col backdrop-blur-2xl animate-slideUp overflow-hidden"
+      className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[80] w-auto sm:w-[450px] md:w-[480px] h-[min(640px,85dvh)] max-h-[85dvh] bg-white/98 dark:bg-[#0c1427]/98 border border-slate-200 dark:border-indigo-500/30 rounded-3xl shadow-2xl shadow-slate-900/20 dark:shadow-black/80 flex flex-col backdrop-blur-2xl animate-slideUp overflow-hidden"
     >
       {/* Companion Header */}
       <div className="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/40 dark:from-indigo-950/40 dark:via-[#0c1427] dark:to-slate-900/40 shrink-0">
@@ -289,7 +289,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
           <button
             onClick={() => setIsMinimized(true)}
             aria-label="Minimizar copiloto"
-            className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-all cursor-pointer"
+            className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-all cursor-pointer"
             title="Minimizar para pílula flutuante"
           >
             <Minus className="w-4 h-4" />
@@ -297,7 +297,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
           <button
             onClick={onClose}
             aria-label="Fechar copiloto"
-            className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-all cursor-pointer"
+            className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-all cursor-pointer"
             title="Fechar"
           >
             <X className="w-4 h-4" />

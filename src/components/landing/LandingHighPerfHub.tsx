@@ -238,17 +238,20 @@ export const LandingHighPerfHub: React.FC<LandingHighPerfHubProps> = ({ onNaviga
 
               {/* Live Interactive Heatmap Preview */}
               <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 space-y-4">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     Atividade de Resolução Diária (Simulado & Discursivas)
                   </span>
                   <span className="text-[11px] text-slate-400 font-mono">140 dias monitorados</span>
                 </div>
 
                 {/* Heatmap Grid */}
+                <p className="sm:hidden text-[10px] text-slate-400 font-semibold">
+                  Deslize horizontalmente →
+                </p>
                 <div className="overflow-x-auto pb-1">
-                  <div className="flex gap-1 min-w-[340px]">
+                  <div className="flex gap-1 min-w-[300px]">
                     {Array.from({ length: heatmapWeeks }).map((_, w) => (
                       <div key={w} className="flex flex-col gap-1 flex-1">
                         {Array.from({ length: heatmapDays }).map((_, d) => (

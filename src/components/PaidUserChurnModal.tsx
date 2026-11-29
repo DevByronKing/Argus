@@ -183,7 +183,7 @@ export const PaidUserChurnModal: React.FC<PaidUserChurnModalProps> = ({
           </div>
         )}
 
-        <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-1">
+        <div className="space-y-5 max-h-[60dvh] overflow-y-auto pr-1">
           
           {/* PASSO 1: QUAL MÓDULO FALHOU? */}
           <div className="space-y-2">

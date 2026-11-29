@@ -69,6 +69,8 @@ export default function AdminPortalPage() {
   const [betaWarning, setBetaWarning] = useState<string | null>(null);
   const [leadsList, setLeadsList] = useState<LeadAdminItem[]>([]);
   const [leadsTotal, setLeadsTotal] = useState(0);
+  const [leadsSource, setLeadsSource] = useState<'supabase' | 'memory' | null>(null);
+  const [leadsWarning, setLeadsWarning] = useState<string | null>(null);
 
   const [betaEmailInput, setBetaEmailInput] = useState('');
   const [betaPlanInput, setBetaPlanInput] = useState<'lancamento' | 'pro' | 'elite' | 'black'>('pro');
@@ -142,6 +144,8 @@ export default function AdminPortalPage() {
         if (leadsRes.ok && leadsData.success) {
           setLeadsList(Array.isArray(leadsData.leads) ? leadsData.leads : []);
           setLeadsTotal(typeof leadsData.totalLeads === 'number' ? leadsData.totalLeads : 0);
+          setLeadsSource(leadsData.source === 'supabase' || leadsData.source === 'memory' ? leadsData.source : null);
+          setLeadsWarning(leadsData.warning || null);
         }
       } catch {
         setIsAuthorized(false);
@@ -500,15 +504,31 @@ export default function AdminPortalPage() {
 
             {/* Leads SEO Capturados */}
             <div className="rounded-3xl bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 overflow-hidden">
-              <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Mail className="w-4 h-4 text-cyan-500" />
                   <h2 className="text-sm font-black">Leads SEO Capturados (`public.leads`)</h2>
+                  {leadsSource && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                        leadsSource === 'supabase'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                      }`}
+                    >
+                      {leadsSource === 'supabase' ? 'Supabase' : 'Memória'}
+                    </span>
+                  )}
                 </div>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                   Total: {leadsTotal}
                 </span>
               </div>
+              {leadsWarning && (
+                <div className="mx-5 sm:mx-6 mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-200">
+                  {leadsWarning}
+                </div>
+              )}
               {leadsList.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
                   <Users className="w-5 h-5 text-slate-400" />

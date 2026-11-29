@@ -164,7 +164,10 @@ export const ConsistencyHeatmap: React.FC<ConsistencyHeatmapProps> = ({
       </div>
 
       {/* Main Heatmap Grid with Horizontal Scroll on mobile */}
-      <div className="mt-6 overflow-x-auto pb-2 scrollbar-thin">
+      <p className="mt-4 sm:hidden text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        Deslize horizontalmente para ver todas as colunas →
+      </p>
+      <div className="mt-2 sm:mt-6 overflow-x-auto pb-2 scrollbar-thin">
         <div className="min-w-[780px]">
           
           {/* Month labels */}

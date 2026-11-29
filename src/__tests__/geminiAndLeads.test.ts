@@ -5,6 +5,7 @@ import { detectPhishingDomain } from '@/lib/securitySanitizer';
 import { getPublicAppUrl } from '@/lib/appUrl';
 
 let insertCompleted = false;
+let simulateUuidErrorOnce = false;
 const insertPayloads: any[] = [];
 
 vi.mock('@/lib/supabase', () => ({
@@ -13,11 +14,27 @@ vi.mock('@/lib/supabase', () => ({
   getSupabase: () => null,
   getSupabaseServiceRole: () => ({
     from: () => ({
-      insert: async (payload: any) => {
-        await new Promise((resolve) => setTimeout(resolve, 25));
-        insertPayloads.push(payload);
-        insertCompleted = true;
-        return { error: null };
+      insert: (payload: any) => {
+        const executeInsert = async () => {
+          await new Promise((resolve) => setTimeout(resolve, 15));
+          insertPayloads.push(payload);
+          if (simulateUuidErrorOnce && payload?.id) {
+            simulateUuidErrorOnce = false;
+            return { error: { message: 'invalid input syntax for type uuid' } };
+          }
+          insertCompleted = true;
+          return {
+            error: null,
+            data: { id: payload?.id || '11111111-1111-4111-8111-111111111111' },
+          };
+        };
+        return {
+          then: (resolve: (val: any) => any, reject?: (err: any) => any) =>
+            executeInsert().then(resolve, reject),
+          select: () => ({
+            maybeSingle: () => executeInsert(),
+          }),
+        };
       },
     }),
   }),
@@ -38,6 +55,7 @@ describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência 
     delete process.env.VERCEL;
     delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
     insertCompleted = false;
+    simulateUuidErrorOnce = false;
     insertPayloads.length = 0;
   });
 
@@ -91,9 +109,39 @@ describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência 
 
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
+    expect(json.persisted).toBe(true);
     expect(insertCompleted).toBe(true);
     expect(insertPayloads).toHaveLength(1);
     expect(insertPayloads[0].target_edital).toBe('inss-tecnico-seguro-social-2026');
+  });
+
+  it('3b. POST /api/leads faz retry automático sem id se o Supabase exigir coluna UUID', async () => {
+    simulateUuidErrorOnce = true;
+
+    const req = new NextRequest('https://argus-edu.vercel.app/api/leads', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.43',
+      },
+      body: JSON.stringify({
+        name: 'Candidato UUID',
+        email: 'uuid.retry@exemplo.com',
+        editalSlug: 'inss-tecnico-seguro-social-2026',
+        examTitle: 'INSS 2026',
+      }),
+    });
+
+    const res = await leadsPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(json.persisted).toBe(true);
+    expect(json.leadId).toBe('11111111-1111-4111-8111-111111111111');
+    expect(insertPayloads).toHaveLength(2);
+    expect(insertPayloads[0].id).toBeDefined();
+    expect(insertPayloads[1].id).toBeUndefined();
   });
 
   it('4. getPublicAppUrl ignora localhost em produção na Vercel e usa argus-edu.vercel.app', () => {

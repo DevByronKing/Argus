@@ -132,19 +132,19 @@ export default async function EditalPublicPage({ params }: EditalPageProps) {
             '@type': 'ListItem',
             position: 1,
             name: 'Início',
-            item: 'https://argus.app.br',
+            item: baseUrl,
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: 'Editais Verticalizados',
-            item: 'https://argus.app.br/edital',
+            item: `${baseUrl}/edital`,
           },
           {
             '@type': 'ListItem',
             position: 3,
             name: edital.title,
-            item: `https://argus.app.br/edital/${edital.slug}`,
+            item: `${baseUrl}/edital/${edital.slug}`,
           },
         ],
       },
@@ -152,7 +152,7 @@ export default async function EditalPublicPage({ params }: EditalPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="preserve-dark min-h-[100dvh] bg-[#090D16] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
       {/* Schema.org JSON-LD Script */}
       <script
         type="application/ld+json"
@@ -161,31 +161,31 @@ export default async function EditalPublicPage({ params }: EditalPageProps) {
 
       {/* Top Header */}
       <header className="border-b border-white/5 bg-[#0e1424]/85 backdrop-blur-xl sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 p-[1.5px] glow-brand">
               <div className="w-full h-full bg-[#0e1424] rounded-[10px] flex items-center justify-center">
                 <BrainCircuit className="w-4 h-4 text-blue-400" />
               </div>
             </div>
-            <span className="font-black text-lg text-white tracking-tight">
+            <span className="font-black text-base sm:text-lg text-white tracking-tight">
               Argus <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">AI</span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/"
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-colors"
+              className="hidden sm:inline-flex items-center min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition-colors"
             >
               Ver Plataforma
             </Link>
             <Link
               href={`/?edital=${edital.slug}&tab=edital`}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/25 transition-all flex items-center gap-1.5"
+              className="min-h-[44px] sm:min-h-0 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/25 transition-all flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Simulador com IA</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </Link>
           </div>
         </div>
