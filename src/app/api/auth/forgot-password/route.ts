@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { getPublicAppUrl } from '@/lib/appUrl';
 import { checkDualRateLimit, getClientIp } from '@/lib/rateLimiter';
 import { verifyTurnstileToken } from '@/lib/captcha';
 import { siemEngine } from '@/lib/siemEngine';
@@ -84,10 +85,10 @@ export async function POST(req: Request) {
     if (isSupabaseConfigured()) {
       const client = getSupabase();
       if (client) {
-        const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+        const appUrl = getPublicAppUrl();
         try {
           await client.auth.resetPasswordForEmail(rawEmail, {
-            redirectTo: `${appUrl}/auth/callback?type=recovery`,
+            redirectTo: `${appUrl}/redefinir-senha`,
           });
         } catch {
           // Resposta neutra mantida propositalmente para prevenir enumeração de contas

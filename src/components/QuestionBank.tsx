@@ -145,7 +145,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({
 
   const handleDownloadBooklet = () => {
     const listToExport = filteredQuestions.slice(0, 60);
-    const header = `====================================================================\nARGUS AI — CADERNO DE QUESTÕES OFICIAIS COMENTADAS\nTotal exportado: ${listToExport.length} questões auditadas\nData: ${new Date().toLocaleDateString('pt-BR')}\n====================================================================\n\n`;
+    const header = `====================================================================\nARGUS — CADERNO DE QUESTÕES OFICIAIS COMENTADAS\nTotal exportado: ${listToExport.length} questões auditadas\nData: ${new Date().toLocaleDateString('pt-BR')}\n====================================================================\n\n`;
     const body = listToExport
       .map((q, idx) => {
         const opts = q.options

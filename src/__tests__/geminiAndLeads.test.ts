@@ -7,11 +7,19 @@ import { getPublicAppUrl } from '@/lib/appUrl';
 let insertCompleted = false;
 let simulateUuidErrorOnce = false;
 const insertPayloads: any[] = [];
+const resetPasswordCalls: Array<{ email: string; opts?: { redirectTo?: string } }> = [];
 
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: () => true,
   isSupabaseServiceRoleConfigured: () => true,
-  getSupabase: () => null,
+  getSupabase: () => ({
+    auth: {
+      resetPasswordForEmail: async (email: string, opts?: { redirectTo?: string }) => {
+        resetPasswordCalls.push({ email, opts });
+        return { data: {}, error: null };
+      },
+    },
+  }),
   getSupabaseServiceRole: () => ({
     from: () => ({
       insert: (payload: any) => {
@@ -42,6 +50,8 @@ vi.mock('@/lib/supabase', () => ({
 
 import { POST as leadsPost } from '@/app/api/leads/route';
 import { POST as betaTestersPost } from '@/app/api/admin/beta-testers/route';
+import { POST as forgotPasswordPost } from '@/app/api/auth/forgot-password/route';
+import { middleware } from '@/middleware';
 
 describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência de Leads', () => {
   const originalGeminiModel = process.env.GEMINI_MODEL;
@@ -57,6 +67,7 @@ describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência 
     insertCompleted = false;
     simulateUuidErrorOnce = false;
     insertPayloads.length = 0;
+    resetPasswordCalls.length = 0;
   });
 
   afterEach(() => {
@@ -161,5 +172,41 @@ describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência 
     });
     const res = await betaTestersPost(req);
     expect(res.status).toBe(401);
+  });
+
+  it('6. POST /api/auth/forgot-password aponta redirectTo para /redefinir-senha sem vazar localhost na Vercel', async () => {
+    process.env.VERCEL = '1';
+    process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
+
+    const req = new Request('https://argus-edu.vercel.app/api/auth/forgot-password', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-forwarded-for': '203.0.113.99',
+      },
+      body: JSON.stringify({
+        email: 'aluno.reset@exemplo.com',
+        turnstileToken: 'valid-turnstile-token-for-unit-test',
+      }),
+    });
+
+    const res = await forgotPasswordPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(resetPasswordCalls).toHaveLength(1);
+    expect(resetPasswordCalls[0].email).toBe('aluno.reset@exemplo.com');
+    expect(resetPasswordCalls[0].opts?.redirectTo).toBe('https://argus-edu.vercel.app/redefinir-senha');
+  });
+
+  it('7. middleware permite acesso público às rotas /redefinir-senha, /reset-password e /auth/callback', async () => {
+    for (const path of ['/redefinir-senha', '/reset-password', '/auth/callback?type=recovery']) {
+      const req = new NextRequest(`https://argus-edu.vercel.app${path}`, {
+        headers: { 'x-forwarded-for': '203.0.113.101' },
+      });
+      const res = await middleware(req);
+      expect(res.status).toBe(200);
+    }
   });
 });

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s | Argus',
   },
   description: 'Desarme a banca examinadora antes da prova com a visão onisciente do Argus: diagnóstico de pegadinhas para Concursos Públicos e Exame de Ordem (OAB), psicometria TRI, repetição espaçada SM-2 e inteligência artificial.',
-  keywords: ['Argus', 'Argus AI', 'concursos públicos', 'Exame de Ordem', 'OAB', 'primeira fase OAB', 'peças práticas OAB', 'edital verticalizado', 'inteligência artificial concursos', 'simulador de questões', 'diagnóstico de erros', 'Cebraspe', 'FGV', 'Vunesp', 'FCC'],
+  keywords: ['Argus', 'concursos públicos', 'Exame de Ordem', 'OAB', 'primeira fase OAB', 'peças práticas OAB', 'edital verticalizado', 'inteligência artificial concursos', 'simulador de questões', 'diagnóstico de erros', 'Cebraspe', 'FGV', 'Vunesp', 'FCC'],
   authors: [{ name: 'Argus Team', url: APP_BASE_URL }],
   manifest: '/manifest.webmanifest',
   verification: {
@@ -86,7 +86,7 @@ const jsonLdSchema = {
       '@type': 'WebSite',
       '@id': `${APP_BASE_URL}#website`,
       name: 'Argus',
-      alternateName: ['Argus AI', 'Argus Concursos', 'Argus Inteligência Cognitiva', 'Argus Copiloto Cognitivo'],
+      alternateName: ['Argus Concursos', 'Argus Inteligência Cognitiva', 'Argus Copiloto Cognitivo'],
       url: APP_BASE_URL,
       description: 'Copiloto Cognitivo de Alta Performance para Concursos Públicos, OAB e Carreiras Jurídicas.',
       publisher: {

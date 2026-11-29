@@ -215,6 +215,9 @@ export async function middleware(request: NextRequest) {
   // Rotas públicas que não necessitam de verificação de paywall
   const isPublicRoute = 
     pathname === '/' ||
+    pathname.startsWith('/auth') ||
+    pathname.startsWith('/redefinir-senha') ||
+    pathname.startsWith('/reset-password') ||
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/leads') ||
     pathname.startsWith('/api/checkout') ||

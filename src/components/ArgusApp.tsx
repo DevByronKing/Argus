@@ -878,7 +878,7 @@ export function ArgusApp() {
           )}
 
       {/* Main Content Area (sem z-index próprio para não prender overlays fixed como o Modo Foco Zen abaixo da Navbar) */}
-      <main className={`flex-1 relative ${activeTab === 'landing' ? 'pb-20 md:pb-0' : 'pb-24 md:pb-16'}`}>
+      <main className={`flex-1 relative ${activeTab === 'landing' ? 'pb-6 md:pb-0' : 'pb-12 md:pb-16'}`}>
         <div key={activeTab} className="tab-page-wrapper">
           {activeTab === 'landing' && (
           <LandingPage

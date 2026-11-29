@@ -301,7 +301,7 @@ export const QuizZenModeOverlay: React.FC<QuizZenModeOverlayProps> = ({
       </div>
 
       <div className="text-center text-[11px] text-slate-500 max-w-4xl mx-auto w-full pt-4 border-t border-white/10 shrink-0">
-        Arena de Combate Zen &bull; Argus AI
+        Arena de Combate Zen &bull; Argus
       </div>
     </div>
   );

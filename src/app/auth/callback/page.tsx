@@ -18,13 +18,23 @@ function AuthCallbackContent() {
 
     const processOAuthCallback = async () => {
       const code = searchParams.get('code');
+      const tokenHash = searchParams.get('token_hash');
+      const urlType = searchParams.get('type');
+      const nextParam = searchParams.get('next');
+      const hashStr = typeof window !== 'undefined' ? window.location.hash : '';
+      let isRecoveryFlow =
+        urlType === 'recovery' ||
+        nextParam === '/redefinir-senha' ||
+        nextParam === '/reset-password' ||
+        hashStr.includes('type=recovery');
+
       const errorDescription = searchParams.get('error_description');
 
       if (errorDescription) {
         if (isMounted) {
           setStatus('error');
           setMessage(`Erro na autenticação: ${errorDescription}`);
-          setTimeout(() => router.replace('/'), 3000);
+          setTimeout(() => router.replace(isRecoveryFlow ? '/redefinir-senha' : '/'), 3000);
         }
         return;
       }
@@ -39,9 +49,40 @@ function AuthCallbackContent() {
         return;
       }
 
+      if (isRecoveryFlow && isMounted) {
+        setMessage('Validando link de redefinição de senha...');
+      }
+
+      const { data: recoveryListener } = supabase.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          isRecoveryFlow = true;
+        }
+      });
+
       try {
+        if (tokenHash && urlType === 'recovery') {
+          const { error } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (error) {
+            if (isMounted) {
+              setStatus('error');
+              setMessage('Este link de recuperação expirou ou já foi utilizado.');
+              setTimeout(() => router.replace('/redefinir-senha?expired=1'), 2200);
+            }
+            return;
+          }
+          if (isMounted) {
+            setStatus('success');
+            setMessage('Link validado! Redirecionando para criar sua nova senha...');
+            setTimeout(() => router.replace('/redefinir-senha'), 600);
+          }
+          return;
+        }
+
         if (code) {
-          // Troca o código OAuth pela sessão oficial (acessa o PKCE code_verifier no localStorage)
+          // Troca o código OAuth/PKCE pela sessão oficial
           const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
           if (error) {
@@ -49,7 +90,7 @@ function AuthCallbackContent() {
             if (isMounted) {
               setStatus('error');
               setMessage(error.message || 'Falha ao autenticar.');
-              setTimeout(() => router.replace('/'), 3000);
+              setTimeout(() => router.replace(isRecoveryFlow ? '/redefinir-senha?expired=1' : '/'), 2500);
             }
             return;
           }
@@ -73,12 +114,20 @@ function AuthCallbackContent() {
               data.session.access_token
             );
 
-            // Atualiza o perfil caso haja nome do Google
             if (fullName) {
               useAuthStore.getState().updateProfile({
                 name: fullName,
                 warName: fullName.split(' ')[0],
               });
+            }
+
+            if (isRecoveryFlow) {
+              if (isMounted) {
+                setStatus('success');
+                setMessage('Link de recuperação validado! Redirecionando para redefinir sua senha...');
+                setTimeout(() => router.replace('/redefinir-senha'), 600);
+              }
+              return;
             }
 
             if (isMounted) {
@@ -110,6 +159,15 @@ function AuthCallbackContent() {
             sessionData.session.access_token
           );
 
+          if (isRecoveryFlow) {
+            if (isMounted) {
+              setStatus('success');
+              setMessage('Link de recuperação validado! Redirecionando para redefinir sua senha...');
+              setTimeout(() => router.replace('/redefinir-senha'), 600);
+            }
+            return;
+          }
+
           if (isMounted) {
             setStatus('success');
             setMessage(`Sessão ativa confirmada! Redirecionando...`);
@@ -120,15 +178,17 @@ function AuthCallbackContent() {
 
         // Sem código nem sessão
         if (isMounted) {
-          router.replace('/');
+          router.replace(isRecoveryFlow ? '/redefinir-senha' : '/');
         }
       } catch (err: any) {
         console.error('Falha inesperada no callback OAuth:', err);
         if (isMounted) {
           setStatus('error');
           setMessage(err?.message || 'Falha inesperada ao autenticar.');
-          setTimeout(() => router.replace('/'), 3000);
+          setTimeout(() => router.replace(isRecoveryFlow ? '/redefinir-senha' : '/'), 3000);
         }
+      } finally {
+        recoveryListener?.subscription?.unsubscribe();
       }
     };
 
@@ -146,7 +206,7 @@ function AuthCallbackContent() {
       </div>
 
       <h1 className="text-xl font-black text-white tracking-tight mb-2">
-        Argus <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">AI</span>
+        Argus
       </h1>
 
       <div className="my-6 flex items-center justify-center">
@@ -180,7 +240,7 @@ function AuthCallbackContent() {
 
 export default function AuthCallbackPage() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#090D16] p-4">
+    <div className="preserve-dark min-h-[100dvh] w-full flex items-center justify-center bg-[#090D16] p-4">
       <Suspense
         fallback={
           <div className="text-center text-slate-400 flex flex-col items-center gap-3">

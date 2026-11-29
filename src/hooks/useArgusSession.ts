@@ -10,6 +10,25 @@ export function useArgusSession(onPlanSynced: (plan: SubscriptionPlan) => void) 
   const [isServerVerifiedAdmin, setIsServerVerifiedAdmin] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      const search = window.location.search || '';
+      const hash = window.location.hash || '';
+      const params = new URLSearchParams(search);
+      const isRecoveryUrl =
+        hash.includes('type=recovery') ||
+        params.get('type') === 'recovery';
+
+      if (isRecoveryUrl) {
+        window.location.replace(`/redefinir-senha${search}${hash}`);
+        return;
+      }
+
+      if (params.get('code')) {
+        window.location.replace(`/auth/callback${search}${hash}`);
+        return;
+      }
+    }
+
     const supabase = getSupabase();
     if (!supabase) return;
 
@@ -78,6 +97,16 @@ export function useArgusSession(onPlanSynced: (plan: SubscriptionPlan) => void) 
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (
+        event === 'PASSWORD_RECOVERY' &&
+        typeof window !== 'undefined' &&
+        !window.location.pathname.startsWith('/redefinir-senha') &&
+        !window.location.pathname.startsWith('/reset-password')
+      ) {
+        window.location.replace('/redefinir-senha');
+        return;
+      }
+
       if (session?.user) {
         syncAuthAndPlan(session.user, session.access_token);
       } else if (event === 'SIGNED_OUT') {

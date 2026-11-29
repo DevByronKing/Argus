@@ -118,7 +118,7 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
     <div className="space-y-4 animate-fadeIn">
       {isCompiling ? (
         <div className="max-w-lg mx-auto py-4 sm:py-6 text-center space-y-5">
-          {/* Emblema Central Padronizado Argus AI */}
+          {/* Emblema Central Padronizado Argus */}
           <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border-2 border-blue-500/20 border-t-blue-600 animate-spin" />
             <div className="relative w-22 h-22 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-lg flex items-center justify-center p-2">

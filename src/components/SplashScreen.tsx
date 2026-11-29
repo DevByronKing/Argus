@@ -174,11 +174,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         </div>
 
         {/* Marca Limpa Sem Excesso de Texto */}
-        <h1 className="mt-5 text-3xl sm:text-4xl font-black tracking-tight text-white flex items-center justify-center gap-1.5">
+        <h1 className="mt-5 text-3xl sm:text-4xl font-black tracking-tight text-white flex items-center justify-center">
           <span className="text-white">Argus</span>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
-            AI
-          </span>
         </h1>
 
         {/* Barra Ultrafina Minimalista */}

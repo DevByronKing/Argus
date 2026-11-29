@@ -19,7 +19,6 @@ import {
   Zap,
   Sparkles,
   BrainCircuit,
-  Menu,
   X,
   ChevronRight,
   ChevronDown,
@@ -45,7 +44,6 @@ import { GoogleIcon } from './GoogleSignInButton';
 import { useAuthStore } from '@/store/useAuthStore';
 import { GoogleAIEngineBadge } from './GoogleAIEngineBadge';
 import { buildNavTabs, buildPillarsConfig } from './navbar/navbarConfig';
-import { NavbarMobileNavigation } from './navbar/NavbarMobileNavigation';
 
 interface NavbarProps {
   activeTab: string;
@@ -94,7 +92,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   navMode = 'dock',
   setNavMode,
 }) => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [openPillar, setOpenPillar] = useState<string | null>(null);
@@ -106,6 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const pillarMenuRef = useRef<HTMLDivElement>(null);
+  const mobilePillarMenuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const currentGuardian = GUARDIAN_ANIMALS.find((a) => a.id === studentProfile?.guardianAnimalId) || GUARDIAN_ANIMALS[0];
@@ -118,13 +116,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   // Fechar Menus ao clicar fora ou ao apertar Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (pillarMenuRef.current && !pillarMenuRef.current.contains(e.target as Node)) {
+      const targetNode = e.target as Node;
+      const clickedDesktopPillar = Boolean(pillarMenuRef.current?.contains(targetNode));
+      const clickedMobilePillar = Boolean(mobilePillarMenuRef.current?.contains(targetNode));
+      if (!clickedDesktopPillar && !clickedMobilePillar) {
         setOpenPillar(null);
       }
-      if (megaMenuRef.current && !megaMenuRef.current.contains(e.target as Node)) {
+      if (megaMenuRef.current && !megaMenuRef.current.contains(targetNode)) {
         setIsMegaMenuOpen(false);
       }
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+      if (userMenuRef.current && !userMenuRef.current.contains(targetNode)) {
         setIsUserMenuOpen(false);
       }
     };
@@ -138,7 +139,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         setOpenPillar(null);
         setIsMegaMenuOpen(false);
         setIsUserMenuOpen(false);
-        setIsMobileMenuOpen(false);
       }
     };
 
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleTabClick = (tabId: string) => {
     setActiveTab(tabId);
     setIsMegaMenuOpen(false);
-    setIsMobileMenuOpen(false);
+    setOpenPillar(null);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -248,10 +248,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <BrandLogo size={36} showGlow />
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className={`text-sm sm:text-lg font-black tracking-tight whitespace-nowrap transition-colors ${
+                  <span className={`text-base sm:text-lg font-black tracking-tight whitespace-nowrap transition-colors ${
                     isLight ? 'text-slate-900' : 'text-white'
                   }`}>
-                    Argus <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-400">AI</span>
+                    Argus
                   </span>
                   <div className="hidden 2xl:block ml-1">
                     <GoogleAIEngineBadge variant="compact" />
@@ -419,7 +419,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {onToggleTheme && (
                 <button
                   onClick={onToggleTheme}
-                  className={`flex p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 rounded-xl border transition-all items-center justify-center shrink-0 cursor-pointer active:scale-95 ${
+                  className={`flex p-1.5 sm:p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 rounded-xl border transition-all items-center justify-center shrink-0 cursor-pointer active:scale-95 ${
                     isLight 
                       ? 'bg-slate-100 hover:bg-slate-200 text-amber-600 border-slate-200 shadow-xs' 
                       : 'bg-white/5 hover:bg-white/10 text-amber-400 border-white/10'
@@ -435,7 +435,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {/* Botão Rápido: Escolher Focos de Estudo & Modo Foco (Oculto em < sm para não estourar 360px; acessível no Drawer e na ContextBar) */}
+              {/* Botão Rápido: Escolher Focos de Estudo & Modo Foco (Oculto em < sm para não estourar 360px; acessível no Menu da Conta e ContextBar) */}
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('open-focus-selector'))}
@@ -455,7 +455,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {onOpenCopilot && (
                 <button
                   onClick={onOpenCopilot}
-                  className={`flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl border text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 ${
+                  className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 ${
                     isLight 
                       ? 'bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700' 
                       : 'bg-gradient-to-r from-blue-500/15 via-cyan-500/10 to-blue-500/15 border-blue-400/35 text-blue-200 hover:border-blue-400 hover:bg-blue-500/25'
@@ -506,11 +506,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {/* Menu da Conta & Perfil do Estudante (Visível a partir de tablet sm:) */}
-              <div className="hidden sm:block relative" ref={userMenuRef}>
+              {/* Menu da Conta & Perfil do Estudante (Mobile e Desktop) */}
+              <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs group shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 rounded-xl border text-xs font-bold transition-all shadow-xs group shrink-0 cursor-pointer ${
                     isLight
                       ? 'bg-white hover:bg-slate-50 border-slate-300/80 text-slate-900 shadow-xs'
                       : 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
@@ -532,12 +532,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       {currentGuardian.archetype}
                     </span>
                   </div>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180 text-blue-600 dark:text-cyan-400' : ''}`} />
+                  <ChevronDown className={`hidden sm:block w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180 text-blue-600 dark:text-cyan-400' : ''}`} />
                 </button>
 
                 {/* Dropdown Menu da Conta */}
                 {isUserMenuOpen && (
-                  <div className={`absolute right-0 top-full mt-2 w-72 rounded-2xl border shadow-2xl p-2.5 z-50 animate-fadeIn ${
+                  <div className={`absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border shadow-2xl p-2.5 z-50 animate-fadeIn ${
                     isLight
                       ? 'bg-white border-slate-200 text-slate-900 shadow-2xl shadow-slate-300/70'
                       : 'bg-[#0b1329] border-slate-700/80 text-white shadow-2xl shadow-black/95'
@@ -723,7 +723,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {plan === 'aspirante' ? (
                 <button
                   onClick={onOpenPricing}
-                  className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-black tracking-wide transition-all shadow-md shadow-amber-500/20 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-[11px] sm:text-xs font-black tracking-wide transition-all shadow-md shadow-amber-500/20 whitespace-nowrap shrink-0 cursor-pointer"
                   title="Conhecer Planos e Preços"
                   aria-label="Conhecer Planos e Assinar Pro"
                 >
@@ -734,35 +734,24 @@ export const Navbar: React.FC<NavbarProps> = ({
               ) : (
                 <button
                   onClick={onOpenPricing}
-                  className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl border text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${planMeta.badgeClass}`}
+                  className={`flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${planMeta.badgeClass}`}
                   aria-label={`Plano ativo: ${planMeta.shortLabel}`}
                 >
-                  <Zap className="w-3.5 h-3.5 shrink-0" />
+                  <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                   <span>{planMeta.shortLabel}</span>
                 </button>
               )}
-
-              {/* Botão Menu Mobile */}
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className={`md:hidden p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border transition-colors ${
-                  isLight 
-                    ? 'bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900' 
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'
-                }`}
-                aria-label={isMobileMenuOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"}
-                aria-expanded={isMobileMenuOpen}
-              >
-                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
 
             </div>
 
           </div>
 
-          {/* Barra Unificada Mobile dos 4 Pilares (Paridade Total com Web) */}
-          <div className={`md:hidden w-full overflow-hidden border-t py-1.5 ${isLight ? 'border-slate-200/80 bg-slate-50/70' : 'border-white/10 bg-slate-900/50'}`}>
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {/* Barra Unificada Mobile dos 4 Pilares (Única navegação mobile de abas, 100% encaixada) */}
+          <div
+            ref={mobilePillarMenuRef}
+            className={`md:hidden w-full border-t py-1.5 ${isLight ? 'border-slate-200/80 bg-slate-50/70' : 'border-white/10 bg-slate-900/50'}`}
+          >
+            <div className="grid grid-cols-4 gap-1 w-full">
               {PILLARS_CONFIG.map((pillar) => {
                 const PillarIcon = pillar.icon;
                 const isActivePillar = pillar.items.some((item) => item.id === activeTab);
@@ -773,7 +762,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={() => setOpenPillar(isOpen ? null : pillar.key)}
                     aria-expanded={isOpen}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[40px] rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`w-full inline-flex items-center justify-center gap-0.5 sm:gap-1 px-1 py-1.5 min-h-[40px] rounded-xl text-[10px] sm:text-[11px] font-black tracking-tight transition-all whitespace-nowrap cursor-pointer ${
                       isActivePillar || isOpen
                         ? 'bg-blue-600 text-white shadow-xs'
                         : isLight
@@ -781,9 +770,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                         : 'bg-white/5 text-slate-200 border border-white/10'
                     }`}
                   >
-                    <PillarIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{pillar.name}</span>
-                    <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <PillarIcon className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{pillar.name}</span>
+                    <ChevronDown className={`w-2.5 h-2.5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                 );
               })}
@@ -808,7 +797,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setOpenPillar(null);
                           handleTabClick(subItem.id);
                         }}
-                        className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition-all cursor-pointer ${
+                        className={`w-full min-h-[44px] flex items-center gap-2.5 p-2 rounded-xl text-left transition-all cursor-pointer ${
                           isItemActive
                             ? isLight
                               ? 'bg-blue-50 text-blue-900 border border-blue-300 font-black'
@@ -837,25 +826,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
       </header>
-
-      <NavbarMobileNavigation
-        activeTab={activeTab}
-        isLight={isLight}
-        isMobileMenuOpen={isMobileMenuOpen}
-        setIsMobileMenuOpen={setIsMobileMenuOpen}
-        isGoogleConnected={isGoogleConnected}
-        currentGuardian={currentGuardian}
-        studentProfile={studentProfile}
-        selectedExamTitle={selectedExamTitle}
-        navTabs={navTabs}
-        onToggleTheme={onToggleTheme}
-        onOpenAuth={onOpenAuth}
-        onOpenProfile={onOpenProfile}
-        onOpenFlashChallenge={onOpenFlashChallenge}
-        onOpenReferral={onOpenReferral}
-        onOpenPricing={onOpenPricing}
-        onTabClick={handleTabClick}
-      />
     </>
   );
 };
