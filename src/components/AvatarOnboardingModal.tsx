@@ -15,7 +15,6 @@ import {
   GuardianCinematicStage,
   GuardianThumbDock,
 } from '@/components/GuardianCinematicStage';
-import { HolographicAvatar3D } from '@/components/HolographicAvatar3D';
 
 interface AvatarOnboardingModalProps {
   isOpen: boolean;
@@ -117,38 +116,22 @@ export const AvatarOnboardingModal: React.FC<AvatarOnboardingModalProps> = ({ is
         {step === 2 && selectedAvatar && (
           <div className="flex-1 flex flex-col md:flex-row h-full animate-in fade-in slide-in-from-right-8 duration-500">
             
-            {/* Left Column - Hero Avatar */}
-            <div className={`md:w-1/2 p-8 sm:p-12 flex flex-col items-center justify-center relative bg-gradient-to-br ${selectedAvatar.colorGradient}`}>
-              <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
-              
-              <button 
+            {/* Left Column - Hero Avatar (Palco Cinematográfico Obsidian) */}
+            <div className="md:w-1/2 p-6 sm:p-8 flex flex-col items-center justify-center relative bg-[#080C14]">
+              <button
+                type="button"
                 onClick={() => setStep(1)}
-                className="absolute top-6 left-6 z-10 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-colors"
+                className="absolute top-5 left-5 z-10 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
 
-              <div className="relative z-10 text-center space-y-4 w-full flex flex-col items-center">
-                <HolographicAvatar3D
+              <div className="relative z-10 w-full max-w-md pt-6">
+                <GuardianCinematicStage
                   guardian={selectedAvatar}
-                  size="hero"
-                  interactive={true}
-                  showMotto={false}
-                  showStats={true}
+                  isRecommended={selectedAvatar.id === 'gaviao'}
+                  targetBanca="Estratégia IA"
                 />
-
-                <div className="p-4 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 text-left w-full max-w-sm">
-                  <div className="flex items-center gap-2 mb-1.5 text-white/90">
-                    <Zap className="w-4 h-4 text-amber-400" />
-                    <span className="font-bold text-xs uppercase tracking-wider">Superpoder de Estudo</span>
-                  </div>
-                  <p className="text-sm font-black text-white">
-                    {selectedAvatar.superpower}
-                  </p>
-                  <p className="text-xs text-white/70 italic mt-2 border-t border-white/10 pt-2">
-                    {selectedAvatar.motto}
-                  </p>
-                </div>
               </div>
             </div>
 

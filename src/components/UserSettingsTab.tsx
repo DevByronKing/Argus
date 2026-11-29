@@ -29,6 +29,10 @@ import {
 } from 'lucide-react';
 import { StudentProfile, SubscriptionPlan, GuardianAnimalId } from '@/lib/types';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
+import {
+  GuardianCinematicStage,
+  GuardianThumbDock,
+} from '@/components/GuardianCinematicStage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupabaseService } from '@/lib/supabaseService';
 import { GoogleSignInButton, GoogleIcon } from './GoogleSignInButton';
@@ -382,39 +386,29 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
             </div>
           </div>
 
-          {/* Seleção do Animal Guardião */}
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">
-              Companheiro Animal Guardião (Seu Arquétipo Cognitivo)
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {GUARDIAN_ANIMALS.map((animal) => {
-                const isSelected = animal.id === guardianAnimalId;
-                return (
-                  <button
-                    type="button"
-                    key={animal.id}
-                    onClick={() => setGuardianAnimalId(animal.id)}
-                    className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all ${
-                      isSelected
-                        ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-500/10 shadow-sm'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                    }`}
-                  >
-                    <img
-                      src={animal.avatar3dUrl}
-                      alt={animal.name}
-                      className="w-11 h-11 rounded-xl object-cover border border-blue-500/30 shrink-0 shadow-xs"
-                    />
-                    <div className="min-w-0">
-                      <p className={`text-xs font-black truncate ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'}`}>
-                        {animal.name}
-                      </p>
-                      <p className="text-[10px] text-slate-400 truncate">{animal.title}</p>
-                    </div>
-                  </button>
-                );
-              })}
+          {/* Seleção do Animal Guardião (Palco Cinematográfico Obsidian) */}
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                Companheiro Animal Guardião (Seu Arquétipo Cognitivo)
+              </label>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Toque nos avatares da barra inferior para alternar entre os 7 guardiões com o novo palco cinematográfico.
+              </p>
+            </div>
+
+            <div className="max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+              <GuardianCinematicStage
+                guardian={currentGuardian}
+                isRecommended={currentGuardian.id === 'gaviao'}
+                targetBanca={studentProfile.targetBanca || 'Sua Banca'}
+              />
+
+              <GuardianThumbDock
+                selectedId={guardianAnimalId}
+                recommendedId="gaviao"
+                onSelect={(id) => setGuardianAnimalId(id)}
+              />
             </div>
           </div>
 

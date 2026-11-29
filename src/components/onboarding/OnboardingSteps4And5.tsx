@@ -13,10 +13,11 @@ import {
 import { GuardianAnimal, GuardianAnimalId, SubscriptionPlan } from '@/lib/types';
 import { BrandLogo } from '@/components/BrandLogo';
 import {
+  GUARDIAN_ACCENT_HEX,
   GuardianCinematicStage,
   GuardianThumbDock,
 } from '@/components/GuardianCinematicStage';
-import { Button, Badge, ProgressBar, Avatar } from '@/components/ui';
+import { Button, Badge, ProgressBar } from '@/components/ui';
 
 interface OnboardingGuardianStepProps {
   selectedGuardian: GuardianAnimal;
@@ -199,22 +200,57 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
             </h3>
           </div>
 
-          {/* Credencial Oficial — Fundo Navy Intencional com Alto Contraste em Light e Dark Mode */}
+          {/* Credencial Oficial — Palco Cinematográfico Obsidian */}
           <div
-            className="relative rounded-[var(--radius-xl)] p-5 sm:p-6 border border-cyan-500/35 shadow-2xl overflow-hidden"
-            style={{
-              background: 'linear-gradient(135deg, #070b14 0%, #0f172a 55%, #091224 100%)',
-              color: '#ffffff',
-            }}
+            className="relative rounded-[28px] p-5 sm:p-6 border border-white/10 shadow-2xl overflow-hidden bg-[#080C14]"
+            style={{ color: '#ffffff' }}
           >
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                <Avatar
-                  type={selectedGuardian.id as any}
-                  size="lg"
-                  shape="rounded"
-                  showInsignia={true}
-                />
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <div className="relative flex items-center justify-center w-[108px] h-[108px] shrink-0">
+                  <svg
+                    width="136"
+                    height="136"
+                    viewBox="0 0 136 136"
+                    className="absolute pointer-events-none select-none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <radialGradient id="verdictGuardianHalo" cx="50%" cy="50%" r="50%">
+                        <stop
+                          offset="0%"
+                          stopColor={GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6'}
+                          stopOpacity="0.45"
+                        />
+                        <stop offset="100%" stopColor="#080C14" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <rect x="0" y="0" width="136" height="136" fill="url(#verdictGuardianHalo)" />
+                    <circle
+                      cx="68"
+                      cy="68"
+                      r="54"
+                      fill="none"
+                      stroke={GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6'}
+                      strokeOpacity="0.45"
+                      strokeWidth="1.4"
+                      strokeDasharray="5 5"
+                    />
+                  </svg>
+                  <div
+                    className="relative w-[92px] h-[92px] rounded-full overflow-hidden bg-[#080C14] border-2"
+                    style={{
+                      borderColor: GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6',
+                      boxShadow: `0 6px 20px ${(GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6')}66`,
+                    }}
+                  >
+                    <img
+                      src={selectedGuardian.avatar3dUrl || `/images/avatars/${selectedGuardian.id}.webp`}
+                      alt={selectedGuardian.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
 
                 <div className="space-y-1 text-center sm:text-left">
                   <span
@@ -231,10 +267,13 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                     className="text-xl sm:text-2xl font-black tracking-tight break-words"
                     style={{ color: '#ffffff' }}
                   >
-                    {warName.trim() || 'Concurseiro(a)'}
+                    {selectedGuardian.emoji} {warName.trim() || 'Concurseiro(a)'}
                   </h4>
-                  <p className="text-xs font-semibold" style={{ color: '#a5b4fc' }}>
-                    Guardião: {selectedGuardian.name} ({selectedGuardian.archetype})
+                  <p
+                    className="text-xs font-semibold"
+                    style={{ color: GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#a5b4fc' }}
+                  >
+                    {selectedGuardian.name} • {selectedGuardian.archetype}
                   </p>
                 </div>
               </div>

@@ -18,7 +18,10 @@ import {
 } from 'lucide-react';
 import { StudentProfile, GuardianAnimalId, SubscriptionPlan } from '@/lib/types';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
-import { HolographicAvatar3D } from '@/components/HolographicAvatar3D';
+import {
+  GuardianCinematicStage,
+  GuardianThumbDock,
+} from '@/components/GuardianCinematicStage';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupabaseService } from '@/lib/supabaseService';
 import { GoogleSignInButton, GoogleIcon } from '@/components/GoogleSignInButton';
@@ -200,154 +203,22 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                   </p>
                 </div>
 
-                {/* Grid of Standard 6 Animals */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-                  {GUARDIAN_ANIMALS.filter(a => a.id !== 'fenix').map((animal) => {
-                    const isSelected = selectedAnimalId === animal.id;
-                    return (
-                      <div
-                        key={animal.id}
-                        onClick={() => setSelectedAnimalId(animal.id)}
-                        className={`p-4 rounded-2xl border cursor-pointer transition-all relative flex flex-col justify-between ${
-                          isSelected
-                            ? 'bg-indigo-50/90 border-indigo-500 ring-2 ring-indigo-500/40 shadow-md dark:bg-indigo-950/40 dark:border-indigo-400 dark:ring-indigo-500/50'
-                            : 'bg-slate-50/80 hover:bg-slate-100 border-slate-200 dark:bg-slate-800/60 dark:border-slate-700/70 dark:hover:bg-slate-800 dark:hover:border-slate-600'
-                        }`}
-                      >
-                        {isSelected && (
-                          <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-black shadow">
-                            ✓
-                          </span>
-                        )}
+                {/* Palco Cinematográfico Obsidian do Guardião */}
+                <div className="max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+                  <GuardianCinematicStage
+                    guardian={selectedAnimal}
+                    isRecommended={selectedAnimal.id === 'gaviao'}
+                    targetBanca={profile.targetBanca || 'Sua Banca'}
+                  />
 
-                        <div>
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-11 h-11 rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-white/10 shrink-0 shadow-sm relative">
-                              {animal.avatar3dUrl ? (
-                                <img src={animal.avatar3dUrl} alt={animal.name} className="w-full h-full object-cover" />
-                              ) : (
-                                <span className="text-2xl flex items-center justify-center h-full">{animal.emoji}</span>
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">{animal.name}</h4>
-                              <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold block truncate">{animal.archetype}</span>
-                            </div>
-                          </div>
-
-                          <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed line-clamp-2 font-medium">
-                            {animal.superpower}
-                          </p>
-                        </div>
-
-                        {/* Small stats bars */}
-                        <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-white/5 space-y-1 text-[9px] font-mono">
-                          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-                            <span>Foco</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">{animal.stats.foco}%</span>
-                          </div>
-                          <div className="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div className="h-full bg-emerald-500 dark:bg-emerald-400" style={{ width: `${animal.stats.foco}%` }} />
-                          </div>
-                          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
-                            <span>Velocidade</span>
-                            <span className="text-cyan-600 dark:text-cyan-400 font-bold">{animal.stats.velocidade}%</span>
-                          </div>
-                          <div className="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div className="h-full bg-cyan-500 dark:bg-cyan-400" style={{ width: `${animal.stats.velocidade}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Featured 7th Mythic Animal: Fênix Dourada (Full Width Banner Card) */}
-                {(() => {
-                  const fenix = GUARDIAN_ANIMALS.find(a => a.id === 'fenix');
-                  if (!fenix) return null;
-                  const isFenixSelected = selectedAnimalId === 'fenix';
-                  return (
-                    <div
-                      onClick={() => setSelectedAnimalId('fenix')}
-                      className={`p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition-all relative flex flex-col sm:flex-row items-center justify-between gap-4 ${
-                        isFenixSelected
-                          ? 'border-amber-400 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 ring-2 ring-amber-400/50 shadow-lg'
-                          : 'border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-slate-50 dark:to-slate-800/80 hover:border-amber-400'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                        <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-900 border-2 border-amber-400 shrink-0 shadow-md relative">
-                          {fenix.avatar3dUrl ? (
-                            <img src={fenix.avatar3dUrl} alt={fenix.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <span className="text-3xl flex items-center justify-center h-full">{fenix.emoji}</span>
-                          )}
-                        </div>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-sm font-black text-slate-900 dark:text-white truncate">{fenix.name}</h4>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-sm">
-                              👑 Arquétipo Mítico • Acesso Black
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
-                            {fenix.superpower} — Domínio total das bancas FGV, Cebraspe, FCC e Vunesp.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="hidden sm:flex flex-col gap-1 text-[10px] font-mono font-bold text-amber-700 dark:text-amber-300 text-right">
-                          <span>Foco: 100%</span>
-                          <span>Velocidade: 100%</span>
-                        </div>
-                        <div className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${
-                          isFenixSelected
-                            ? 'bg-amber-500 text-slate-950 shadow-md'
-                            : 'bg-white dark:bg-white/10 text-slate-700 dark:text-white border border-slate-200 dark:border-white/10 hover:border-amber-400'
-                        }`}>
-                          {isFenixSelected ? '✓ Selecionado' : 'Selecionar'}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-              {/* Detailed Breakdown with Interactive 3D Holographic Card */}
-              <div className="p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-500/30 flex flex-col sm:flex-row items-center gap-6">
-                <div className="shrink-0">
-                  <HolographicAvatar3D 
-                    guardian={selectedAnimal} 
-                    size="md" 
-                    interactive={true} 
-                    showStats={true} 
+                  <GuardianThumbDock
+                    selectedId={selectedAnimalId}
+                    recommendedId="gaviao"
+                    onSelect={(id) => setSelectedAnimalId(id)}
                   />
                 </div>
-                
-                <div className="space-y-2.5 text-xs flex-1">
-                  <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
-                    <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                    <span>Estilo Cognitivo: {selectedAnimal.name}</span>
-                  </div>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-                    {selectedAnimal.cognitiveStyle}
-                  </p>
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold italic">
-                    "{selectedAnimal.motto}"
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold">Carreiras Recomendadas:</span>
-                    {selectedAnimal.bestForCareers.map((car, idx) => (
-                      <span key={idx} className="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 text-[10px] font-semibold border border-indigo-200 dark:border-indigo-500/20">
-                        {car}
-                      </span>
-                    ))}
-                  </div>
-                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {activeSubTab === 'dados' && (
             <div className="space-y-5">

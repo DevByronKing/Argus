@@ -1035,6 +1035,7 @@ export function ArgusApp() {
             selectedExam={selectedExam}
             flashcards={flashcards}
             studentProfile={studentProfile}
+            onUpdateProfile={handleSaveProfile}
             userPlan={plan}
             onOpenPricing={handleOpenPricing}
             onSelectPlan={handleSelectPlanForPaywall}
