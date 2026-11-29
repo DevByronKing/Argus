@@ -278,39 +278,50 @@ export async function POST(req: Request) {
       salary = 'R$ 8.520,00',
       vacancies = 180,
       editalText = '',
+      pdfBase64 = '',
       pdfFileName = 'Edital_Processado_Backend.pdf'
     } = body;
+
+    const cleanPdfBase64 =
+      typeof pdfBase64 === 'string' && pdfBase64.length <= 6_000_000
+        ? pdfBase64.replace(/^data:application\/pdf;base64,/, '').trim()
+        : '';
 
     let subjects: ExamSubject[] = [];
     const apiKey = process.env.GEMINI_API_KEY;
     let usedGeminiModel: string | null = null;
 
-    if (apiKey && editalText.trim().length > 100) {
+    if (apiKey && (editalText.trim().length > 100 || cleanPdfBase64.length > 200)) {
       const prompt = `
 Você é o Analisador de Editais do Argus.
-Extraia e estruture o conteúdo programático (edital verticalizado) a partir do texto do edital:
+Extraia e estruture o conteúdo programático (edital verticalizado) a partir ${
+        cleanPdfBase64
+          ? 'do documento PDF anexado e do contexto abaixo'
+          : 'do texto do edital'
+      }:
 Título: "${examTitle}" | Cargo: "${role}" | Banca: "${banca}"
 
-TRECHO DO EDITAL:
-"""
-${editalText.slice(0, 10000)}
-"""
+${
+  editalText.trim()
+    ? `TRECHO DO EDITAL:\n"""\n${editalText.slice(0, 10000)}\n"""`
+    : 'Leia integralmente os conteúdos programáticos de disciplinas e tópicos no PDF anexado.'
+}
 
-Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato:
+Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato (todos os tópicos começam com "status": "Não Estudado" e "accuracyRate": 0):
 [
   {
     "id": "sub-1",
     "name": "Nome da Disciplina",
-    "weight": 3, // Peso estimado de 1 a 3
-    "relevancePercentage": 35, // Porcentagem no cômputo da prova (soma total deve ser 100%)
+    "weight": 3,
+    "relevancePercentage": 35,
     "totalTopics": 3,
     "topics": [
       {
         "id": "t-1",
         "name": "Nome do Tópico",
         "frequencyInBanca": "Alta" | "Média" | "Baixa",
-        "accuracyRate": 65,
-        "status": "Instável" | "Dominado" | "Ponto Cego",
+        "accuracyRate": 0,
+        "status": "Não Estudado",
         "articlesOrLaws": ["Artigos ou diplomas legais"]
       }
     ]
@@ -321,8 +332,21 @@ Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato:
 
       for (const model of candidateModels) {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const timeoutId = setTimeout(
+          () => controller.abort(),
+          cleanPdfBase64 ? 25000 : 12000
+        );
         try {
+          const parts: any[] = [{ text: prompt }];
+          if (cleanPdfBase64) {
+            parts.push({
+              inlineData: {
+                mimeType: 'application/pdf',
+                data: cleanPdfBase64,
+              },
+            });
+          }
+
           const response = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
             {
@@ -330,10 +354,10 @@ Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato:
               headers: { 'Content-Type': 'application/json' },
               signal: controller.signal,
               body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
+                contents: [{ parts }],
                 generationConfig: {
                   temperature: 0.1,
-                  maxOutputTokens: 2000,
+                  maxOutputTokens: 2500,
                   responseMimeType: 'application/json',
                 },
               }),
