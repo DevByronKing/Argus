@@ -1051,6 +1051,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
               selectedGuardianId={selectedGuardianId}
               recommendedGuardianId={recommendedGuardianId}
               weakSubject={weakSubject}
+              detectedBanca={detectedBanca}
               onSelectGuardian={(id) => patchForm({ guardianId: id, guardianTouched: true })}
             />
           )}
@@ -1119,7 +1120,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                 ? 'Mapear Calcanhar de Aquiles'
                 : step === 3
                 ? 'Conhecer Seu Guardião'
-                : 'Compilar Meu Plano de Guerra'}
+                : `Continuar com ${selectedGuardian.name.split(' ')[0]}`}
             </Button>
           </div>
         )}

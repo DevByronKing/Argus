@@ -10,6 +10,11 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
+import type { GuardianAnimalId } from '@/lib/types';
+import {
+  GuardianCinematicStage,
+  GuardianThumbDock,
+} from '@/components/GuardianCinematicStage';
 import { HolographicAvatar3D } from '@/components/HolographicAvatar3D';
 
 interface AvatarOnboardingModalProps {
@@ -19,10 +24,10 @@ interface AvatarOnboardingModalProps {
 
 export const AvatarOnboardingModal: React.FC<AvatarOnboardingModalProps> = ({ isOpen, onComplete }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedAvatarId, setSelectedAvatarId] = useState<string | null>(null);
+  const [selectedAvatarId, setSelectedAvatarId] = useState<GuardianAnimalId>('gaviao');
   const [warName, setWarName] = useState('');
   
-  const selectedAvatar = GUARDIAN_ANIMALS.find(a => a.id === selectedAvatarId) || null;
+  const selectedAvatar = GUARDIAN_ANIMALS.find(a => a.id === selectedAvatarId) || GUARDIAN_ANIMALS[0];
 
   useEffect(() => {
     if (isOpen) {
@@ -34,11 +39,6 @@ export const AvatarOnboardingModal: React.FC<AvatarOnboardingModalProps> = ({ is
   }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const handleSelectAvatar = (id: string) => {
-    setSelectedAvatarId(id);
-    setStep(2);
-  };
 
   const handleConfirmAvatar = () => {
     if (warName.trim().length < 2) return;
@@ -76,80 +76,39 @@ export const AvatarOnboardingModal: React.FC<AvatarOnboardingModalProps> = ({ is
 
         {/* STEP 1: CHOOSE AVATAR */}
         {step === 1 && (
-          <div className="p-8 sm:p-10 flex-1 flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="text-center mb-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-black text-xs uppercase tracking-widest mb-4">
+          <div className="p-5 sm:p-8 flex-1 flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="text-center mb-5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-black text-xs uppercase tracking-widest mb-3">
                 <Sparkles className="w-3.5 h-3.5" /> Protocolo de Iniciação
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
-                Escolha o seu Guardião de Aprovação
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
+                Guardião Cognitivo
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
-                No campo de batalha dos concursos, cada mente funciona de forma única. Seu Animal Guardião define a estratégia do algoritmo de Inteligência Artificial para mapear seus pontos cegos.
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
+                Toque nos avatares na barra inferior para inspecionar cada arquétipo e ativar seu mentor animal:
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full max-w-5xl mx-auto">
-              {GUARDIAN_ANIMALS.map((animal) => (
-                <button
-                  key={animal.id}
-                  onClick={() => handleSelectAvatar(animal.id)}
-                  className="group relative flex flex-col text-left p-6 rounded-3xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-white/5 hover:border-indigo-400 dark:hover:border-indigo-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 overflow-hidden"
-                >
-                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 bg-gradient-to-br ${animal.colorGradient} transition-opacity duration-500 pointer-events-none`} />
-                  
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-white/10 group-hover:border-amber-400 shadow-md group-hover:scale-105 transition-all duration-500 relative shrink-0">
-                      {animal.avatar3dUrl ? (
-                        <img 
-                          src={animal.avatar3dUrl} 
-                          alt={animal.name} 
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-4xl">
-                          {animal.emoji}
-                        </div>
-                      )}
-                    </div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      {animal.archetype}
-                    </span>
-                  </div>
-                  
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white mb-1">
-                    {animal.name}
-                  </h3>
-                  <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-4">
-                    {animal.title}
-                  </p>
-                  
-                  <div className="mt-auto space-y-3">
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                      {animal.cognitiveStyle}
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-2 pt-4 border-t border-slate-100 dark:border-white/5">
-                      <div>
-                        <div className="flex justify-between text-[9px] font-bold text-slate-400 dark:text-slate-500 mb-1 uppercase">
-                          <span>Foco</span> <span>{animal.stats.foco}</span>
-                        </div>
-                        <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                          <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${animal.stats.foco}%` }} />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-[9px] font-bold text-slate-400 dark:text-slate-500 mb-1 uppercase">
-                          <span>Estratégia</span> <span>{animal.stats.estrategia}</span>
-                        </div>
-                        <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                          <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${animal.stats.estrategia}%` }} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              ))}
+            <div className="w-full max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+              <GuardianCinematicStage
+                guardian={selectedAvatar}
+                isRecommended={selectedAvatar.id === 'gaviao'}
+                targetBanca="Estratégia IA"
+              />
+
+              <GuardianThumbDock
+                selectedId={selectedAvatar.id}
+                recommendedId="gaviao"
+                onSelect={(id) => setSelectedAvatarId(id)}
+              />
+
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm tracking-wide shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
+              >
+                Continuar com {selectedAvatar.name.split(' ')[0]}
+              </button>
             </div>
           </div>
         )}

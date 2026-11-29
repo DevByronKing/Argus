@@ -3,20 +3,19 @@
 import React from 'react';
 import {
   Shield,
-  Zap,
   CheckCircle2,
   Flame,
   Sparkles,
   ArrowRight,
   CreditCard,
-  ChevronLeft,
-  ChevronRight,
   Loader2,
-  Star,
 } from 'lucide-react';
-import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
 import { GuardianAnimal, GuardianAnimalId, SubscriptionPlan } from '@/lib/types';
 import { BrandLogo } from '@/components/BrandLogo';
+import {
+  GuardianCinematicStage,
+  GuardianThumbDock,
+} from '@/components/GuardianCinematicStage';
 import { Button, Badge, ProgressBar, Avatar } from '@/components/ui';
 
 interface OnboardingGuardianStepProps {
@@ -24,25 +23,19 @@ interface OnboardingGuardianStepProps {
   selectedGuardianId: GuardianAnimalId | null;
   recommendedGuardianId: GuardianAnimalId | null;
   weakSubject: string;
+  detectedBanca?: string;
   onSelectGuardian: (id: GuardianAnimalId) => void;
 }
 
 export const OnboardingGuardianStep: React.FC<OnboardingGuardianStepProps> = ({
   selectedGuardian,
-  selectedGuardianId,
   recommendedGuardianId,
-  weakSubject,
+  detectedBanca,
   onSelectGuardian,
 }) => {
-  const currentIndex = Math.max(
-    0,
-    GUARDIAN_ANIMALS.findIndex((g) => g.id === selectedGuardian.id)
-  );
-  const handleCycle = (delta: number) => {
-    const nextIdx = (currentIndex + delta + GUARDIAN_ANIMALS.length) % GUARDIAN_ANIMALS.length;
-    onSelectGuardian(GUARDIAN_ANIMALS[nextIdx].id);
-  };
+  const effectiveRecommendedId = recommendedGuardianId || selectedGuardian.id;
   const isCurrentRecommended = recommendedGuardianId === selectedGuardian.id;
+  const targetBanca = detectedBanca || 'Sua Banca';
 
   return (
     <div className="space-y-4 pt-1 animate-fadeIn">
@@ -51,184 +44,26 @@ export const OnboardingGuardianStep: React.FC<OnboardingGuardianStepProps> = ({
           ARQUÉTIPO DE COMBATE • SEU MENTOR ANIMAL
         </Badge>
         <h3 className="text-xl sm:text-2xl font-black tracking-tight leading-tight text-[var(--text-primary)]">
-          Escolha Seu Guardião de Aprovação
+          Guardião Cognitivo
         </h3>
         <p className="text-xs sm:text-sm mt-1 leading-relaxed text-[var(--text-secondary)]">
-          Navegue entre os 7 guardiões da fauna brasileira e ative o arquétipo que vai guiar sua rotina:
+          Toque na barra inferior para alternar os guardiões instantaneamente contra a banca {targetBanca}:
         </p>
       </div>
 
-      {/* Palco Centralizado do Mentor Animal */}
-      <div className="max-w-3xl mx-auto">
-        <div
-          className="relative p-5 sm:p-6 rounded-[var(--radius-xl)] border-2 bg-[var(--surface-card)] shadow-[var(--shadow-lg)] overflow-hidden"
-          style={{ borderColor: selectedGuardian.glowColor || 'var(--brand-primary)' }}
-          aria-live="polite"
-        >
-          {/* Halo de luz suave ao fundo do guardião */}
-          <div
-            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full opacity-20 blur-3xl"
-            style={{ background: selectedGuardian.glowColor || '#6366f1' }}
-          />
+      {/* Palco Cinematográfico Obsidian (paridade idêntica ao Mobile) */}
+      <div className="max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+        <GuardianCinematicStage
+          guardian={selectedGuardian}
+          isRecommended={isCurrentRecommended}
+          targetBanca={targetBanca}
+        />
 
-          <div className="relative z-10 flex flex-col items-center text-center gap-4">
-            {/* Avatar Centralizado em Destaque com Setas de Navegação */}
-            <div className="w-full flex items-center justify-center gap-4 sm:gap-8">
-              <button
-                type="button"
-                onClick={() => handleCycle(-1)}
-                aria-label="Guardião anterior"
-                className="w-10 h-10 rounded-full flex items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] transition-all cursor-pointer shrink-0 shadow-sm"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              <div className="relative flex flex-col items-center">
-                <div
-                  className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-3xl p-1.5 shadow-2xl transition-all duration-300"
-                  style={{
-                    background: `linear-gradient(135deg, ${selectedGuardian.glowColor || '#6366f1'}, #06b6d4)`,
-                  }}
-                >
-                  <img
-                    src={selectedGuardian.avatar3dUrl}
-                    alt={selectedGuardian.name}
-                    className="w-full h-full rounded-[20px] object-cover bg-slate-950"
-                  />
-                  {isCurrentRecommended && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-md">
-                      <Star className="w-3 h-3 fill-slate-950" /> Ideal p/ seu edital
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleCycle(1)}
-                aria-label="Próximo guardião"
-                className="w-10 h-10 rounded-full flex items-center justify-center border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] transition-all cursor-pointer shrink-0 shadow-sm"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Nome, Arquétipo, Superpoder e Lema */}
-            <div className="space-y-1.5 max-w-xl">
-              <div className="flex items-center justify-center gap-2 flex-wrap">
-                <Badge variant="brand" size="sm">
-                  {selectedGuardian.archetype}
-                </Badge>
-                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                  ⚡ {selectedGuardian.superpower}
-                </span>
-              </div>
-              <h4 className="text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-primary)]">
-                {selectedGuardian.name}
-              </h4>
-              <p className="text-xs sm:text-sm italic font-medium text-[var(--text-secondary)]">
-                {selectedGuardian.motto}
-              </p>
-            </div>
-
-            {/* Atributos Cognitivos em Grade Limpa */}
-            <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 w-full max-w-xl pt-1 text-left">
-              <ProgressBar
-                value={selectedGuardian.stats.foco}
-                label="Foco Mental"
-                size="sm"
-                variant="brand"
-                showPercentage={true}
-                showCompleteMessage={false}
-              />
-              <ProgressBar
-                value={selectedGuardian.stats.velocidade}
-                label="Velocidade"
-                size="sm"
-                variant="gradient"
-                showPercentage={true}
-                showCompleteMessage={false}
-              />
-              <ProgressBar
-                value={selectedGuardian.stats.resiliencia}
-                label="Resiliência"
-                size="sm"
-                variant="accent"
-                showPercentage={true}
-                showCompleteMessage={false}
-              />
-              <ProgressBar
-                value={selectedGuardian.stats.estrategia}
-                label="Estratégia"
-                size="sm"
-                variant="brand"
-                showPercentage={true}
-                showCompleteMessage={false}
-              />
-            </div>
-
-            {/* Bônus Estratégico Ativado */}
-            <div className="pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--brand-primary-subtle)] border border-[var(--brand-primary)]/30 text-[var(--brand-primary)] text-[11px] sm:text-xs font-mono font-bold">
-                <Zap className="w-3.5 h-3.5 shrink-0" />
-                <span>Bônus: +18% de Imunidade a Pegadinhas em {weakSubject}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Galeria Tátil de Seleção dos 7 Guardiões */}
-      <div className="max-w-3xl mx-auto space-y-2 pt-1">
-        <div className="flex items-center justify-between">
-          <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-            Galeria de Guardiões ({currentIndex + 1}/{GUARDIAN_ANIMALS.length}):
-          </p>
-          <span className="text-[11px] text-[var(--text-muted)]">
-            Toque para comparar atributos
-          </span>
-        </div>
-        <div role="group" aria-label="Escolha seu guardião" className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-          {GUARDIAN_ANIMALS.map((animal) => {
-            const isSelected = selectedGuardianId === animal.id;
-            const isRecommended = recommendedGuardianId === animal.id;
-            return (
-              <button
-                key={animal.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => onSelectGuardian(animal.id)}
-                className={`border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] p-2 rounded-2xl text-center flex flex-col items-center gap-1.5 relative ${
-                  isSelected
-                    ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-subtle)] shadow-[var(--shadow-brand)] ring-2 ring-[var(--border-focus)] -translate-y-0.5'
-                    : 'bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[var(--shadow-sm)]'
-                }`}
-              >
-                <img
-                  src={animal.avatar3dUrl}
-                  alt={animal.name}
-                  className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 transition-transform ${
-                    isSelected
-                      ? 'border-indigo-500 scale-105 shadow-md shadow-indigo-500/30'
-                      : 'border-slate-300 dark:border-white/15'
-                  }`}
-                />
-                <span
-                  className={`text-[10px] sm:text-[11px] truncate max-w-full ${
-                    isSelected ? 'font-black text-[var(--brand-primary)]' : 'font-bold text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {animal.name.split(' ')[0]}
-                </span>
-                {isRecommended && (
-                  <span className="text-[8px] font-mono font-black uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-300">
-                    Ideal
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <GuardianThumbDock
+          selectedId={selectedGuardian.id}
+          recommendedId={effectiveRecommendedId}
+          onSelect={onSelectGuardian}
+        />
       </div>
     </div>
   );
