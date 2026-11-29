@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { analytics } from '@/lib/analytics';
+import { getPublicAppUrl } from '@/lib/appUrl';
 import { StudentProfile } from '@/lib/types';
 
 interface ReferralProgramModalProps {
@@ -43,7 +44,7 @@ export const ReferralProgramModal: React.FC<ReferralProgramModalProps> = ({
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, 10);
   const referralCode = `ARGUS-${rawCode || 'ELITE'}`;
-  const defaultAppUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
+  const defaultAppUrl = getPublicAppUrl();
   const referralLink = typeof window !== 'undefined' 
     ? `${window.location.origin}?ref=${referralCode}` 
     : `${defaultAppUrl}?ref=${referralCode}`;

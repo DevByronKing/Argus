@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import '../styles/globals.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TrackingScripts } from '@/components/TrackingScripts';
+import { getPublicAppUrl } from '@/lib/appUrl';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -11,7 +12,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: '--font-plus-jakarta',
 });
 
-const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
+const APP_BASE_URL = getPublicAppUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_BASE_URL),

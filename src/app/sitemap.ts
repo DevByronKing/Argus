@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getAllEditalSlugs } from '@/lib/editaisCatalog';
+import { getPublicAppUrl } from '@/lib/appUrl';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
+  const baseUrl = getPublicAppUrl();
   const now = new Date();
 
   // Rotas estáticas

@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080C14] text-slate-800 dark:text-slate-200 transition-colors">
+    <div className="min-h-[100dvh] bg-slate-50 dark:bg-[#080C14] text-slate-800 dark:text-slate-200 transition-colors">
       {/* Header */}
       <header className="border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#080C14]/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">

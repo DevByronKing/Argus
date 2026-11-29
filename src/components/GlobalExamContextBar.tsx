@@ -221,7 +221,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={handleBackClick}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
                 title="Voltar para a tela anterior"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -231,7 +231,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={handleHomeClick}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
                 title="Voltar para a Página Inicial"
               >
                 <Home className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
@@ -254,11 +254,11 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFocusModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95"
                 title="Clique para escolher uma ou mais matérias em foco a qualquer momento"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span className="truncate max-w-[160px] sm:max-w-[210px]">
+                <span className="truncate max-w-[125px] sm:max-w-[210px]">
                   Foco ({selectedFocuses.length}): {focusSummaryText}
                 </span>
                 <span className="px-1.5 py-0.2 rounded bg-rose-200/70 dark:bg-rose-500/30 text-[10px] font-black">
@@ -270,7 +270,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={toggleDistractionFree}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95 ${
                   isDistractionFreeMode
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-white/10'

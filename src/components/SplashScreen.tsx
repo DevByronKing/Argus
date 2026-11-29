@@ -87,7 +87,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
       aria-label="Carregando Argus AI"
       onClick={triggerExit}
       style={{ backgroundColor: '#060913' }}
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden select-none cursor-pointer bg-[#060913] text-white transition-all duration-500 ease-out ${
+      className={`preserve-dark fixed inset-0 h-[100dvh] w-full z-[9999] flex flex-col items-center justify-center overflow-hidden select-none cursor-pointer bg-[#060913] text-white transition-all duration-500 ease-out ${
         phase === 'exit'
           ? 'opacity-0 scale-105 pointer-events-none'
           : 'opacity-100 scale-100'

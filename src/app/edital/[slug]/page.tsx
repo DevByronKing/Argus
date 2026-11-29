@@ -23,6 +23,7 @@ import {
   EditalCatalogItem 
 } from '@/lib/editaisCatalog';
 import { LeadCaptureForm } from '@/components/LeadCaptureForm';
+import { getPublicAppUrl } from '@/lib/appUrl';
 
 interface EditalPageProps {
   params: Promise<{
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: EditalPageProps): Promise<Met
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
+  const baseUrl = getPublicAppUrl();
   const pageUrl = `${baseUrl}/edital/${edital.slug}`;
 
   return {
@@ -95,7 +96,7 @@ export default async function EditalPublicPage({ params }: EditalPageProps) {
     .filter((item) => item.slug !== edital.slug)
     .slice(0, 4);
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://argus-edu.vercel.app';
+  const baseUrl = getPublicAppUrl();
 
   // Schema.org Structured Data (JSON-LD)
   const jsonLd = {

@@ -234,21 +234,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           ? 'bg-white/95 border-slate-200 backdrop-blur-xl shadow-xs' 
           : 'bg-[#090D16]/95 border-slate-800 dark:border-white/10 backdrop-blur-2xl'
       }`}>
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           
           {/* Header Row: Altura calibrada de 64px, zero transbordamento horizontal */}
-          <div className="flex items-center justify-between h-16 gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center justify-between h-16 gap-1.5 sm:gap-3 min-w-0">
             
             {/* Lado Esquerdo: Marca Argus */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0 shrink">
               <div 
-                className="flex items-center gap-2 cursor-pointer shrink-0 select-none" 
+                className="flex items-center gap-1.5 sm:gap-2 cursor-pointer min-w-0 select-none" 
                 onClick={() => handleTabClick('landing')}
                 title="Ir para o início"
               >
                 <BrandLogo size={36} showGlow />
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-base sm:text-lg font-black tracking-tight whitespace-nowrap transition-colors ${
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className={`text-sm sm:text-lg font-black tracking-tight whitespace-nowrap transition-colors ${
                     isLight ? 'text-slate-900' : 'text-white'
                   }`}>
                     Argus <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-400">AI</span>
@@ -412,14 +412,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Lado Direito: Status e Ações Globais (Compactos e 100% Responsivos) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               
 
               {/* Alternador de Tema (Modo Claro / Modo Escuro - Visível em Mobile e Desktop para gravações rápidas) */}
               {onToggleTheme && (
                 <button
                   onClick={onToggleTheme}
-                  className={`flex p-2 rounded-xl border transition-all items-center justify-center shrink-0 cursor-pointer active:scale-95 ${
+                  className={`flex p-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 rounded-xl border transition-all items-center justify-center shrink-0 cursor-pointer active:scale-95 ${
                     isLight 
                       ? 'bg-slate-100 hover:bg-slate-200 text-amber-600 border-slate-200 shadow-xs' 
                       : 'bg-white/5 hover:bg-white/10 text-amber-400 border-white/10'
@@ -435,11 +435,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {/* Botão Rápido: Escolher Focos de Estudo & Modo Foco (Visível em Web e Mobile) */}
+              {/* Botão Rápido: Escolher Focos de Estudo & Modo Foco (Oculto em < sm para não estourar 360px; acessível no Drawer e na ContextBar) */}
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('open-focus-selector'))}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-extrabold transition-all cursor-pointer shrink-0 active:scale-95 ${
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 active:scale-95 ${
                   isLight
                     ? 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 shadow-2xs'
                     : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/35 text-rose-300'
@@ -448,15 +448,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label="Escolher Meus Focos de Estudo"
               >
                 <Crosshair className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span className="hidden sm:inline">Meus Focos</span>
-                <span className="inline sm:hidden">Focos</span>
+                <span>Meus Focos</span>
               </button>
 
               {/* Tutor IA (Tire Dúvidas - Visível também no mobile de forma compacta) */}
               {onOpenCopilot && (
                 <button
                   onClick={onOpenCopilot}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 ${
+                  className={`flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl border text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 ${
                     isLight 
                       ? 'bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700' 
                       : 'bg-gradient-to-r from-blue-500/15 via-cyan-500/10 to-blue-500/15 border-blue-400/35 text-blue-200 hover:border-blue-400 hover:bg-blue-500/25'
@@ -724,7 +723,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {plan === 'aspirante' ? (
                 <button
                   onClick={onOpenPricing}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-black tracking-wide transition-all shadow-md shadow-amber-500/20 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-black tracking-wide transition-all shadow-md shadow-amber-500/20 whitespace-nowrap shrink-0 cursor-pointer"
                   title="Conhecer Planos e Preços"
                   aria-label="Conhecer Planos e Assinar Pro"
                 >
@@ -735,7 +734,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               ) : (
                 <button
                   onClick={onOpenPricing}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${planMeta.badgeClass}`}
+                  className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl border text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${planMeta.badgeClass}`}
                   aria-label={`Plano ativo: ${planMeta.shortLabel}`}
                 >
                   <Zap className="w-3.5 h-3.5 shrink-0" />
@@ -746,7 +745,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Botão Menu Mobile */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className={`md:hidden p-2 rounded-xl border transition-colors ${
+                className={`md:hidden p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border transition-colors ${
                   isLight 
                     ? 'bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900' 
                     : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'
@@ -762,7 +761,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Barra Unificada Mobile dos 4 Pilares (Paridade Total com Web) */}
-          <div className={`md:hidden border-t py-1.5 -mx-3 px-3 ${isLight ? 'border-slate-200/80 bg-slate-50/70' : 'border-white/10 bg-slate-900/50'}`}>
+          <div className={`md:hidden w-full overflow-hidden border-t py-1.5 ${isLight ? 'border-slate-200/80 bg-slate-50/70' : 'border-white/10 bg-slate-900/50'}`}>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {PILLARS_CONFIG.map((pillar) => {
                 const PillarIcon = pillar.icon;
@@ -774,7 +773,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={() => setOpenPillar(isOpen ? null : pillar.key)}
                     aria-expanded={isOpen}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[40px] rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       isActivePillar || isOpen
                         ? 'bg-blue-600 text-white shadow-xs'
                         : isLight

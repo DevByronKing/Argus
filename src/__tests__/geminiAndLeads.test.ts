@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { getGeminiCandidateModels, DEFAULT_GEMINI_MODEL } from '@/lib/geminiModels';
 import { detectPhishingDomain } from '@/lib/securitySanitizer';
+import { getPublicAppUrl } from '@/lib/appUrl';
 
 let insertCompleted = false;
 const insertPayloads: any[] = [];
@@ -23,12 +24,19 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 import { POST as leadsPost } from '@/app/api/leads/route';
+import { POST as betaTestersPost } from '@/app/api/admin/beta-testers/route';
 
-describe('Gemini Fallback Chain, Domínio Oficial & Persistência de Leads', () => {
+describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência de Leads', () => {
   const originalGeminiModel = process.env.GEMINI_MODEL;
+  const originalAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const originalVercelFlag = process.env.VERCEL;
+  const originalVercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
   beforeEach(() => {
     delete process.env.GEMINI_MODEL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    delete process.env.VERCEL;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
     insertCompleted = false;
     insertPayloads.length = 0;
   });
@@ -36,6 +44,15 @@ describe('Gemini Fallback Chain, Domínio Oficial & Persistência de Leads', () 
   afterEach(() => {
     if (originalGeminiModel !== undefined) process.env.GEMINI_MODEL = originalGeminiModel;
     else delete process.env.GEMINI_MODEL;
+    if (originalAppUrl !== undefined) process.env.NEXT_PUBLIC_APP_URL = originalAppUrl;
+    else delete process.env.NEXT_PUBLIC_APP_URL;
+    if (originalVercelFlag !== undefined) process.env.VERCEL = originalVercelFlag;
+    else delete process.env.VERCEL;
+    if (originalVercelProdUrl !== undefined) {
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = originalVercelProdUrl;
+    } else {
+      delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    }
   });
 
   it('1. getGeminiCandidateModels inicia com gemini-3.6-flash, respeita GEMINI_MODEL e remove duplicatas', () => {
@@ -77,5 +94,24 @@ describe('Gemini Fallback Chain, Domínio Oficial & Persistência de Leads', () 
     expect(insertCompleted).toBe(true);
     expect(insertPayloads).toHaveLength(1);
     expect(insertPayloads[0].target_edital).toBe('inss-tecnico-seguro-social-2026');
+  });
+
+  it('4. getPublicAppUrl ignora localhost em produção na Vercel e usa argus-edu.vercel.app', () => {
+    process.env.VERCEL = '1';
+    process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
+    expect(getPublicAppUrl()).toBe('https://argus-edu.vercel.app');
+
+    process.env.NEXT_PUBLIC_APP_URL = 'https://argus-edu.vercel.app/';
+    expect(getPublicAppUrl()).toBe('https://argus-edu.vercel.app');
+  });
+
+  it('5. POST /api/admin/beta-testers bloqueia requisições não autenticadas com 401', async () => {
+    const req = new Request('https://argus-edu.vercel.app/api/admin/beta-testers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'beta@teste.com', plan: 'pro' }),
+    });
+    const res = await betaTestersPost(req);
+    expect(res.status).toBe(401);
   });
 });
