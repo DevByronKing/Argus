@@ -1,25 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#0f1e45"/>
-      <stop offset="68%" stop-color="#091128"/>
-      <stop offset="100%" stop-color="#050814"/>
-    </radialGradient>
-    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#3b82f6"/>
-      <stop offset="100%" stop-color="#6366f1"/>
-    </linearGradient>
-    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#67e8f9"/>
-      <stop offset="45%" stop-color="#2563eb"/>
-      <stop offset="100%" stop-color="#1e1b4b"/>
-    </radialGradient>
-  </defs>
-  <circle cx="256" cy="256" r="244" fill="url(#bgGrad)" stroke="url(#ringGrad)" stroke-width="12"/>
-  <circle cx="256" cy="256" r="212" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="10 8"/>
-  <path d="M88 256 C148 164 364 164 424 256 C364 348 148 348 88 256 Z" fill="none" stroke="url(#ringGrad)" stroke-width="10" stroke-linejoin="round"/>
-  <circle cx="256" cy="256" r="76" fill="url(#coreGrad)" stroke="#38bdf8" stroke-width="5"/>
-  <circle cx="256" cy="256" r="32" fill="#050814" stroke="#67e8f9" stroke-width="3"/>
-  <circle cx="236" cy="236" r="11" fill="#e0f2fe" fill-opacity="0.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" fill="none">
+  <rect x="2" y="2" width="96" height="96" rx="24" fill="#080C14" stroke="#334155" stroke-width="2.5"/>
+  <path d="M50 18 L83 76 L56.2 63.2 L59.8 56.5 L61.5 59.5 L69 63.5 L50 31 L31 63.5 L38.5 59.5 L40.2 56.5 L43.8 63.2 L17 76 Z" fill="#FFFFFF"/>
+  <path d="M50 38.5 L58 53 L50 67.5 L42 53 Z" fill="#38BDF8"/>
 </svg>

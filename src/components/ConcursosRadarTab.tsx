@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Radar, 
   Search, 
@@ -60,9 +60,30 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<'todas' | ConcursoCategory>('todas');
   const [selectedRegion, setSelectedRegion] = useState<BrazilRegion | 'todos'>('todos');
   const [searchQuery, setSearchQuery] = useState('');
+  const [radarItems, setRadarItems] = useState<ConcursoRadarItem[]>(CONCURSOS_RADAR_DATA);
+  const [catalogSource, setCatalogSource] = useState<'supabase' | 'fallback'>('fallback');
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/radar')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.success || !Array.isArray(data.items) || data.items.length === 0) {
+          return;
+        }
+        setRadarItems(data.items);
+        if (data.source === 'supabase') {
+          setCatalogSource('supabase');
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Filtragem dos Concursos
-  const filteredConcursos = CONCURSOS_RADAR_DATA.filter((item) => {
+  const filteredConcursos = radarItems.filter((item) => {
     const matchesStatus = statusFilter === 'todos' || item.status === statusFilter;
     const matchesCategory = categoryFilter === 'todas' || item.category === categoryFilter;
     const matchesRegion = selectedRegion === 'todos' || item.region === selectedRegion;
@@ -108,7 +129,11 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30">
             <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-cyan-400 animate-ping" />
             <Radar className="w-3.5 h-3.5" />
-            <span>Radar em Tempo Real • Brasil 2026</span>
+            <span>
+              {catalogSource === 'supabase'
+                ? 'Catálogo Ao Vivo (Supabase) • Brasil 2026'
+                : 'Radar em Tempo Real • Brasil 2026'}
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
@@ -157,7 +182,7 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
           }`}
         >
           <Building2 className="w-4 h-4" />
-          <span>Concursos Públicos ({CONCURSOS_RADAR_DATA.length})</span>
+          <span>Concursos Públicos ({radarItems.length})</span>
         </button>
 
         <button
@@ -214,7 +239,7 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
           
           {/* Mapa Interativo do Brasil com Filtro por Região */}
           <BrazilInteractiveMap
-            concursos={CONCURSOS_RADAR_DATA}
+            concursos={radarItems}
             selectedRegion={selectedRegion}
             onSelectRegion={(reg) => {
               setSelectedRegion(reg);

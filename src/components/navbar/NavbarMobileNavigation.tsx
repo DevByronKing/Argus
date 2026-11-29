@@ -89,7 +89,7 @@ export const NavbarMobileNavigation: React.FC<NavbarMobileNavigationProps> = ({
                     <BrainCircuit className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-sm font-black">Argus AI</span>
+                    <span className="text-sm font-black">Argus</span>
                     <span className={`block text-[10px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                       Navegação Completa
                     </span>

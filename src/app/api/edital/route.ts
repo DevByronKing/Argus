@@ -2,6 +2,84 @@ import { NextResponse } from 'next/server';
 import { ExamNotice, ExamSubject } from '@/lib/types';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimiter';
 import { getGeminiCandidateModels } from '@/lib/geminiModels';
+import { getSupabaseServiceRole, isSupabaseConfigured } from '@/lib/supabase';
+import {
+  mapGlobalNoticeRowToExamNotice,
+  type GlobalExamNoticeRow,
+} from '@/lib/liveCatalog';
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const career = searchParams.get('career')?.trim().toLowerCase() || '';
+  const banca = searchParams.get('banca')?.trim().toLowerCase() || '';
+  const status = searchParams.get('status')?.trim().toLowerCase() || '';
+  const q = searchParams.get('q')?.trim().toLowerCase() || '';
+
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({
+      success: true,
+      source: 'fallback',
+      editais: [] as ExamNotice[],
+    });
+  }
+
+  const supabase = getSupabaseServiceRole();
+  if (!supabase) {
+    return NextResponse.json({
+      success: true,
+      source: 'fallback',
+      editais: [] as ExamNotice[],
+    });
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('global_exam_notices')
+      .select('*')
+      .eq('is_active', true)
+      .order('updated_at', { ascending: false })
+      .limit(100);
+
+    if (error || !Array.isArray(data)) {
+      return NextResponse.json({
+        success: true,
+        source: 'fallback',
+        editais: [] as ExamNotice[],
+      });
+    }
+
+    const filteredRows = (data as GlobalExamNoticeRow[]).filter((row) => {
+      if (career && career !== 'todos' && (row.career || '').toLowerCase() !== career) {
+        return false;
+      }
+      if (banca && banca !== 'todas' && (row.banca || '').toLowerCase() !== banca) {
+        return false;
+      }
+      if (status && status !== 'todos' && (row.status || '').toLowerCase() !== status) {
+        return false;
+      }
+      if (q) {
+        const hay = `${row.title} ${row.institution} ${row.banca} ${row.role}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    return NextResponse.json({
+      success: true,
+      source: filteredRows.length > 0 ? 'supabase' : 'fallback',
+      count: filteredRows.length,
+      editais: filteredRows.map(mapGlobalNoticeRowToExamNotice),
+    });
+  } catch (err) {
+    console.warn('[GET /api/edital] Fallback devido a erro:', err);
+    return NextResponse.json({
+      success: true,
+      source: 'fallback',
+      editais: [] as ExamNotice[],
+    });
+  }
+}
 
 const generateBackendSyllabus = (title: string, role: string, banca: string, rawText: string = ''): ExamSubject[] => {
   const combined = `${title} ${role} ${rawText}`.toLowerCase();

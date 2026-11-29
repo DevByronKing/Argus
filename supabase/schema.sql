@@ -441,3 +441,88 @@ CREATE POLICY "Service role manages rate limit counters" ON public.rate_limit_co
   FOR ALL TO service_role
   USING (true)
   WITH CHECK (true);
+
+-- ==============================================================================
+-- 13. CATÁLOGO VIVO GLOBAL DE EDITAIS & RADAR DE CONCURSOS (WEB + MOBILE)
+-- ==============================================================================
+
+CREATE TABLE IF NOT EXISTS public.global_exam_notices (
+  id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  institution TEXT NOT NULL,
+  banca TEXT NOT NULL,
+  role TEXT NOT NULL,
+  career TEXT NOT NULL DEFAULT 'geral',
+  salary TEXT,
+  vacancies INT DEFAULT 0,
+  exam_date DATE,
+  days_remaining INT,
+  status TEXT NOT NULL DEFAULT 'previsto',
+  pdf_file_name TEXT,
+  official_notice_url TEXT,
+  subjects JSONB NOT NULL DEFAULT '[]'::jsonb,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  source TEXT NOT NULL DEFAULT 'admin',
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.concursos_news (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  institution TEXT NOT NULL,
+  banca TEXT NOT NULL DEFAULT 'A definir',
+  role TEXT NOT NULL DEFAULT 'Diversos',
+  salary TEXT DEFAULT 'A definir',
+  vacancies TEXT DEFAULT 'A definir',
+  education_level TEXT DEFAULT 'Superior',
+  status TEXT NOT NULL DEFAULT 'previsto',
+  category TEXT NOT NULL DEFAULT 'administrativa',
+  registration_period TEXT,
+  exam_date TEXT,
+  official_notice_url TEXT,
+  source_url TEXT,
+  source_name TEXT DEFAULT 'Argus Curadoria',
+  location TEXT DEFAULT 'Nacional',
+  scope TEXT DEFAULT 'Nacional',
+  region TEXT DEFAULT 'Nacional',
+  state_code TEXT,
+  matched_edital_id TEXT REFERENCES public.global_exam_notices(id) ON DELETE SET NULL,
+  key_highlights JSONB NOT NULL DEFAULT '[]'::jsonb,
+  published_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_global_exam_notices_active
+  ON public.global_exam_notices (is_active, updated_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_concursos_news_active
+  ON public.concursos_news (is_active, status, published_at DESC);
+
+ALTER TABLE public.global_exam_notices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.concursos_news ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read active global exam notices" ON public.global_exam_notices;
+CREATE POLICY "Public read active global exam notices" ON public.global_exam_notices
+  FOR SELECT TO anon, authenticated
+  USING (is_active = true);
+
+DROP POLICY IF EXISTS "Service role manages global exam notices" ON public.global_exam_notices;
+CREATE POLICY "Service role manages global exam notices" ON public.global_exam_notices
+  FOR ALL TO service_role
+  USING (true)
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public read active concursos news" ON public.concursos_news;
+CREATE POLICY "Public read active concursos news" ON public.concursos_news
+  FOR SELECT TO anon, authenticated
+  USING (is_active = true);
+
+DROP POLICY IF EXISTS "Service role manages concursos news" ON public.concursos_news;
+CREATE POLICY "Service role manages concursos news" ON public.concursos_news
+  FOR ALL TO service_role
+  USING (true)
+  WITH CHECK (true);
