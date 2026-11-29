@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  BrainCircuit,
   Moon,
   Sun,
   X,
@@ -19,6 +18,7 @@ import {
   Activity,
   Menu,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { StudentProfile, GuardianAnimal } from '@/lib/types';
 import { GoogleIcon } from '@/components/GoogleSignInButton';
 import { buildNavTabs } from './navbarConfig';
@@ -85,9 +85,7 @@ export const NavbarMobileNavigation: React.FC<NavbarMobileNavigationProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white">
-                    <BrainCircuit className="w-4 h-4" />
-                  </div>
+                  <BrandLogo size={32} />
                   <div>
                     <span className="text-sm font-black">Argus</span>
                     <span className={`block text-[10px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>

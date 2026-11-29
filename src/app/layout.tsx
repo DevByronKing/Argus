@@ -30,18 +30,18 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=argus_iris_original_v9', sizes: 'any' },
-      { url: '/favicon-32x32.png?v=argus_iris_original_v9', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png?v=argus_iris_original_v9', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon.svg?v=argus_iris_original_v9', type: 'image/svg+xml' },
-      { url: '/app-icon.png?v=argus_iris_original_v9', sizes: '192x192', type: 'image/png' },
-      { url: '/logo-512.png?v=argus_iris_original_v9', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon.ico?v=argus_logo10', sizes: 'any' },
+      { url: '/favicon-32x32.png?v=argus_logo10', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=argus_logo10', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.svg?v=argus_logo10', type: 'image/svg+xml' },
+      { url: '/app-icon.png?v=argus_logo10', sizes: '192x192', type: 'image/png' },
+      { url: '/logo-512.png?v=argus_logo10', sizes: '512x512', type: 'image/png' },
     ],
     apple: [
-      { url: '/apple-touch-icon.png?v=argus_iris_original_v9', sizes: '180x180', type: 'image/png' },
-      { url: '/app-icon.png?v=argus_iris_original_v9', sizes: '192x192', type: 'image/png' },
+      { url: '/apple-touch-icon.png?v=argus_logo10', sizes: '180x180', type: 'image/png' },
+      { url: '/app-icon.png?v=argus_logo10', sizes: '192x192', type: 'image/png' },
     ],
-    shortcut: '/favicon.ico?v=argus_iris_original_v9',
+    shortcut: '/favicon.ico?v=argus_logo10',
   },
   alternates: {
     canonical: '/',
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     description: 'Diagnóstico cognitivo de pegadinhas para Concursos Públicos e Exame da OAB, ciclo adaptativo e simuladores inéditos com a visão onisciente do Argus.',
     images: [
       {
-        url: '/logo-512.png?v=argus2026',
+        url: '/logo-512.png?v=argus_logo10',
         width: 512,
         height: 512,
         alt: 'Argus — Plataforma Cognitiva para Concursos',

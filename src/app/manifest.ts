@@ -11,12 +11,12 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#3B82F6',
     icons: [
       {
-        src: '/app-icon.png?v=argus_iris_circle_v7',
+        src: '/app-icon.png?v=argus_logo10',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/logo-512.png?v=argus_iris_circle_v7',
+        src: '/logo-512.png?v=argus_logo10',
         sizes: '512x512',
         type: 'image/png',
       },
