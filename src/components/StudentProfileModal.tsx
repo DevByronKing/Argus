@@ -204,7 +204,10 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                 </div>
 
                 {/* Palco Cinematográfico Obsidian do Guardião */}
-                <div className="max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+                <div
+                  className="preserve-dark max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/15 p-4 sm:p-5 shadow-2xl space-y-4"
+                  style={{ backgroundColor: '#080C14', color: '#FFFFFF' }}
+                >
                   <GuardianCinematicStage
                     guardian={selectedAnimal}
                     isRecommended={selectedAnimal.id === 'gaviao'}

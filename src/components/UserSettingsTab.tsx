@@ -458,7 +458,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   )}
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white">R$ 97</h3>
-                <p className="text-xs text-slate-400 mt-1 mb-6">Dose única • Motor Gemini 3.8 Flash</p>
+                <p className="text-xs text-slate-400 mt-1 mb-6">Dose única • Argus Flash (Gemini 3.8 Flash)</p>
 
                 <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2">
@@ -614,7 +614,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                 <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2 font-bold text-indigo-600 dark:text-indigo-400">
                     <Crown className="w-4 h-4 shrink-0" />
-                    <span>Diagnósticos Cognitivos (Gemini Pro)</span>
+                    <span>Diagnósticos Cognitivos (Gemini 4 Hydrogen)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />

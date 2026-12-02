@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { DiscursiveEvaluation } from '@/lib/types';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rateLimiter';
 import { resolveServerUserSession } from '@/lib/serverSession';
-import { getGeminiCandidateModels } from '@/lib/geminiModels';
+import {
+  getGeminiCandidateModels,
+  extractGeminiTextFromResponse,
+  parseGeminiJsonPayload,
+} from '@/lib/geminiModels';
 
 export async function POST(req: Request) {
   try {
@@ -122,7 +126,7 @@ ${essayText}
               contents: [{ role: 'user', parts: [{ text: userContent }] }],
               generationConfig: {
                 temperature: 0.15,
-                maxOutputTokens: 3000,
+                maxOutputTokens: 4096,
                 responseMimeType: 'application/json',
               },
             }),
@@ -136,10 +140,10 @@ ${essayText}
         }
 
         const data = await response.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const rawText = extractGeminiTextFromResponse(data);
         if (!rawText) continue;
 
-        parsed = JSON.parse(rawText) as DiscursiveEvaluation;
+        parsed = parseGeminiJsonPayload<DiscursiveEvaluation>(rawText);
         usedModel = model;
         break;
       } catch (err) {

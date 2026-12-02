@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { ExamNotice, ExamSubject } from '@/lib/types';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimiter';
-import { getGeminiCandidateModels } from '@/lib/geminiModels';
+import {
+  getGeminiCandidateModels,
+  extractGeminiTextFromResponse,
+  parseGeminiJsonPayload,
+} from '@/lib/geminiModels';
 import { getSupabaseServiceRole, isSupabaseConfigured } from '@/lib/supabase';
 import {
   mapGlobalNoticeRowToExamNotice,
@@ -357,7 +361,7 @@ Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato (todos os 
                 contents: [{ parts }],
                 generationConfig: {
                   temperature: 0.1,
-                  maxOutputTokens: 2500,
+                  maxOutputTokens: 4096,
                   responseMimeType: 'application/json',
                 },
               }),
@@ -372,10 +376,10 @@ Retorne ESTRITAMENTE um array JSON de disciplinas no seguinte formato (todos os 
           }
 
           const data = await response.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const rawText = extractGeminiTextFromResponse(data);
           if (!rawText) continue;
 
-          const parsed = JSON.parse(rawText);
+          const parsed = parseGeminiJsonPayload(rawText);
           if (Array.isArray(parsed) && parsed.length > 0) {
             subjects = parsed;
             usedGeminiModel = model;

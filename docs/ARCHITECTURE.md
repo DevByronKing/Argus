@@ -59,7 +59,7 @@
 | Estilização | Tailwind CSS 3.4 + Design Tokens | ✅ Implementado |
 | Estado | Zustand 5 + persist middleware | ✅ Implementado |
 | Backend | Supabase (PostgreSQL + Auth + Storage) | ✅ Implementado |
-| IA | Google Gemini 1.5 Flash + OpenAI fallback | ✅ Implementado |
+| IA | Google Gemini Free Tier (4 Hydrogen & 3.8 Flash) | ✅ Implementado |
 | Pagamentos | Asaas (Pix) + Stripe (Cartão) | ✅ Implementado |
 | Testes | Vitest + Testing Library + tsc | ✅ Implementado |
 | Deploy | Vercel (Edge Functions) | 🔧 Configurar |
@@ -425,10 +425,10 @@ src/app/api/
 │                       HIT? Return ────── HIT? Return    │
 │                              │                │         │
 │                              ▼                ▼         │
-│                     MISS → Gemini 1.5 Flash API         │
+│                     MISS → Gemini Free Tier API          │
 │                              │                          │
 │                              ▼                          │
-│                     Timeout (4s)? → Fallback             │
+│                     Timeout (12s)? → Fallback           │
 │                     Error?       → Determinístico       │
 │                              │                          │
 │                              ▼                          │
@@ -440,9 +440,9 @@ src/app/api/
 
 | Provedor | Modelo | Uso | Latência Alvo |
 |---|---|---|---|
-| **Google Gemini** | `gemini-1.5-flash` | Diagnóstico cognitivo, Edital parser, Copilot | < 4s |
-| **Google Gemini** | `gemini-2.0-flash` | Migração futura (melhor reasoning) | < 3s |
-| **OpenAI** | `gpt-4o-mini` | Fallback opcional para discursivas | < 6s |
+| **Google Gemini** | `gemini-4-hydrogen` | Diagnóstico cognitivo, Edital parser, Discursivas, Copilot (Free Tier) | < 6s |
+| **Google Gemini** | `gemini-3.8-flash` | Flash Engine (PRO/Passe) & fallback instantâneo Free Tier | < 4s |
+| **Google Gemini** | `gemini-3.6-flash` / `3.5-flash-lite` | Cascata resiliente & classificação de alto volume (Free Tier) | < 3s |
 | **Determinístico** | Regras hardcoded | Fallback quando IA está offline ou cota excedida | < 1ms |
 
 ### 5.5 Economia de Tokens — Cache Inteligente

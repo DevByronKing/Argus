@@ -180,7 +180,7 @@ export const HardPaywallGate: React.FC<HardPaywallGateProps> = ({
                 R$ 49<span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">/mês (anual)</span>
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                Todos os concursos • Flash + Deep
+                Todos os concursos • Gemini 3.8 Flash
               </p>
             </button>
 
@@ -200,7 +200,7 @@ export const HardPaywallGate: React.FC<HardPaywallGateProps> = ({
                 R$ 89<span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">/mês (anual)</span>
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                Gemini 4 Carbon + Discursivas + TRI
+                Argus Neural (Gemini 4 Hydrogen) + TRI
               </p>
             </button>
 

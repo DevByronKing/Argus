@@ -1,11 +1,15 @@
 /**
  * Argus - Motor de Inteligência Artificial Resiliente & Otimizado
- * Google Gemini 1.5 Flash + Cache Inteligente L1/L2 + Fallback Gracioso Determinístico
+ * Google Gemini Free Tier (4 Hydrogen & 3.8 Flash) + Cache Inteligente L1/L2 + Fallback Gracioso Determinístico
  */
 
 // Architecture and SDD/TDD guardrails validated via AI Agents (see .agents/skills/sdd-tdd-guardrails-agent-rules)
 import { getSupabase, isSupabaseConfigured } from './supabase';
-import { getGeminiCandidateModels } from './geminiModels';
+import {
+  getGeminiCandidateModels,
+  extractGeminiTextFromResponse,
+  parseGeminiJsonPayload,
+} from './geminiModels';
 import { SubscriptionPlan } from './types';
 
 export interface LegalDiagnosticRequest {
@@ -25,7 +29,7 @@ export interface LegalDiagnosticRequest {
 }
 
 export interface LegalDiagnosticResult {
-  source: 'gemini_1.5_flash' | 'deterministic_fallback' | 'ai_cache';
+  source: 'gemini_4_hydrogen' | 'deterministic_fallback' | 'ai_cache';
   errorType: 'pegadinha_banca' | 'lacuna_teorica' | 'leitura_apressada' | 'curva_esquecimento';
   officialArticle: string;
   exactLawQuote: string;
@@ -39,22 +43,22 @@ export interface LegalDiagnosticResult {
   quotaMessage?: string;
 }
 
-// Matriz de Cotas, Modelos Oficiais Google AI Engine e Limites por Plano
+// Matriz de Cotas, Modelos Oficiais Google AI Engine (Free-Tier Ativo) e Limites por Plano
 export const PLAN_LIMITS = {
   aspirante: {
-    name: 'Visitante (Sem Assinatura Ativa)',
+    name: 'Degustação Diagnóstica (7 Questões da Sua Banca)',
     aiModel: 'none',
-    aiModelLabel: 'Requer Assinatura Ativa',
+    aiModelLabel: 'Argus Cache Engine (Degustação 7 Questões)',
     maxDailyAiRequests: 0,
     canAccessDiscursivas: false,
-    maxFlashcards: 0,
-    maxActiveEditais: 0,
+    maxFlashcards: 14,
+    maxActiveEditais: 1,
     hasSpeechSynthesis: false,
   },
   pro: {
     name: 'Gabarito PRO (Copiloto Cognitivo)',
     aiModel: 'gemini-3.8-flash',
-    aiModelLabel: 'Google Gemini 3.8 Flash + Deep',
+    aiModelLabel: 'Argus Flash Engine • Google Gemini 3.8 Flash',
     maxDailyAiRequests: 100,
     canAccessDiscursivas: true,
     maxMonthlyDiscursivas: 3,
@@ -64,8 +68,8 @@ export const PLAN_LIMITS = {
   },
   elite: {
     name: 'ELITE VIP (Carreiras Jurídicas)',
-    aiModel: 'gemini-4-carbon',
-    aiModelLabel: 'Google Gemini 4 Carbon (Frontier)',
+    aiModel: 'gemini-4-hydrogen',
+    aiModelLabel: 'Argus Neural Engine • Google Gemini 4 Hydrogen',
     maxDailyAiRequests: 999999,
     canAccessDiscursivas: true,
     maxDailyDiscursivas: 3,
@@ -76,8 +80,8 @@ export const PLAN_LIMITS = {
   },
   black: {
     name: 'BLACK VITALÍCIO (Acesso Até a Posse)',
-    aiModel: 'gemini-4-carbon',
-    aiModelLabel: 'Google Gemini 4 Carbon (Frontier)',
+    aiModel: 'gemini-4-hydrogen',
+    aiModelLabel: 'Argus Neural Engine • Google Gemini 4 Hydrogen',
     maxDailyAiRequests: 999999,
     canAccessDiscursivas: true,
     maxDailyDiscursivas: 999999,
@@ -89,7 +93,7 @@ export const PLAN_LIMITS = {
   lancamento: {
     name: 'Passe Até a Prova (Lote 1 Exclusivo)',
     aiModel: 'gemini-3.8-flash',
-    aiModelLabel: 'Google Gemini 3.8 Flash',
+    aiModelLabel: 'Argus Flash Engine • Google Gemini 3.8 Flash',
     maxDailyAiRequests: 999999,
     canAccessDiscursivas: true,
     maxDailyDiscursivas: 10,
@@ -104,7 +108,7 @@ export const PLAN_LIMITS = {
 const diagnosticMemoryCache = new Map<string, LegalDiagnosticResult>();
 
 export class AIEngine {
-  private static readonly TIMEOUT_MS = 4000; // 4.0s timeout estrito
+  private static readonly TIMEOUT_MS = 12000; // 12.0s suporta thinking models (Gemini 4 Hydrogen / 3.8 Flash) sem timeout prematuro
 
   /**
    * Gera a chave única determinística para o cache de diagnósticos
@@ -219,7 +223,7 @@ Responda ESTRITAMENTE em formato JSON com as chaves:
 }
 `;
 
-      const candidateModels = getGeminiCandidateModels();
+      const candidateModels = getGeminiCandidateModels(planLimit.aiModel);
       let rawText: string | undefined;
       let lastError: Error | null = null;
 
@@ -237,7 +241,7 @@ Responda ESTRITAMENTE em formato JSON com as chaves:
                 contents: [{ parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.1, // temperatura mínima para eliminar alucinação
-                  maxOutputTokens: 350, // Cota de saída estrita para controle de custos
+                  maxOutputTokens: 2048, // Reserva folga para thinking tokens + JSON final nos modelos Gemini 3.8 / 4
                   responseMimeType: 'application/json',
                 },
               }),
@@ -247,12 +251,15 @@ Responda ESTRITAMENTE em formato JSON com as chaves:
           clearTimeout(timeoutId);
 
           if (!response.ok) {
-            lastError = new Error(`Gemini API (${model}) retornou status HTTP ${response.status}`);
+            const errSnippet = await response.text().catch(() => '');
+            lastError = new Error(
+              `Gemini API (${model}) retornou status HTTP ${response.status}${errSnippet ? `: ${errSnippet.slice(0, 140)}` : ''}`
+            );
             continue;
           }
 
           const data = await response.json();
-          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const candidateText = extractGeminiTextFromResponse(data);
           if (!candidateText) {
             lastError = new Error(`Resposta vazia da API do Gemini (${model})`);
             continue;
@@ -270,10 +277,10 @@ Responda ESTRITAMENTE em formato JSON com as chaves:
         throw lastError || new Error('Nenhum modelo Gemini respondeu');
       }
 
-      const parsed = JSON.parse(rawText);
+      const parsed = parseGeminiJsonPayload(rawText);
 
       const generatedResult: LegalDiagnosticResult = {
-        source: 'gemini_1.5_flash',
+        source: 'gemini_4_hydrogen',
         errorType: parsed.errorType || 'pegadinha_banca',
         officialArticle: parsed.officialArticle || req.knownLawArticle || 'Artigo fundamental do edital',
         exactLawQuote: parsed.exactLawQuote || 'Consulte a literalidade da lei seca correspondente.',

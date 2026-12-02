@@ -77,6 +77,8 @@ export type ExamNotice = {
   pdfFileName?: string;
   uploadedAt: string;
   subjects: ExamSubject[];
+  isDeleted?: boolean;
+  deletedAt?: string;
 };
 
 export type ExamSubject = {

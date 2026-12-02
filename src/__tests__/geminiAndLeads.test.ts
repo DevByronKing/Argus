@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { getGeminiCandidateModels, DEFAULT_GEMINI_MODEL } from '@/lib/geminiModels';
+import {
+  getGeminiCandidateModels,
+  DEFAULT_GEMINI_MODEL,
+  extractGeminiTextFromResponse,
+  parseGeminiJsonPayload,
+} from '@/lib/geminiModels';
 import { detectPhishingDomain } from '@/lib/securitySanitizer';
 import { getPublicAppUrl } from '@/lib/appUrl';
 
@@ -84,15 +89,41 @@ describe('Gemini Fallback Chain, Domínio Oficial, Beta Testers & Persistência 
     }
   });
 
-  it('1. getGeminiCandidateModels inicia com gemini-3.6-flash, respeita GEMINI_MODEL e remove duplicatas', () => {
-    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.6-flash');
-    expect(getGeminiCandidateModels()[0]).toBe('gemini-3.6-flash');
+  it('1. getGeminiCandidateModels inicia com gemini-4-hydrogen (Free Tier), filtra paid-only (carbon) e respeita gemini-3.8-flash', () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-4-hydrogen');
+    expect(getGeminiCandidateModels()[0]).toBe('gemini-4-hydrogen');
+    expect(getGeminiCandidateModels('none')[0]).toBe('gemini-4-hydrogen');
+    // Caso um ambiente legado tente passar modelo paid-only (ex.: gemini-4-carbon), o filtro mantém apenas modelos Free Tier
+    expect(getGeminiCandidateModels('gemini-4-carbon')).not.toContain('gemini-4-carbon');
 
     process.env.GEMINI_MODEL = 'gemini-3.8-flash';
     const models = getGeminiCandidateModels('gemini-3.8-flash');
     expect(models[0]).toBe('gemini-3.8-flash');
     expect(new Set(models).size).toBe(models.length);
+    expect(models).toContain('gemini-4-hydrogen');
     expect(models).toContain('gemini-3.6-flash');
+  });
+
+  it('1b. extractGeminiTextFromResponse ignora blocos thought:true e parseGeminiJsonPayload remove cercas markdown', () => {
+    const mockGeminiThinkingPayload = {
+      candidates: [
+        {
+          content: {
+            parts: [
+              { thought: true, text: 'Raciocínio interno que quebraria JSON.parse...' },
+              { text: '```json\n{"errorType":"pegadinha_banca","feedback":"Inversão de prazo."}\n```' },
+            ],
+          },
+        },
+      ],
+    };
+
+    const extracted = extractGeminiTextFromResponse(mockGeminiThinkingPayload);
+    expect(extracted).not.toContain('Raciocínio interno');
+
+    const parsed = parseGeminiJsonPayload<{ errorType: string; feedback: string }>(extracted);
+    expect(parsed.errorType).toBe('pegadinha_banca');
+    expect(parsed.feedback).toBe('Inversão de prazo.');
   });
 
   it('2. detectPhishingDomain reconhece https://argus-edu.vercel.app como domínio legítimo', () => {

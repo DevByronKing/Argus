@@ -20,6 +20,15 @@ import { isFreemiumAllowed } from '@/lib/abTesting';
 import { useArgusNavigation } from '@/hooks/useArgusNavigation';
 import { useArgusSession } from '@/hooks/useArgusSession';
 import { ArgusGlobalModals } from '@/components/ArgusGlobalModals';
+import {
+  CUSTOM_EXAMS_STORAGE_KEY,
+  loadArchivedCustomExams,
+  loadArchivedExamIds,
+  restoreExamNotice,
+  saveArchivedCustomExams,
+  saveArchivedExamIds,
+  softDeleteExamNotice,
+} from '@/components/edital-parser/editalArchive';
 
 // Code Splitting Dinâmico de Abas Pesadas (Performance Otimizada)
 const EditalParser = dynamic(
@@ -115,6 +124,8 @@ import {
   INITIAL_MISTAKES, 
   MOCK_QUESTIONS 
 } from '@/lib/mockData';
+import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
+import { evaluateAttemptAutomation } from '@/lib/autoCognitivePipeline';
 
 export function ArgusApp() {
   const {
@@ -139,6 +150,7 @@ export function ArgusApp() {
     setIsPricingOpen(true);
   };
   const [exams, setExams] = useState<ExamNotice[]>(INITIAL_EXAMS);
+  const [archivedExams, setArchivedExams] = useState<ExamNotice[]>([]);
   const [selectedExam, setSelectedExam] = useState<ExamNotice>(INITIAL_EXAMS[0]);
   const [metrics, setMetrics] = useState<UserMetrics>(INITIAL_METRICS);
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
@@ -279,18 +291,43 @@ export function ArgusApp() {
         } catch {}
       }
 
-      // Carregar editais personalizados salvos pelo estudante
-      let combinedExams = INITIAL_EXAMS;
-      const savedCustomExams = localStorage.getItem('argus_custom_exams') || localStorage.getItem('aprovalens_custom_exams');
+      // Carregar editais personalizados salvos e arquivados (Soft Delete) pelo estudante
+      let combinedExams: ExamNotice[] = INITIAL_EXAMS;
+      const savedCustomExams = localStorage.getItem(CUSTOM_EXAMS_STORAGE_KEY) || localStorage.getItem('aprovalens_custom_exams');
+      let parsedCustom: ExamNotice[] = [];
       if (savedCustomExams) {
         try {
-          const parsedCustom = JSON.parse(savedCustomExams);
-          if (Array.isArray(parsedCustom) && parsedCustom.length > 0) {
+          const maybeCustom = JSON.parse(savedCustomExams);
+          if (Array.isArray(maybeCustom) && maybeCustom.length > 0) {
+            parsedCustom = maybeCustom;
             combinedExams = [...parsedCustom, ...INITIAL_EXAMS];
-            setExams(combinedExams);
           }
         } catch {}
       }
+
+      const archivedIds = loadArchivedExamIds();
+      const archivedCustom = loadArchivedCustomExams();
+      if (archivedIds.length > 0 || archivedCustom.length > 0) {
+        const archivedIdSet = new Set(archivedIds);
+        const filteredActive = combinedExams.filter((e) => !archivedIdSet.has(e.id));
+        const safeActive = filteredActive.length > 0 ? filteredActive : [combinedExams[0]];
+
+        const archivedPresets = INITIAL_EXAMS
+          .filter((e) => archivedIdSet.has(e.id) && !safeActive.some((a) => a.id === e.id))
+          .map((e) => ({ ...e, isDeleted: true }));
+
+        const mergedArchived: ExamNotice[] = [
+          ...archivedCustom.filter((c) => !safeActive.some((a) => a.id === c.id)),
+          ...archivedPresets.filter((p) => !archivedCustom.some((c) => c.id === p.id)),
+        ];
+
+        combinedExams = safeActive;
+        setArchivedExams(mergedArchived);
+      }
+
+      setExams(combinedExams);
+      setSelectedExam(combinedExams[0]);
+      setDefaultExamId(combinedExams[0].id);
 
       // Carregar edital padrão preferido
       const savedDefaultExamId = localStorage.getItem('argus_default_exam_id') || localStorage.getItem('aprovalens_default_exam_id');
@@ -554,9 +591,15 @@ export function ArgusApp() {
       const updated = [newExam, ...prev.filter(e => e.id !== newExam.id)];
       try {
         const customExams = updated.filter(e => !INITIAL_EXAMS.some(ie => ie.id === e.id));
-        localStorage.setItem('argus_custom_exams', JSON.stringify(customExams));
+        localStorage.setItem(CUSTOM_EXAMS_STORAGE_KEY, JSON.stringify(customExams));
       } catch {}
       return updated;
+    });
+    setArchivedExams((prev) => {
+      const nextArchived = prev.filter((e) => e.id !== newExam.id);
+      saveArchivedExamIds(nextArchived.map((e) => e.id));
+      saveArchivedCustomExams(nextArchived.filter((e) => !INITIAL_EXAMS.some((ie) => ie.id === e.id)));
+      return nextArchived;
     });
     setSelectedExam(newExam);
     setDefaultExamId(newExam.id);
@@ -568,39 +611,113 @@ export function ArgusApp() {
     showToast(`Edital "${newExam.title}" importado e verticalizado com sucesso!`);
   };
 
+  const handleDeleteExam = (examToDelete: ExamNotice) => {
+    if (plan === 'lancamento') {
+      const lockedTitle = typeof window !== 'undefined' ? localStorage.getItem('argus_locked_exam_title') : null;
+      const lockedId = typeof window !== 'undefined' ? localStorage.getItem('argus_locked_exam_id') : null;
+      if (
+        (lockedId && examToDelete.id === lockedId) ||
+        (lockedTitle && examToDelete.title === lockedTitle)
+      ) {
+        showToast(`🔒 O Passe R$ 97 está vinculado ao edital "${examToDelete.title}". Faça upgrade para gerenciar múltiplos editais.`);
+        return;
+      }
+    }
+
+    const result = softDeleteExamNotice(exams, examToDelete.id, selectedExam.id, defaultExamId);
+    if (!result.ok) {
+      showToast(result.reason);
+      return;
+    }
+
+    const nextArchived = [
+      result.archivedExam,
+      ...archivedExams.filter((e) => e.id !== result.archivedExam.id),
+    ];
+
+    setExams(result.remainingExams);
+    setArchivedExams(nextArchived);
+    setSelectedExam(result.nextSelectedExam);
+    setDefaultExamId(result.nextDefaultExamId);
+
+    try {
+      const activeCustom = result.remainingExams.filter(
+        (e) => !INITIAL_EXAMS.some((ie) => ie.id === e.id)
+      );
+      localStorage.setItem(CUSTOM_EXAMS_STORAGE_KEY, JSON.stringify(activeCustom));
+      saveArchivedExamIds(nextArchived.map((e) => e.id));
+      saveArchivedCustomExams(
+        nextArchived.filter((e) => !INITIAL_EXAMS.some((ie) => ie.id === e.id))
+      );
+      localStorage.setItem('argus_default_exam_id', result.nextDefaultExamId);
+    } catch {}
+
+    showToast(`Edital "${examToDelete.title}" excluído da sua lista (arquivado com segurança).`);
+  };
+
+  const handleRestoreExam = (examToRestore: ExamNotice) => {
+    const { restoredExam, nextActiveExams, nextArchivedExams } = restoreExamNotice(
+      exams,
+      archivedExams,
+      examToRestore.id
+    );
+    if (!restoredExam) return;
+
+    setExams(nextActiveExams);
+    setArchivedExams(nextArchivedExams);
+    setSelectedExam(restoredExam);
+
+    try {
+      const activeCustom = nextActiveExams.filter(
+        (e) => !INITIAL_EXAMS.some((ie) => ie.id === e.id)
+      );
+      localStorage.setItem(CUSTOM_EXAMS_STORAGE_KEY, JSON.stringify(activeCustom));
+      saveArchivedExamIds(nextArchivedExams.map((e) => e.id));
+      saveArchivedCustomExams(
+        nextArchivedExams.filter((e) => !INITIAL_EXAMS.some((ie) => ie.id === e.id))
+      );
+    } catch {}
+
+    showToast(`Edital "${restoredExam.title}" restaurado para sua lista!`);
+  };
+
   const handleAddFlashcard = (newFlashcard: Flashcard) => {
+    const syncId = getSyncUserId() || 'user-demo';
     setFlashcards((prev) => {
       const updated = [newFlashcard, ...prev];
       try { localStorage.setItem('argus_flashcards', JSON.stringify(updated)); } catch {}
-      SupabaseService.syncFlashcards('user-demo', updated);
+      SupabaseService.syncFlashcards(syncId, updated);
       return updated;
     });
     showToast('Flashcard salvo no Deck de Repetição Espaçada!');
   };
 
   const handleAddFlashcardsBatch = (newCards: Flashcard[]) => {
+    const syncId = getSyncUserId() || 'user-demo';
     setFlashcards((prev) => {
       const updated = [...newCards, ...prev];
       try { localStorage.setItem('argus_flashcards', JSON.stringify(updated)); } catch {}
-      SupabaseService.syncFlashcards('user-demo', updated);
+      SupabaseService.syncFlashcards(syncId, updated);
       return updated;
     });
     showToast(`${newCards.length} flashcards adicionados ao Deck de Repetição Espaçada!`);
   };
 
   const handleUpdateMistakeNote = (mistakeId: string, note: string) => {
+    const syncId = getSyncUserId() || 'user-demo';
     setMistakes((prev) => {
       const updated = prev.map((m) => (m.id === mistakeId ? { ...m, userPersonalNote: note } : m));
       try {
         localStorage.setItem('argus_mistakes', JSON.stringify(updated));
       } catch {}
-      SupabaseService.syncMistakes('user-demo', updated);
+      SupabaseService.syncMistakes(syncId, updated);
       return updated;
     });
     showToast('Anotação pessoal salva no Caderno de Erros!');
   };
 
   const handleResolveMistakeInRevanche = (mistakeId: string, isCorrect: boolean) => {
+    const syncId = getSyncUserId() || 'user-demo';
     setMistakes((prev) => {
       const updated = prev.map((m) => {
         if (m.id !== mistakeId) return m;
@@ -614,7 +731,7 @@ export function ArgusApp() {
       try {
         localStorage.setItem('argus_mistakes', JSON.stringify(updated));
       } catch {}
-      SupabaseService.syncMistakes('user-demo', updated);
+      SupabaseService.syncMistakes(syncId, updated);
       return updated;
     });
     if (isCorrect) {
@@ -633,7 +750,8 @@ export function ArgusApp() {
   };
 
   const handleRecordAttempt = (attempt: QuestionAttempt) => {
-    SupabaseService.recordAttempt('user-demo', attempt);
+    const syncId = getSyncUserId() || 'user-demo';
+    SupabaseService.recordAttempt(syncId, attempt);
 
     // Track daily AI request count
     const todayKey = `argus_ai_count_${new Date().toISOString().split('T')[0]}`;
@@ -645,38 +763,9 @@ export function ArgusApp() {
       return next;
     });
 
-    setMetrics((prev) => {
-      const newTotal = prev.totalAnswered + 1;
-      const newCorrect = attempt.isCorrect ? prev.totalCorrect + 1 : prev.totalCorrect;
-      const newAccuracy = Math.round((newCorrect / newTotal) * 1000) / 10;
-      
-      const newDistribution = { ...prev.errorDistribution };
-      if (!attempt.isCorrect && attempt.diagnostic?.errorType) {
-        newDistribution[attempt.diagnostic.errorType] = (newDistribution[attempt.diagnostic.errorType] || 0) + 1;
-      }
-
-      const updated = {
-        ...prev,
-        totalAnswered: newTotal,
-        totalCorrect: newCorrect,
-        globalAccuracy: newAccuracy,
-        probabilityOfPassing: Math.min(96, Math.max(30, Math.round(newAccuracy * 0.95))),
-        errorDistribution: newDistribution
-      };
-
-      try {
-        localStorage.setItem('argus_metrics', JSON.stringify(updated));
-      } catch {}
-      SupabaseService.syncMetrics('user-demo', updated);
-
-      // Gatilho automático da pesquisa de satisfação desativado para gravação limpa e foco do aluno
-
-      return updated;
-    });
-
-    // If incorrect, record into Mistakes Notebook automatically
-    if (!attempt.isCorrect) {
-      const questionData = MOCK_QUESTIONS.find((q) => q.id === attempt.questionId) || {
+    const fullCatalog = [...ALL_OFFICIAL_QUESTIONS, ...MOCK_QUESTIONS];
+    const resolvedQuestion =
+      fullCatalog.find((q) => q.id === attempt.questionId) || {
         id: attempt.questionId,
         subjectId: 'sub-geral',
         subjectName: 'Conhecimentos Específicos',
@@ -687,38 +776,80 @@ export function ArgusApp() {
         institution: selectedExam?.institution || 'Banca Examinadora',
         statement: attempt.diagnostic?.flashcardFront || 'Questão do Simulado',
         options: [
-          { id: 'opt-c', text: 'Opção Marcada', isCorrect: false },
-          { id: 'opt-e', text: 'Gabarito Oficial', isCorrect: true }
+          { id: attempt.selectedOptionId || 'opt-c', text: 'Opção Marcada', isCorrect: attempt.isCorrect },
+          { id: 'opt-e', text: 'Gabarito Oficial', isCorrect: !attempt.isCorrect },
         ],
         explanation: attempt.diagnostic?.feedback || 'Explicação do gabarito.',
         lawArticles: [],
         cognitiveAnalysis: {
           commonTrap: attempt.diagnostic?.actionableAdvice || 'Atenção aos distratores.',
           keyConcept: 'Revisão Necessária',
-          bancaTendency: 'Frequente'
-        }
+          bancaTendency: 'Frequente',
+        },
       };
 
-      const newMistake: MistakeEntry = {
-        id: `mistake-${Date.now()}`,
-        question: questionData,
-        attemptDate: new Date().toISOString().split('T')[0],
-        userSelectedOptionId: attempt.selectedOptionId,
-        errorType: attempt.diagnostic?.errorType || 'pegadinha_banca',
-        confidenceLevel: attempt.diagnostic?.confidenceLevel || 'media',
-        feedback: attempt.diagnostic?.feedback || 'Atenção à regra cobrada pela banca.',
-        actionableAdvice: attempt.diagnostic?.actionableAdvice || 'Revise o artigo de lei correlato.',
-        isOvercome: false,
-        revancheAttemptsCount: 0
+    const confidence = attempt.diagnostic?.confidenceLevel || 'media';
+    const automated = evaluateAttemptAutomation(
+      resolvedQuestion,
+      attempt.selectedOptionId,
+      confidence
+    );
+
+    setMetrics((prev) => {
+      const newTotal = prev.totalAnswered + 1;
+      const newCorrect = attempt.isCorrect ? prev.totalCorrect + 1 : prev.totalCorrect;
+      const newAccuracy = Math.round((newCorrect / newTotal) * 1000) / 10;
+
+      const newDistribution = { ...prev.errorDistribution };
+      if (!attempt.isCorrect) {
+        const errKey = attempt.diagnostic?.errorType || automated.errorType;
+        newDistribution[errKey] = (newDistribution[errKey] || 0) + 1;
+      }
+
+      const updated = {
+        ...prev,
+        totalAnswered: newTotal,
+        totalCorrect: newCorrect,
+        globalAccuracy: newAccuracy,
+        probabilityOfPassing: Math.min(96, Math.max(30, Math.round(newAccuracy * 0.95))),
+        errorDistribution: newDistribution,
       };
 
+      try {
+        localStorage.setItem('argus_metrics', JSON.stringify(updated));
+      } catch {}
+      SupabaseService.syncMetrics(syncId, updated);
+
+      return updated;
+    });
+
+    // Pipeline 100% Automático (Zero Clique Manual):
+    // 1) Todo erro vai automaticamente para o Modo Revanche (MistakesNotebook)
+    if (automated.autoMistake) {
+      const mistakeToInsert = automated.autoMistake;
       setMistakes((prev) => {
         const existing = prev.find((m) => m.question.id === attempt.questionId);
         if (existing) return prev;
-        const updated = [newMistake, ...prev];
+        const updated = [mistakeToInsert, ...prev];
         try {
           localStorage.setItem('argus_mistakes', JSON.stringify(updated));
         } catch {}
+        SupabaseService.syncMistakes(syncId, updated);
+        return updated;
+      });
+    }
+
+    // 2) Todo erro OU acerto por palpite/chute gera automaticamente o Flashcard SM-2 calibrado
+    if (automated.autoFlashcard) {
+      const cardToInsert = automated.autoFlashcard;
+      setFlashcards((prev) => {
+        const existing = prev.find((fc) => fc.errorOriginQuestionId === attempt.questionId);
+        if (existing) return prev;
+        const updated = [cardToInsert, ...prev];
+        try {
+          localStorage.setItem('argus_flashcards', JSON.stringify(updated));
+        } catch {}
+        SupabaseService.syncFlashcards(syncId, updated);
         return updated;
       });
     }
@@ -907,6 +1038,9 @@ export function ArgusApp() {
             onSetDefaultExam={handleSetDefaultExam}
             onGenerateCycle={handleGenerateCycle}
             onAddCustomExam={handleAddCustomExam}
+            onDeleteExam={handleDeleteExam}
+            archivedExams={archivedExams}
+            onRestoreExam={handleRestoreExam}
             userPlan={plan}
             onOpenPricing={handleOpenPricing}
             onSelectPlan={handleSelectPlanForPaywall}

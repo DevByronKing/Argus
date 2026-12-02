@@ -16,7 +16,7 @@
 | **Estado Client-Side** | Zustand `^5.0.15` com `persist` (`localStorage`) + `argus_onboarding_draft` | `src/store/useAuthStore.ts`, `src/store/useStudyStore.ts` |
 | **Banco de Dados** | Supabase PostgreSQL (`@supabase/supabase-js` `^2.115.0`) + extensões `uuid-ossp`, `vector`, `pg_trgm` + RLS nativo | `supabase/schema.sql`, `src/lib/supabase.ts`, `src/lib/supabaseService.ts` |
 | **Autenticação** | Supabase Auth (Email/Senha, Magic Link OTP, Google OAuth) + Cookie/JWT + fallback offline/mock quando sem `.env` | `src/app/api/auth/*`, `src/app/auth/callback/page.tsx` |
-| **Motor de IA** | Google Gemini (`GEMINI_API_KEY`, padrão `GEMINI_MODEL=gemini-2.0-flash`) + Cache L1/L2 + fallback determinístico | `src/lib/aiEngine.ts`, `.env.example`, `/api/diagnosis`, `/api/copilot`, `/api/discursive`, `/api/edital` |
+| **Motor de IA** | Argus Neural Engine / Google Gemini Free Tier (`GEMINI_API_KEY`, `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.6-flash` & `gemini-3.5-flash-lite`) + Cache L1/L2 + fallback determinístico | `src/lib/aiEngine.ts`, `src/lib/geminiModels.ts`, `/api/diagnosis`, `/api/copilot`, `/api/discursive`, `/api/edital` |
 | **Pagamentos** | Asaas v3 (Pix cobrança & QR Code EMVCo) + suporte a webhooks Asaas (`asaas-access-token`) e Stripe (`stripe-signature`) + store `TransactionManager` | `src/lib/paymentGateways.ts`, `src/lib/transactions.ts`, `/api/checkout`, `/api/webhooks/payment` |
 | **E-mail Transacional** | Resend (`RESEND_API_KEY`) para boas-vindas e avisos de renovação/retenção | `src/lib/email/welcomeEmail.ts`, `/api/welcome-email` |
 | **Mobile Nativo** | Capacitor `^8.5.3` (`@capacitor/android`, `@capacitor/ios`, `haptics`, `keyboard`, `status-bar`) | `capacitor.config.ts` (`appId: br.com.argus.app`) |

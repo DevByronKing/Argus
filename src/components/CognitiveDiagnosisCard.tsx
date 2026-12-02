@@ -145,7 +145,7 @@ export const CognitiveDiagnosisCard: React.FC<CognitiveDiagnosisCardProps> = ({
               <p className="text-slate-700 dark:text-slate-300 text-[11px] mt-0.5">
                 {userPlan === 'aspirante'
                   ? 'Escolha Passe Até a Prova (R$ 97), PRO, ELITE VIP ou BLACK Vitalício para liberar diagnósticos ilimitados e estudo contínuo.'
-                  : 'Faça upgrade para o plano PRO, ELITE VIP ou BLACK Vitalício para diagnósticos neurais com Google Gemini 4 Carbon.'}
+                  : 'Faça upgrade para o plano PRO, ELITE VIP ou BLACK Vitalício para diagnósticos ilimitados com Argus Neural Engine (Google Gemini 4 Hydrogen).'}
               </p>
             </div>
           </div>

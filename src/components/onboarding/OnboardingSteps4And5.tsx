@@ -53,7 +53,10 @@ export const OnboardingGuardianStep: React.FC<OnboardingGuardianStepProps> = ({
       </div>
 
       {/* Palco Cinematográfico Obsidian (paridade idêntica ao Mobile) */}
-      <div className="max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+      <div
+        className="preserve-dark max-w-xl mx-auto rounded-[28px] bg-[#080C14] border border-white/15 p-4 sm:p-5 shadow-2xl space-y-4"
+        style={{ backgroundColor: '#080C14', color: '#FFFFFF' }}
+      >
         <GuardianCinematicStage
           guardian={selectedGuardian}
           isRecommended={isCurrentRecommended}
@@ -202,8 +205,8 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
 
           {/* Credencial Oficial — Palco Cinematográfico Obsidian */}
           <div
-            className="relative rounded-[28px] p-5 sm:p-6 border border-white/10 shadow-2xl overflow-hidden bg-[#080C14]"
-            style={{ color: '#ffffff' }}
+            className="preserve-dark relative rounded-[28px] p-5 sm:p-6 border border-white/15 shadow-2xl overflow-hidden bg-[#080C14]"
+            style={{ backgroundColor: '#080C14', color: '#ffffff' }}
           >
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
               <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -219,7 +222,7 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                       <radialGradient id="verdictGuardianHalo" cx="50%" cy="50%" r="50%">
                         <stop
                           offset="0%"
-                          stopColor={GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6'}
+                          stopColor={GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#60A5FA'}
                           stopOpacity="0.45"
                         />
                         <stop offset="100%" stopColor="#080C14" stopOpacity="0" />
@@ -231,17 +234,18 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                       cy="68"
                       r="54"
                       fill="none"
-                      stroke={GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6'}
+                      stroke={GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#60A5FA'}
                       strokeOpacity="0.45"
                       strokeWidth="1.4"
                       strokeDasharray="5 5"
                     />
                   </svg>
                   <div
-                    className="relative w-[92px] h-[92px] rounded-full overflow-hidden bg-[#080C14] border-2"
+                    className="relative w-[92px] h-[92px] rounded-full overflow-hidden border-2"
                     style={{
-                      borderColor: GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6',
-                      boxShadow: `0 6px 20px ${(GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#3B82F6')}66`,
+                      backgroundColor: '#080C14',
+                      borderColor: GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#60A5FA',
+                      boxShadow: `0 6px 20px ${(GUARDIAN_ACCENT_HEX[selectedGuardian.id] || '#60A5FA')}66`,
                     }}
                   >
                     <img
@@ -305,7 +309,7 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                   Edital Alvo
                 </span>
                 <span
-                  className="text-xs font-bold truncate block mt-0.5"
+                  className="text-xs font-bold leading-snug break-words block mt-0.5"
                   style={{ color: '#f8fafc' }}
                   title={targetExamTitle}
                 >
@@ -316,7 +320,7 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                 <span className="text-[10px] uppercase font-mono block" style={{ color: '#94a3b8' }}>
                   Banca
                 </span>
-                <span className="text-xs font-black block truncate mt-0.5" style={{ color: '#38bdf8' }}>
+                <span className="text-xs font-black block leading-snug break-words mt-0.5" style={{ color: '#38bdf8' }}>
                   {detectedBanca}
                 </span>
               </div>
@@ -333,7 +337,7 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                   Alvo de Ataque
                 </span>
                 <span
-                  className="text-xs font-black truncate block mt-0.5"
+                  className="text-xs font-black leading-snug break-words block mt-0.5"
                   style={{ color: '#fbbf24' }}
                   title={weakSubject}
                 >
@@ -404,28 +408,39 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="space-y-2.5 pt-1">
             <Button
               variant="primary"
               size="lg"
-              onClick={() => onFinalSubmit('pricing', 'pro', 'pro')}
+              onClick={() => onFinalSubmit('simulator')}
               leftIcon={<Sparkles className="w-4 h-4 text-amber-300" />}
-              rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
               className="w-full uppercase tracking-wider"
             >
-              Escolher Plano (PRO / ELITE / BLACK)
+              Iniciar Bateria Diagnóstica ({detectedBanca} • 7 Questões)
             </Button>
 
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={() => onFinalSubmit('checkout', 'lancamento', 'lancamento')}
-              leftIcon={<CreditCard className="w-4 h-4 text-[var(--brand-accent)]" />}
-              rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-              className="w-full uppercase tracking-wider"
-            >
-              Garantir Passe R$ 97 (Checkout)
-            </Button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => onFinalSubmit('pricing', 'pro', 'pro')}
+                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                className="w-full text-xs uppercase tracking-wider"
+              >
+                Ver Planos (PRO / ELITE / BLACK)
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => onFinalSubmit('checkout', 'lancamento', 'lancamento')}
+                leftIcon={<CreditCard className="w-3.5 h-3.5 text-[var(--brand-accent)]" />}
+                className="w-full text-xs uppercase tracking-wider"
+              >
+                Passe Até a Prova — R$ 97
+              </Button>
+            </div>
           </div>
         </div>
       )}

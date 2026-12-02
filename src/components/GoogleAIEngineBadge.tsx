@@ -14,8 +14,10 @@ export const GoogleAIEngineBadge: React.FC<GoogleAIEngineBadgeProps> = ({
   variant = 'compact',
   className = '',
   showModel = true,
-  modelName = 'Gemini 4 Carbon',
+  modelName = 'Argus Neural • Gemini 4 Hydrogen',
 }) => {
+  const compactChipLabel = modelName.toLowerCase().includes('3.8') ? '3.8 Flash' : '4 Hydrogen';
+
   if (variant === 'hero') {
     return (
       <div
@@ -90,24 +92,24 @@ export const GoogleAIEngineBadge: React.FC<GoogleAIEngineBadgeProps> = ({
   return (
     <div
       style={{ backgroundColor: '#090e1a', color: '#ffffff' }}
-      className={`preserve-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700/70 dark:border-cyan-500/35 text-[11px] font-bold text-white shadow-xs select-none ${className}`}
+      className={`preserve-dark inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700/70 dark:border-cyan-500/35 text-[11px] font-bold text-white shadow-xs select-none whitespace-nowrap shrink-0 ${className}`}
       title={`Motor de Inteligência Artificial Oficial: Google AI Engine (${modelName})`}
     >
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-0.5 shrink-0">
         <span className="w-1.5 h-1.5 rounded-full bg-[#4285F4]" />
         <span className="w-1.5 h-1.5 rounded-full bg-[#EA4335]" />
         <span className="w-1.5 h-1.5 rounded-full bg-[#FBBC05]" />
         <span className="w-1.5 h-1.5 rounded-full bg-[#34A853]" />
       </div>
-      <span style={{ color: '#e2e8f0' }} className="tracking-tight text-slate-200 text-[10px] sm:text-[11px]">
+      <span style={{ color: '#e2e8f0' }} className="tracking-tight text-slate-200 text-[10px] sm:text-[11px] whitespace-nowrap">
         Powered by <strong style={{ color: '#ffffff' }} className="text-white font-extrabold">Google AI</strong>
       </span>
       {showModel && (
         <span
           style={{ color: '#67e8f9' }}
-          className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/35"
+          className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/35 whitespace-nowrap"
         >
-          Carbon
+          {compactChipLabel}
         </span>
       )}
     </div>

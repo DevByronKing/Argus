@@ -25,7 +25,7 @@ Nenhuma funcionalidade complexa ou novo módulo deve ser implementado "em bloco 
 | **03 — Caminho Principal (D0 -> Estudo Ativo)** | Loop central onboarding -> edital -> simulador | `UserOnboardingModal.tsx` (draft 4G), `EditalParser.tsx` (`/api/edital*`), `StudyCycleManager.tsx`, `QuizSimulator.tsx` (`/api/diagnosis` + L1/L2 cache). | `npm test -- onboardingData.test.ts userOnboarding.test.ts studyCycleAlgorithm.test.ts uxUsabilitySuite.test.ts`. |
 | **04 — Módulos Pedagógicos & Mobile Capacitor** | Retenção pedagógica profunda e wrapper nativo | `MistakesNotebook.tsx`, `SRSFlashcardPlayer.tsx`, `SmartVadeMecum.tsx`, `BancaPsychometrics.tsx`, `DiscursiveStudio.tsx` (`/api/discursive`), `AICopilotDrawer.tsx`, `ConcursosRadarTab.tsx`, `capacitor.config.ts`. | `npm test -- srsAlgorithm.test.ts psychometrics.test.ts examAdaptation.test.ts examScoring.test.ts saasModules.test.ts`. |
 | **05 — Monetização, Erros & Blindagem Security** | Conversão Pix/Cartão segura e testes de ataque | `PricingPlansTab.tsx`, `CheckoutCartTab.tsx` (`/api/checkout`), `src/lib/paymentGateways.ts`, `src/lib/transactions.ts`, `/api/webhooks/payment`, `abTesting.ts`, `takedown`, `/privacidade`, `/termos`. | `npm test -- webhooksLifecycle.test.ts backendSecurity.test.ts penetrationTesting.test.ts securitySuite.test.ts rateLimiter.test.ts`. |
-| **06 — Lançamento, Retenção & Observabilidade** | Escala, E2E e estabilidade em produção | `/api/leads`, `/api/welcome-email`, `/api/retention/inactivity-check`, `/api/subscription/renewal-notice`, `TrackingScripts.tsx`, `siemEngine.ts`, `scripts/load/k6-argus-1000-users.js` e alerta `> 1s`. | `npx tsc --noEmit` + `npm test` (22 suítes) + `npm run test:a11y` + `npm run build` + `k6` (`p95 < 1000 ms` até 1.000 VUs). |
+| **06 — Lançamento, Retenção & Observabilidade** | Escala, E2E e estabilidade em produção | `/api/leads`, `/api/welcome-email`, `/api/retention/inactivity-check`, `/api/subscription/renewal-notice`, `TrackingScripts.tsx`, `siemEngine.ts`, `scripts/load/k6-argus-1000-users.js` e alerta `> 1s`. | `npx tsc --noEmit` + `npm test` (29 suítes) + `npm run test:a11y` + `npm run build` + `k6` (`p95 < 1000 ms` até 1.000 VUs). |
 
 ---
 
@@ -34,7 +34,7 @@ Nenhuma funcionalidade complexa ou novo módulo deve ser implementado "em bloco 
 | Gate | Comando Exato | Quando Executar |
 | :--- | :--- | :--- |
 | **Gate 1 — Typecheck** | `npx tsc --noEmit` | Após qualquer alteração em `.ts` / `.tsx`. |
-| **Gate 2 — Suíte Unitária & Segurança** | `npm test` (`vitest run`, 22 suítes em `src/__tests__/`) | Obrigatório antes de concluir qualquer etapa ou PR. |
+| **Gate 2 — Suíte Unitária & Segurança** | `npm test` (`vitest run`, 29 suítes em `src/__tests__/`) | Obrigatório antes de concluir qualquer etapa ou PR. |
 | **Gate 2b — Auditoria Ofensiva & Estresse In-Memory** | `npm run security:audit` / `npm run test:stress` | Alterações em WAF, sanitizers, pagamentos, rate limit ou queue. |
 | **Gate 2c — Carga HTTP Real `k6` (100→1.000 VUs)** | `k6 run -e BASE_URL=http://127.0.0.1:3000 -e LOAD_PROFILE=stage100 scripts/load/k6-argus-1000-users.js` (e `LOAD_PROFILE=peak1000` para pico) | Antes de promoção para produção ou após mudanças em `/api/questions`, `/`, `/edital/[slug]`, cache ou índices SQL. |
 | **Gate 3 — Build de Produção** | `npm run build` | Antes de release/merge final e deploy na Vercel. |

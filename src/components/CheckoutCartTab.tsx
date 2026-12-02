@@ -33,6 +33,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { GoogleIcon } from './GoogleSignInButton';
 import { CheckoutPaymentSection } from './checkout/CheckoutPaymentSection';
 import { CheckoutOrderSummary } from './checkout/CheckoutOrderSummary';
+import { PlanIcon } from './pricing/PlanIcon';
 
 interface CheckoutCartTabProps {
   initialPlan?: SubscriptionPlan;
@@ -441,13 +442,16 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                   {selectedPlan === 'lancamento' && <CheckCircle2 className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0" />}
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                      Passe Até a Prova (Acesso Total Anti-Pegadinha)
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                      Vade Mecum Radar, IAs Especialistas, Caderno SM-2 e Arena até o dia do seu concurso/exame.
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <PlanIcon plan="lancamento" size="md" className="mt-0.5" />
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                        Passe Até a Prova (Acesso Total Anti-Pegadinha)
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                        Vade Mecum Radar, IAs Especialistas, Caderno SM-2 e Arena até o dia do seu concurso/exame.
+                      </p>
+                    </div>
                   </div>
                   <div className="text-left sm:text-right shrink-0">
                     <p className="text-2xl font-black text-orange-600 dark:text-orange-400">R$ 97,00</p>
@@ -524,10 +528,11 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-black text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                      <Zap className="w-4 h-4" /> Plano PRO
+                    <span className="text-xs font-black text-blue-600 dark:text-blue-400 flex items-center gap-2">
+                      <PlanIcon plan="pro" size="sm" decorative />
+                      <span>Plano PRO</span>
                     </span>
-                    {selectedPlan === 'pro' && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
+                    {selectedPlan === 'pro' && <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />}
                   </div>
                   <p className="text-xl font-black text-slate-900 dark:text-white">R$ 49,00 <span className="text-xs font-normal text-slate-400">/mês no anual</span></p>
                   <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-extrabold mt-0.5">51% OFF • De R$ 99/mês no avulso</p>
@@ -548,14 +553,15 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                      <Crown className="w-4 h-4" /> ELITE VIP
+                    <span className="text-xs font-black text-amber-700 dark:text-amber-400 flex items-center gap-2">
+                      <PlanIcon plan="elite" size="sm" decorative />
+                      <span>ELITE VIP</span>
                     </span>
-                    {selectedPlan === 'elite' && <CheckCircle2 className="w-4 h-4 text-indigo-500" />}
+                    {selectedPlan === 'elite' && <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />}
                   </div>
                   <p className="text-xl font-black text-slate-900 dark:text-white">R$ 89,00 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/mês no anual</span></p>
                   <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-extrabold mt-0.5">53% OFF • De R$ 189/mês no avulso</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Psicometria TRI + 10 Peças OAB/mês + Gemini Pro.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Psicometria TRI + 10 Peças OAB/mês + Gemini 4 Hydrogen.</p>
                 </button>
 
                 {/* Plano BLACK VITALÍCIO */}
@@ -572,10 +578,11 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-black text-amber-400 flex items-center gap-1">
-                      <Sparkles className="w-4 h-4" /> BLACK VIP
+                    <span className="text-xs font-black text-amber-500 dark:text-amber-400 flex items-center gap-2">
+                      <PlanIcon plan="black" size="sm" decorative />
+                      <span>BLACK VIP</span>
                     </span>
-                    {selectedPlan === 'black' && <CheckCircle2 className="w-4 h-4 text-amber-400" />}
+                    {selectedPlan === 'black' && <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />}
                   </div>
                   <p className={`text-xl font-black ${selectedPlan === 'black' ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
                     R$ 1.497 <span className={`text-xs font-normal ${selectedPlan === 'black' ? 'text-amber-300' : 'text-amber-700 dark:text-amber-400'}`}>único</span>

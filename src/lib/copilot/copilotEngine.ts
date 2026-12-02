@@ -150,10 +150,8 @@ export async function queryGeminiCopilot(
 
       if (response.ok) {
         const data = await response.json();
-        const parts = data?.candidates?.[0]?.content?.parts;
-        const rawText = Array.isArray(parts)
-          ? parts.map((p: any) => p?.text || '').join('').trim()
-          : '';
+        const { extractGeminiTextFromResponse } = await import('@/lib/geminiModels');
+        const rawText = extractGeminiTextFromResponse(data);
         if (rawText) {
           return parseCopilotRawOutput(rawText);
         }

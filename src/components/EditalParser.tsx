@@ -20,6 +20,10 @@ import {
   Star,
   Zap,
   BarChart3,
+  Trash2,
+  RotateCcw,
+  AlertTriangle,
+  X,
 } from 'lucide-react';
 import { ExamNotice, SubscriptionPlan } from '@/lib/types';
 import { HardPaywallGate } from './HardPaywallGate';
@@ -39,6 +43,9 @@ interface EditalParserProps {
   onSetDefaultExam?: (exam: ExamNotice) => void;
   onGenerateCycle: (exam: ExamNotice) => void;
   onAddCustomExam: (newExam: ExamNotice) => void;
+  onDeleteExam?: (exam: ExamNotice) => void;
+  archivedExams?: ExamNotice[];
+  onRestoreExam?: (exam: ExamNotice) => void;
   userPlan?: SubscriptionPlan;
   onOpenPricing?: () => void;
   onSelectPlan?: (plan: SubscriptionPlan) => void;
@@ -53,6 +60,9 @@ export const EditalParser: React.FC<EditalParserProps> = ({
   onSetDefaultExam,
   onGenerateCycle,
   onAddCustomExam,
+  onDeleteExam,
+  archivedExams = [],
+  onRestoreExam,
   userPlan = 'aspirante',
   onOpenPricing,
   onSelectPlan,
@@ -65,6 +75,9 @@ export const EditalParser: React.FC<EditalParserProps> = ({
   const [expandedSubject, setExpandedSubject] = useState<string | null>(selectedExam.subjects[0]?.id || null);
 
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [examPendingDelete, setExamPendingDelete] = useState<ExamNotice | null>(null);
+  const [deleteGuardNotice, setDeleteGuardNotice] = useState<string | null>(null);
+  const [showArchivedDrawer, setShowArchivedDrawer] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [examTitleInput, setExamTitleInput] = useState('');
@@ -75,6 +88,7 @@ export const EditalParser: React.FC<EditalParserProps> = ({
   const [uploadText, setUploadText] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [setAsDefaultExam, setSetAsDefaultExam] = useState<boolean>(true);
+  const canDeleteExams = Boolean(onDeleteExam) && exams.length > 1;
 
   const stages = [
     `Lendo estrutura de "${uploadedFile?.name || 'Edital'}" e aplicando OCR inteligente...`,
@@ -393,9 +407,41 @@ export const EditalParser: React.FC<EditalParserProps> = ({
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold shrink-0">
-                          {exam.banca}
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold">
+                            {exam.banca}
+                          </span>
+                          {onDeleteExam && (
+                            <button
+                              type="button"
+                              aria-disabled={!canDeleteExams}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (!canDeleteExams) {
+                                  setDeleteGuardNotice(
+                                    'Mantenha ao menos 1 edital ativo na sua lista. Envie ou restaure outro edital antes de excluir este.'
+                                  );
+                                  return;
+                                }
+                                setDeleteGuardNotice(null);
+                                setExamPendingDelete(exam);
+                              }}
+                              aria-label={`Excluir edital ${exam.title}`}
+                              title={
+                                canDeleteExams
+                                  ? `Excluir edital ${exam.title}`
+                                  : 'Mantenha ao menos 1 edital ativo na sua lista'
+                              }
+                              className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                                canDeleteExams
+                                  ? 'bg-rose-50/90 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/25'
+                                  : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-400 opacity-60 cursor-not-allowed'
+                              }`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white line-clamp-1">
                         {exam.title}
@@ -428,6 +474,53 @@ export const EditalParser: React.FC<EditalParserProps> = ({
                 );
               })}
           </div>
+
+          {/* Barra recolhível de Restauração de Editais Excluídos (Soft Delete protegido) */}
+          {archivedExams.length > 0 && onRestoreExam && (
+            <div className="pt-3 border-t border-slate-200/80 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setShowArchivedDrawer((prev) => !prev)}
+                aria-expanded={showArchivedDrawer}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-dark-surface hover:bg-slate-200/80 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span>
+                  {archivedExams.length}{' '}
+                  {archivedExams.length === 1 ? 'edital excluído' : 'editais excluídos'} •{' '}
+                  {showArchivedDrawer ? 'Ocultar' : 'Restaurar'}
+                </span>
+              </button>
+
+              {showArchivedDrawer && (
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 animate-fadeIn">
+                  {archivedExams.map((archived) => (
+                    <div
+                      key={archived.id}
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-dark-surface/70 border border-slate-200 dark:border-white/10"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                          {archived.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {archived.banca} • {archived.role}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRestoreExam(archived)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-[11px] font-extrabold shrink-0 cursor-pointer transition-colors"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Restaurar</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* AI Processing Animation Overlay */}
@@ -498,8 +591,51 @@ export const EditalParser: React.FC<EditalParserProps> = ({
                     <span>Montar Meu Plano Diário</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
+
+                  {onDeleteExam && (
+                    <button
+                      type="button"
+                      aria-disabled={!canDeleteExams}
+                      onClick={() => {
+                        if (!canDeleteExams) {
+                          setDeleteGuardNotice(
+                            'Mantenha ao menos 1 edital ativo na sua lista. Envie ou restaure outro edital antes de excluir este.'
+                          );
+                          return;
+                        }
+                        setDeleteGuardNotice(null);
+                        setExamPendingDelete(selectedExam);
+                      }}
+                      title={
+                        canDeleteExams
+                          ? `Excluir edital ${selectedExam.title}`
+                          : 'Mantenha ao menos 1 edital ativo na sua lista'
+                      }
+                      className={`px-3 py-2.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
+                        canDeleteExams
+                          ? 'bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300'
+                          : 'bg-slate-100 dark:bg-dark-surface border-slate-200 dark:border-white/10 text-slate-400 opacity-60 cursor-not-allowed'
+                      }`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Excluir Edital</span>
+                    </button>
+                  )}
                 </div>
               </div>
+
+              {deleteGuardNotice && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs font-semibold text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2">
+                  <span>{deleteGuardNotice}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteGuardNotice(null)}
+                    className="underline font-bold shrink-0 cursor-pointer"
+                  >
+                    Fechar
+                  </button>
+                </div>
+              )}
 
               <div className="p-4 rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/10 border border-indigo-500/20 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
@@ -722,6 +858,91 @@ export const EditalParser: React.FC<EditalParserProps> = ({
             onDrop={handleDrop}
             onSubmit={handleCustomSubmit}
           />
+        )}
+
+        {/* Modal de Confirmação de Exclusão Segura (Soft Delete protegido) */}
+        {examPendingDelete && onDeleteExam && (
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-edital-title"
+            aria-describedby="delete-edital-desc"
+            className="fixed inset-0 z-[120] argus-modal-backdrop flex items-center justify-center p-4 animate-fadeIn"
+          >
+            <div className="w-full max-w-md rounded-2xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-white/15 shadow-2xl p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3
+                      id="delete-edital-title"
+                      className="text-base font-black text-slate-900 dark:text-white leading-tight"
+                    >
+                      Excluir Edital da Lista?
+                    </h3>
+                    <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      {examPendingDelete.banca} • {examPendingDelete.institution}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExamPendingDelete(null)}
+                  aria-label="Cancelar exclusão"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div
+                id="delete-edital-desc"
+                className="space-y-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                <p>
+                  Você está prestes a remover{' '}
+                  <strong className="text-slate-900 dark:text-white">
+                    {examPendingDelete.title}
+                  </strong>{' '}
+                  da aba <strong>Meu Edital Organizado</strong>.
+                </p>
+                <p className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-300">
+                  Proteção ativa (Soft Delete): o edital ficará arquivado e poderá ser restaurado em 1 clique quando você quiser.
+                </p>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setExamPendingDelete(null)}
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-dark-card hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const deleting = examPendingDelete;
+                    const areaOfDeleting = getExamArea(deleting);
+                    const remainingInArea = exams.filter(
+                      (e) => e.id !== deleting.id && getExamArea(e) === areaOfDeleting
+                    ).length;
+                    onDeleteExam(deleting);
+                    if (selectedAreaFilter === areaOfDeleting && remainingInArea === 0) {
+                      setSelectedAreaFilter('todas');
+                    }
+                    setExamPendingDelete(null);
+                  }}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md shadow-rose-600/25 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Confirmar Exclusão</span>
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </HardPaywallGate>

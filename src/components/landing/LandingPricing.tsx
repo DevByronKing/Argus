@@ -3,6 +3,7 @@ import { Crown, CheckCircle2, XCircle, Flame, Sparkles, ArrowRight, ShieldCheck,
 import { SubscriptionPlan } from '@/lib/types';
 import { INITIAL_EXAMS } from '@/lib/mockData';
 import { GoogleAIEngineBadge } from '@/components/GoogleAIEngineBadge';
+import { PlanIcon } from '@/components/pricing/PlanIcon';
 
 interface LandingPricingProps {
   onSelectPlan: (plan: SubscriptionPlan) => void;
@@ -63,9 +64,12 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
                 🎯 1 Concurso à Sua Escolha • Sem Mensalidade
               </span>
             </div>
-            <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              Passe Até a Prova: Acesso Total Sem Mensalidades
-            </h3>
+            <div className="flex items-start gap-3.5">
+              <PlanIcon plan="lancamento" size="lg" className="mt-0.5" />
+              <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                Passe Até a Prova: Acesso Total Sem Mensalidades
+              </h3>
+            </div>
             <p className="text-orange-100 text-sm sm:text-base max-w-2xl leading-relaxed">
               Pague uma única vez <strong className="text-white">R$ 97</strong> e tenha preparação cirúrgica focada no concurso que você escolher até o dia do exame. Sem mensalidades, sem renovação surpresa e com todas as ferramentas de IA ativas.
             </p>
@@ -172,9 +176,12 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
         {/* Card 1: Passe 30 Dias (Desafio 30 Dias / Edital Travado) */}
         <div className="group bg-white/80 dark:bg-slate-900/60 backdrop-blur-xl p-8 sm:p-10 rounded-[2rem] flex flex-col justify-between border border-slate-200/60 dark:border-white/5 hover:border-orange-400 dark:hover:border-orange-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-500/10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-black uppercase tracking-wider mb-3">
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>Acesso Até a Prova</span>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <PlanIcon plan="lancamento" size="lg" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-black uppercase tracking-wider">
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>Acesso Até a Prova</span>
+              </div>
             </div>
             <h3 className="text-2xl font-black text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
               Passe 30 Dias
@@ -234,11 +241,14 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
           </div>
 
           <div>
-            <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-300">
-              Gabarito Pro
-            </h3>
+            <div className="flex items-center gap-3 mb-2">
+              <PlanIcon plan="pro" size="lg" />
+              <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-300">
+                Gabarito Pro
+              </h3>
+            </div>
             <div className="pt-1 pb-1">
-              <GoogleAIEngineBadge variant="card" modelName="Gemini 3.8 Flash + Deep" />
+              <GoogleAIEngineBadge variant="card" modelName="Argus Flash • Gemini 3.8 Flash" />
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 font-semibold">O Copiloto Cognitivo de Alta Performance</p>
             
@@ -293,9 +303,12 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
         {/* Plano Elite / Mentoria IA */}
         <div className="group bg-white/80 dark:bg-slate-900/60 backdrop-blur-xl p-8 sm:p-10 rounded-[2rem] flex flex-col justify-between border border-slate-200/60 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-slate-200/50 dark:hover:shadow-black/50">
           <div>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white group-hover:text-amber-500 transition-colors">Elite & Discursivas</h3>
+            <div className="flex items-center gap-3 mb-2">
+              <PlanIcon plan="elite" size="lg" />
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white group-hover:text-amber-500 transition-colors">Elite &amp; Discursivas</h3>
+            </div>
             <div className="pt-1 pb-1">
-              <GoogleAIEngineBadge variant="card" modelName="Gemini 4 Carbon Frontier" />
+              <GoogleAIEngineBadge variant="card" modelName="Argus Neural • Gemini 4 Hydrogen" />
             </div>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">Carreiras Jurídicas, Fiscais, OAB e Tribunais</p>
             
@@ -357,9 +370,12 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               <Crown className="w-3.5 h-3.5 fill-amber-300" />
               <span>Acesso Até a Posse • Edição Black</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-black text-white drop-shadow-sm">
-              Plano Black Vitalício
-            </h3>
+            <div className="flex items-center gap-3.5 pt-1">
+              <PlanIcon plan="black" size="lg" />
+              <h3 className="text-2xl sm:text-3xl font-black text-white drop-shadow-sm">
+                Plano Black Vitalício
+              </h3>
+            </div>
             <p className="text-slate-200 text-xs sm:text-sm max-w-2xl leading-relaxed font-medium">
               Pague uma única vez e nunca mais compre cursos ou plataformas. Tenha acesso perpétuo irrestrito a todas as ferramentas, IAs e atualizações até ser nomeado no Diário Oficial.
             </p>

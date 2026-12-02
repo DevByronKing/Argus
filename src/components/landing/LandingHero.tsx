@@ -356,23 +356,25 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     });
                     onOpenFlashChallenge();
                   }}
-                  className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-3 px-4 sm:px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:via-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm transition-all transform hover:-translate-y-0.5 cursor-pointer shadow-lg shadow-amber-500/30 border-2 border-amber-300/80 ring-2 ring-amber-400/40 group active:scale-95"
+                  className="w-full max-w-full inline-flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:via-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm transition-all transform hover:-translate-y-0.5 cursor-pointer shadow-lg shadow-amber-500/30 border-2 border-amber-300/80 ring-2 ring-amber-400/40 group active:scale-95"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-6 h-6 rounded-lg bg-slate-950/20 flex items-center justify-center shrink-0">
                       <Zap className="w-4 h-4 text-slate-950 fill-slate-950 animate-pulse group-hover:scale-110 transition-transform" />
                     </div>
-                    <span className="font-black text-slate-950 tracking-tight">
+                    <span className="font-black text-slate-950 tracking-tight truncate">
                       Desafio das 3 Pegadinhas
                     </span>
-                    <span className="hidden sm:inline text-xs font-bold text-slate-900/80">
+                    <span className="hidden xl:inline text-xs font-bold text-slate-900/80 shrink-0">
                       (2 min)
                     </span>
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-950 text-amber-300 shrink-0 shadow-xs">
-                    Teste de Nivelamento
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-slate-950 shrink-0 group-hover:translate-x-1 transition-transform" />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-950 text-amber-300 shrink-0 shadow-xs">
+                      Teste de Nivelamento
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-slate-950 shrink-0 group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </button>
               </div>
             )}

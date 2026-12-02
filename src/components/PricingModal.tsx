@@ -29,6 +29,7 @@ import { INITIAL_EXAMS } from '@/lib/mockData';
 import { AVAILABLE_COUPONS } from '@/lib/concursosData';
 import { useAuthStore } from '@/store/useAuthStore';
 import { PricingCheckoutView } from './pricing/PricingCheckoutView';
+import { PlanIcon } from './pricing/PlanIcon';
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -441,12 +442,17 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                       🔒 Blindado para 1 Concurso à Sua Escolha • Sem Mensalidade
                     </span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                    Passe Até a Prova: Acesso Completo ao Seu Concurso por R$ 97,00
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
-                    Pague uma única vez <strong className="text-orange-600 dark:text-orange-400 font-extrabold">R$ 97,00</strong> (no Pix ou Cartão) e tenha Copiloto Cognitivo, Arena 60/40, Smart Vade Mecum, Flashcards SRS e Diagnóstico Psicométrico liberados exclusivamente para o concurso selecionado abaixo até o dia da prova.
-                  </p>
+                  <div className="flex items-start gap-3">
+                    <PlanIcon plan="lancamento" size="lg" className="mt-0.5" />
+                    <div className="min-w-0 space-y-1.5">
+                      <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-tight">
+                        Passe Até a Prova: Acesso Completo ao Seu Concurso por R$ 97,00
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+                        Pague uma única vez <strong className="text-orange-600 dark:text-orange-400 font-extrabold">R$ 97,00</strong> (no Pix ou Cartão) e tenha Copiloto Cognitivo, Arena 60/40, Smart Vade Mecum, Flashcards SRS e Diagnóstico Psicométrico liberados exclusivamente para o concurso selecionado abaixo até o dia da prova.
+                      </p>
+                    </div>
+                  </div>
                   <div className="pt-1 space-y-2 max-w-xl">
                     <label htmlFor="modal-launch-exam-select" className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
                       Selecione o Concurso que será vinculado ao seu Passe de R$ 97:
@@ -549,11 +555,13 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
-                      PRO • COPILOTO COGNITIVO
-                    </span>
-                    <CheckCircle2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <PlanIcon plan="pro" size="md" />
+                      <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                        PRO • COPILOTO COGNITIVO
+                      </span>
+                    </div>
                   </div>
 
                   <div className="mt-4 mb-5">
@@ -612,11 +620,13 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                 className="p-6 rounded-3xl border border-amber-300 dark:border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20 flex flex-col justify-between hover:border-amber-400 transition-all shadow-md"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
-                      VIP ELITE • CARREIRAS JURÍDICAS
-                    </span>
-                    <Crown className="w-5 h-5 text-amber-500" />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <PlanIcon plan="elite" size="md" />
+                      <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+                        VIP ELITE • CARREIRAS JURÍDICAS
+                      </span>
+                    </div>
                   </div>
 
                   <div className="mt-4 mb-5">
@@ -670,17 +680,19 @@ export const PricingModal: React.FC<PricingModalProps> = ({
               <div
                 className="preserve-dark p-6 rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-slate-950 via-[#0c1222] to-slate-950 text-white relative shadow-2xl flex flex-col justify-between"
               >
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-lg flex items-center gap-1">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-lg flex items-center gap-1 whitespace-nowrap">
                   <Sparkles className="w-3 h-3 fill-slate-950" />
                   MEMBRO FUNDADOR • ATÉ A POSSE
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      BLACK VITALÍCIO
-                    </span>
-                    <Crown className="w-5 h-5 text-amber-400" />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <PlanIcon plan="black" size="md" />
+                      <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        BLACK VITALÍCIO
+                      </span>
+                    </div>
                   </div>
 
                   <div className="mt-4 mb-5">
@@ -722,8 +734,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                     onClick={() => handleSelectPlanAndGoToCheckout('black')}
                     className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-400/25 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 cursor-pointer"
                   >
-                    <span>Garantir Vitalício Black</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span className="text-slate-950" style={{ color: '#020617' }}>Garantir Vitalício Black</span>
+                    <ArrowRight className="w-4 h-4 text-slate-950" style={{ color: '#020617' }} />
                   </button>
                 </div>
               </div>

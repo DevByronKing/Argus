@@ -18,7 +18,6 @@ import { GoogleAdSense } from '@/components/GoogleAdSense';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getSyncUserId } from '@/lib/authIdentity';
 import { SupabaseService } from '@/lib/supabaseService';
-import { isFreemiumAllowed } from '@/lib/abTesting';
 
 const PricingModal = dynamic(
   () => import('@/components/PricingModal').then((m) => m.PricingModal),
@@ -232,7 +231,7 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
             }
           }
 
-          if (!isFreemiumAllowed() && plan === 'aspirante') {
+          if (destinationTab === 'pricing' || destinationTab === 'checkout') {
             const targetPlan: SubscriptionPlan =
               selectedPlan && selectedPlan !== 'aspirante'
                 ? selectedPlan
@@ -245,21 +244,14 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
             showToast(
               destinationTab === 'checkout'
                 ? '🎯 Passaporte concluído! Finalize o pagamento para liberar todos os módulos do seu edital.'
-                : '🎯 Passaporte concluído! Escolha seu plano (Passe R$ 97, PRO, ELITE ou BLACK) para começar.'
+                : '🎯 Diagnóstico concluído! Conheça os planos do Argus.'
             );
-          } else if (destinationTab === 'pricing' || destinationTab === 'checkout') {
-            const targetPlan: SubscriptionPlan =
-              selectedPlan && selectedPlan !== 'aspirante' ? selectedPlan : 'pro';
-            setPendingCheckoutPlan(targetPlan);
-            setPricingModalInitialTab(destinationTab === 'checkout' ? 'checkout' : 'plans');
-            setIsPricingOpen(true);
-            showToast('🎯 Diagnóstico concluído! Conheça os recursos do seu plano.');
           } else {
             setActiveTab('simulator');
             showToast(
-              `🎯 Diagnóstico concluído! Sua primeira bateria personalizada de ${
-                partialProfile.targetExamTitle || 'questões'
-              } está pronta.`
+              `🎯 Bateria diagnóstica calibrada para ${
+                newProfile.targetBanca || 'sua banca'
+              }! Resolva 7 questões reais e descubra seus pontos cegos.`
             );
           }
         }}

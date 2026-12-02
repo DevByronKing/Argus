@@ -22,15 +22,34 @@ import {
   SubscriptionPlan,
 } from '@/lib/types';
 import { MOCK_QUESTIONS } from '@/lib/mockData';
+import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
 import { FullMockExamSimulator } from './FullMockExamSimulator';
 import { useStudyStore } from '@/store/useStudyStore';
 import { nativeHaptics } from '@/lib/nativeHaptics';
-import { HardPaywallGate } from './HardPaywallGate';
+import { isFreemiumAllowed } from '@/lib/abTesting';
+import {
+  DIAGNOSTIC_TASTING_LIMIT,
+  DIAGNOSTIC_TASTING_STORAGE_KEY,
+  PersistedTastingSession,
+  evaluateAttemptAutomation,
+  resolveTargetBanca,
+  selectPersonalizedDiagnosticBattery,
+  summarizeDiagnosticBlindspots,
+} from '@/lib/autoCognitivePipeline';
+import { DiagnosticBlindspotPaywall } from './quiz-simulator/DiagnosticBlindspotPaywall';
 import { buildGeneratedAIQuestion } from './quiz-simulator/aiQuestionTemplates';
 import { QuizAIGeneratorView } from './quiz-simulator/QuizAIGeneratorView';
 import { QuizExplanationPanel } from './quiz-simulator/QuizExplanationPanel';
 import { QuizPsychometricSidebar } from './quiz-simulator/QuizPsychometricSidebar';
 import { QuizZenModeOverlay } from './quiz-simulator/QuizZenModeOverlay';
+import {
+  applySelectedTextMarkup,
+  applyTokenIndicesMarkup,
+  toggleWordMarkup,
+  tokenizeStatement,
+  type TextMarkupMode,
+  type WordMarkupMap,
+} from '@/lib/textMarkup';
 
 interface QuizSimulatorProps {
   onAddFlashcard: (flashcard: Flashcard) => void;
@@ -69,14 +88,38 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
   studentProfile,
 }) => {
   const [simulatorMode, setSimulatorMode] = useState<'quick' | 'full_mock' | 'ai_generator'>('quick');
-  const [questions, setQuestions] = useState<Question[]>(MOCK_QUESTIONS);
+  const [questions, setQuestions] = useState<Question[]>(() =>
+    Array.from(
+      new Map([...ALL_OFFICIAL_QUESTIONS, ...MOCK_QUESTIONS].map((q) => [q.id, q])).values()
+    )
+  );
+
+  const isTastingVisitor = !isFreemiumAllowed() && userPlan === 'aspirante';
+
+  const [tastingSession, setTastingSession] = useState<PersistedTastingSession>(() => {
+    const fallbackBanca = resolveTargetBanca(studentProfile, selectedExam);
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(DIAGNOSTIC_TASTING_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as PersistedTastingSession;
+          if (parsed && Array.isArray(parsed.records) && parsed.lockedBanca) {
+            return parsed;
+          }
+        }
+      } catch {}
+    }
+    return { lockedBanca: fallbackBanca, records: [] };
+  });
 
   useEffect(() => {
     fetch('/api/questions')
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && Array.isArray(data?.questions) && data.questions.length > 0) {
-          setQuestions(data.questions);
+          setQuestions((prev) =>
+            Array.from(new Map([...data.questions, ...prev].map((q: Question) => [q.id, q])).values())
+          );
         }
       })
       .catch(() => {});
@@ -104,8 +147,14 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     };
   }, [isZenMode]);
 
-  const [highlightedSnippets, setHighlightedSnippets] = useState<string[]>([]);
-  const [strikethroughSnippets, setStrikethroughSnippets] = useState<string[]>([]);
+  const [wordMarkups, setWordMarkups] = useState<WordMarkupMap>({});
+  const [optionWordMarkups, setOptionWordMarkups] = useState<Record<string, WordMarkupMap>>({});
+  const [activeBrushMode, setActiveBrushMode] = useState<TextMarkupMode | null>(null);
+  const statementRef = useRef<HTMLDivElement | null>(null);
+  const savedSelectionRef = useRef<{ text: string; indices: number[] }>({
+    text: '',
+    indices: [],
+  });
   const [personalNotes, setPersonalNotes] = useState<string>('');
   const [eliminatedOptionIds, setEliminatedOptionIds] = useState<string[]>([]);
   const [fontSizeLevel, setFontSizeLevel] = useState<'sm' | 'base' | 'lg' | 'xl'>('base');
@@ -125,32 +174,44 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
   const [aiSelectedOptionId, setAiSelectedOptionId] = useState<string | null>(null);
   const [aiIsAnswered, setAiIsAnswered] = useState<boolean>(false);
 
+  const preferredBanca = resolveTargetBanca(studentProfile, selectedExam);
+  const activeTastingBanca =
+    tastingSession.records.length > 0 ? tastingSession.lockedBanca : preferredBanca;
+
   useEffect(() => {
-    if (selectedExam) {
-      const validBancas: Array<'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp'> = ['Cebraspe', 'FGV', 'FCC', 'Vunesp'];
-      const matchedBanca = validBancas.find((b) => b.toLowerCase() === selectedExam.banca.toLowerCase());
-      if (matchedBanca) {
-        setAiBanca(matchedBanca);
-      }
-      if (selectedExam.subjects && selectedExam.subjects.length > 0) {
-        setAiSubject(selectedExam.subjects[0].name);
-      }
+    const validBancas: Array<'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp'> = ['Cebraspe', 'FGV', 'FCC', 'Vunesp'];
+    const matchedBanca = validBancas.find((b) => b.toLowerCase() === preferredBanca.toLowerCase());
+    if (matchedBanca) {
+      setAiBanca(matchedBanca);
     }
-  }, [selectedExam]);
+    if (selectedExam?.subjects && selectedExam.subjects.length > 0) {
+      setAiSubject(selectedExam.subjects[0].name);
+    }
+  }, [preferredBanca, selectedExam]);
 
-  const filteredByExam =
-    selectedExam && questions.some((q) => q.banca.toLowerCase() === selectedExam.banca.toLowerCase())
-      ? questions.filter((q) => q.banca.toLowerCase() === selectedExam.banca.toLowerCase())
-      : questions;
+  const tastingBatteryResult = selectPersonalizedDiagnosticBattery(
+    questions,
+    studentProfile,
+    selectedExam,
+    tastingSession.records.length > 0 ? tastingSession.lockedBanca : undefined,
+    DIAGNOSTIC_TASTING_LIMIT
+  );
 
-  const filteredQuestions =
-    selectedSubjectFilter === 'todas'
-      ? filteredByExam
-      : filteredByExam.filter(
-          (q) =>
-            q.subjectId === selectedSubjectFilter ||
-            q.subjectName.toLowerCase().includes(selectedSubjectFilter.toLowerCase())
-        );
+  const filteredByExam = questions.some(
+    (q) => q.banca.toLowerCase() === preferredBanca.toLowerCase()
+  )
+    ? questions.filter((q) => q.banca.toLowerCase() === preferredBanca.toLowerCase())
+    : questions;
+
+  const filteredQuestions = isTastingVisitor
+    ? tastingBatteryResult.battery
+    : selectedSubjectFilter === 'todas'
+    ? filteredByExam
+    : filteredByExam.filter(
+        (q) =>
+          q.subjectId === selectedSubjectFilter ||
+          q.subjectName.toLowerCase().includes(selectedSubjectFilter.toLowerCase())
+      );
 
   const currentQuestion = filteredQuestions[currentIndex] || filteredQuestions[0];
 
@@ -165,8 +226,8 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
   const handleConfirmAnswer = () => {
     if (!selectedOptionId || !currentQuestion) return;
 
-    const selectedOpt = currentQuestion.options.find((o) => o.id === selectedOptionId);
-    const isCorrect = !!selectedOpt?.isCorrect;
+    const automated = evaluateAttemptAutomation(currentQuestion, selectedOptionId, confidence);
+    const isCorrect = automated.isCorrect;
 
     setIsAnswered(true);
 
@@ -184,16 +245,47 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
       answeredAt: new Date().toISOString(),
       timeSpentSeconds,
       diagnostic: {
+        errorType: !isCorrect || automated.isFragileGuess ? automated.errorType : undefined,
         confidenceLevel: confidence,
-        feedback: isCorrect ? 'Acerto consistente' : 'Erro diagnosticado pela IA',
-        actionableAdvice: currentQuestion.cognitiveAnalysis.commonTrap,
+        feedback: automated.cognitiveSummary,
+        actionableAdvice: automated.bancaTrapAnalysis,
         suggestedReviewTopic: currentQuestion.topicName,
-        flashcardFront: currentQuestion.statement,
-        flashcardBack: currentQuestion.explanation,
+        flashcardFront: automated.autoFlashcard?.front || currentQuestion.statement,
+        flashcardBack: automated.autoFlashcard?.back || currentQuestion.explanation,
       },
     };
 
     onRecordAttempt(attempt);
+
+    if (isTastingVisitor) {
+      setTastingSession((prev) => {
+        const lockedBanca = prev.records.length > 0 ? prev.lockedBanca : activeTastingBanca;
+        const withoutDup = prev.records.filter((r) => r.questionId !== currentQuestion.id);
+        const nextRecords = [
+          ...withoutDup,
+          {
+            questionId: currentQuestion.id,
+            banca: currentQuestion.banca,
+            subjectName: currentQuestion.subjectName,
+            topicName: currentQuestion.topicName,
+            isCorrect,
+            confidence,
+            errorType: automated.errorType,
+            autoCreatedMistake: Boolean(automated.autoMistake),
+            autoCreatedFlashcard: Boolean(automated.autoFlashcard),
+          },
+        ];
+        const nextSession: PersistedTastingSession = {
+          ...prev,
+          lockedBanca,
+          records: nextRecords,
+        };
+        try {
+          localStorage.setItem(DIAGNOSTIC_TASTING_STORAGE_KEY, JSON.stringify(nextSession));
+        } catch {}
+        return nextSession;
+      });
+    }
 
     const store = useStudyStore.getState();
     store.selectAnswer(currentQuestion.id, selectedOptionId);
@@ -201,20 +293,8 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     store.addStudyMinutes(Math.max(1, Math.round(timeSpentSeconds / 60)));
     store.updateAccuracy(1, isCorrect ? 1 : 0);
 
-    if (!isCorrect) {
-      store.addMistake({
-        id: `mistake-${Date.now()}`,
-        question: currentQuestion,
-        attemptDate: new Date().toISOString().split('T')[0],
-        userSelectedOptionId: selectedOptionId,
-        errorType: 'pegadinha_banca',
-        confidenceLevel: confidence,
-        feedback: 'Erro registrado durante o treino cognitivo',
-        actionableAdvice: currentQuestion.cognitiveAnalysis.commonTrap,
-        userPersonalNote: '',
-        isOvercome: false,
-        revancheAttemptsCount: 0,
-      });
+    if (automated.autoMistake) {
+      store.addMistake(automated.autoMistake);
     }
   };
 
@@ -225,9 +305,30 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     setEliminatedOptionIds([]);
     setTimeSpentSeconds(0);
     setConfidence('alta');
-    setHighlightedSnippets([]);
-    setStrikethroughSnippets([]);
+    setWordMarkups({});
+    setOptionWordMarkups({});
+    setActiveBrushMode(null);
+    savedSelectionRef.current = { text: '', indices: [] };
     setPersonalNotes('');
+
+    if (
+      isTastingVisitor &&
+      (tastingSession.records.length >= DIAGNOSTIC_TASTING_LIMIT ||
+        currentIndex >= filteredQuestions.length - 1)
+    ) {
+      setTastingSession((prev) => {
+        const completed: PersistedTastingSession = {
+          ...prev,
+          completedAt: new Date().toISOString(),
+        };
+        try {
+          localStorage.setItem(DIAGNOSTIC_TASTING_STORAGE_KEY, JSON.stringify(completed));
+        } catch {}
+        return completed;
+      });
+      return;
+    }
+
     if (currentIndex < filteredQuestions.length - 1) {
       setCurrentIndex((prev) => prev + 1);
     } else {
@@ -290,21 +391,144 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAnswered, currentQuestion, selectedOptionId, isZenMode]);
 
-  const handleHighlightSelection = (type: 'mark' | 'strike') => {
-    const selection = window.getSelection()?.toString().trim();
-    if (!selection || selection.length < 2) return;
+  const getLiveSelectionIndices = () => {
+    const container = statementRef.current;
+    if (typeof window === 'undefined' || !container) return [] as number[];
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return [] as number[];
+    const range = sel.getRangeAt(0);
+    try {
+      if (!range.intersectsNode(container)) return [] as number[];
+    } catch {
+      return [] as number[];
+    }
+    const tokenEls = container.querySelectorAll<HTMLElement>('[data-token-index]');
+    const indices: number[] = [];
+    tokenEls.forEach((el) => {
+      try {
+        if (range.intersectsNode(el)) {
+          const raw = el.getAttribute('data-token-index');
+          if (raw !== null) {
+            const parsed = Number(raw);
+            if (!Number.isNaN(parsed)) indices.push(parsed);
+          }
+        }
+      } catch {}
+    });
+    return indices;
+  };
 
-    if (type === 'mark') {
-      setHighlightedSnippets((prev) => Array.from(new Set([...prev, selection])));
-    } else {
-      setStrikethroughSnippets((prev) => Array.from(new Set([...prev, selection])));
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleSelectionChange = () => {
+      const sel = window.getSelection();
+      const text = sel?.toString().trim() || '';
+      if (!text) return;
+      const container = statementRef.current;
+      const indices: number[] = [];
+      if (container && sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const range = sel.getRangeAt(0);
+        try {
+          if (range.intersectsNode(container)) {
+            container.querySelectorAll<HTMLElement>('[data-token-index]').forEach((el) => {
+              try {
+                if (range.intersectsNode(el)) {
+                  const raw = el.getAttribute('data-token-index');
+                  if (raw !== null && !Number.isNaN(Number(raw))) {
+                    indices.push(Number(raw));
+                  }
+                }
+              } catch {}
+            });
+          }
+        } catch {}
+      }
+      if (indices.length > 0 || text.length >= 2) {
+        savedSelectionRef.current = { text, indices };
+      }
+    };
+    document.addEventListener('selectionchange', handleSelectionChange);
+    return () => document.removeEventListener('selectionchange', handleSelectionChange);
+  }, [currentIndex]);
+
+  const applySelectionMarkup = (type: TextMarkupMode, toggleBrushIfEmpty = false) => {
+    const liveIndices = getLiveSelectionIndices();
+    const liveText = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() || '' : '';
+
+    const indicesToApply =
+      liveIndices.length > 0 ? liveIndices : savedSelectionRef.current.indices;
+    const textToApply = liveText || savedSelectionRef.current.text;
+
+    if (indicesToApply.length > 0) {
+      setWordMarkups((prev) => applyTokenIndicesMarkup(prev, indicesToApply, type));
+      savedSelectionRef.current = { text: '', indices: [] };
+      try {
+        window.getSelection()?.removeAllRanges();
+      } catch {}
+      nativeHaptics.lightImpact();
+      return;
+    }
+
+    if (textToApply && textToApply.length >= 2 && currentQuestion) {
+      // Verifica se o texto pertence ao enunciado ou a uma alternativa
+      const stmtUpdated = applySelectedTextMarkup(
+        currentQuestion.statement,
+        wordMarkups,
+        textToApply,
+        type
+      );
+      if (stmtUpdated !== wordMarkups) {
+        setWordMarkups(stmtUpdated);
+      } else {
+        const matchedOpt = currentQuestion.options.find((opt) =>
+          opt.text.toLowerCase().includes(textToApply.toLowerCase())
+        );
+        if (matchedOpt) {
+          setOptionWordMarkups((prev) => ({
+            ...prev,
+            [matchedOpt.id]: applySelectedTextMarkup(
+              matchedOpt.text,
+              prev[matchedOpt.id] || {},
+              textToApply,
+              type
+            ),
+          }));
+        }
+      }
+      savedSelectionRef.current = { text: '', indices: [] };
+      try {
+        window.getSelection()?.removeAllRanges();
+      } catch {}
+      nativeHaptics.lightImpact();
+      return;
+    }
+
+    if (toggleBrushIfEmpty) {
+      setActiveBrushMode((prev) => (prev === type ? null : type));
+      nativeHaptics.lightImpact();
     }
   };
 
-  const handleClearHighlights = () => {
-    setHighlightedSnippets([]);
-    setStrikethroughSnippets([]);
+  const handleHighlightSelection = (type: TextMarkupMode) => {
+    applySelectionMarkup(type, true);
   };
+
+  const handleToggleStatementWord = (tokenIndex: number) => {
+    if (!activeBrushMode) return;
+    setWordMarkups((prev) => toggleWordMarkup(prev, tokenIndex, activeBrushMode));
+    nativeHaptics.lightImpact();
+  };
+
+  const handleClearHighlights = () => {
+    setWordMarkups({});
+    setOptionWordMarkups({});
+    setActiveBrushMode(null);
+    savedSelectionRef.current = { text: '', indices: [] };
+  };
+
+  const hasAnyMarkups =
+    Object.keys(wordMarkups).length > 0 ||
+    Object.values(optionWordMarkups).some((m) => Object.keys(m).length > 0);
 
   const handleGenerateQuestion = () => {
     setIsGeneratingAI(true);
@@ -351,30 +575,64 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  if (isTastingVisitor && tastingSession.completedAt) {
+    return (
+      <DiagnosticBlindspotPaywall
+        summary={summarizeDiagnosticBlindspots(tastingSession.records, activeTastingBanca)}
+        targetExamTitle={studentProfile?.targetExamTitle || selectedExam?.title}
+        onSelectPlan={onSelectPlan}
+        onOpenPricing={onOpenPricing}
+        onGoHome={onGoHome}
+      />
+    );
+  }
+
+  const tastingAnsweredCount = tastingSession.records.length;
+  const isFinalTastingQuestion =
+    isTastingVisitor &&
+    (tastingAnsweredCount >= DIAGNOSTIC_TASTING_LIMIT ||
+      currentIndex >= filteredQuestions.length - 1);
+
   return (
-    <HardPaywallGate
-      moduleTitle="Simulador de Questões & Modo Foco"
-      moduleSubtitle="Treine baterias comentadas no formato oficial da sua banca (Cebraspe, FGV, FCC, Vunesp), com explicação passo a passo por IA e modo foco sem distrações."
-      features={[
-        'Questões comentadas no estilo exato da sua banca',
-        'Explicação automática dos erros pela IA',
-        'Modo Foco Tela Cheia + atalhos rápidos',
-        'Registro automático das questões erradas para revisão',
-      ]}
-      userPlan={userPlan}
-      onOpenPricing={onOpenPricing}
-      onSelectPlan={onSelectPlan}
-      onGoHome={onGoHome}
-    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 animate-fadeIn">
-        {simulatorMode === 'full_mock' ? (
+        {isTastingVisitor && (
+          <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-indigo-600/10 via-blue-600/10 to-cyan-500/10 border border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-cyan-300">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Bateria Diagnóstica Personalizada • Banca {activeTastingBanca}</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Resolva <strong>{DIAGNOSTIC_TASTING_LIMIT} questões reais da banca {activeTastingBanca}</strong> para mapear seus pontos cegos e gerar automaticamente sua fila de Revanche + SM-2.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="w-28 sm:w-36 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((Math.max(tastingAnsweredCount, currentIndex + (isAnswered ? 1 : 0)) / DIAGNOSTIC_TASTING_LIMIT) * 100)
+                    )}%`,
+                  }}
+                />
+              </div>
+              <span className="text-xs font-mono font-black text-indigo-700 dark:text-cyan-300">
+                {Math.min(DIAGNOSTIC_TASTING_LIMIT, currentIndex + 1)}/{DIAGNOSTIC_TASTING_LIMIT}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {simulatorMode === 'full_mock' && !isTastingVisitor ? (
           <FullMockExamSimulator
             onAddFlashcardsBatch={onAddFlashcardsBatch}
             onGoBackToQuickQuiz={() => setSimulatorMode('quick')}
             userPlan={userPlan}
             onOpenPricing={onOpenPricing}
           />
-        ) : simulatorMode === 'ai_generator' ? (
+        ) : simulatorMode === 'ai_generator' && !isTastingVisitor ? (
           <QuizAIGeneratorView
             aiBanca={aiBanca}
             setAiBanca={setAiBanca}
@@ -399,13 +657,13 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs font-black uppercase tracking-wider">
                   <Swords className="w-3.5 h-3.5" />
-                  <span>Arena de Combate 60/40 • Treino Adaptativo</span>
+                  <span>Arena de Combate 60/40 • {activeTastingBanca}</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                   Simulador de Questões Reais &amp; Desarme de Pegadinhas
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl font-medium">
-                  Baterias oficiais com 25.000+ questões Cebraspe, FGV, FCC e Vunesp. Cronometre seu tempo (60s), use atalhos de teclado (<kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border text-[10px] font-mono">A-E</kbd> / <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border text-[10px] font-mono">Enter</kbd>) e receba a engenharia reversa das bancas examinadoras.
+                  Cronometre seu tempo, risque distratores com a tesoura, use atalhos (<kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border text-[10px] font-mono">A-E</kbd> / <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border text-[10px] font-mono">Enter</kbd>) e receba blindagem automática no Modo Revanche + SM-2.
                 </p>
               </div>
 
@@ -422,7 +680,8 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
               </div>
             </div>
 
-            {/* Unified Compact Controls: Modes + Filters in a Single High-Density Bar */}
+            {/* Unified Compact Controls: Modes + Filters (Oculto durante a Bateria Diagnóstica para manter foco 100% na banca da Anamnese) */}
+            {!isTastingVisitor && (
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
               <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 text-xs shadow-2xs gap-1">
                 <button
@@ -517,6 +776,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                 )}
               </div>
             </div>
+            )}
 
             {currentQuestion ? (
               <div className="mt-6">
@@ -538,27 +798,40 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         <div className="flex items-center gap-1 ml-1 border-l border-slate-200 dark:border-white/10 pl-2">
                           <button
                             type="button"
+                            onMouseDown={(e) => e.preventDefault()}
                             onClick={() => handleHighlightSelection('mark')}
-                            className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 dark:bg-dark-surface dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 font-bold text-[11px] border border-slate-200 dark:border-white/10 flex items-center gap-1 transition-all"
-                            title="Selecione o texto e clique para grifar"
+                            aria-pressed={activeBrushMode === 'mark'}
+                            className={`px-2 py-1 rounded-lg font-bold text-[11px] border flex items-center gap-1 transition-all cursor-pointer ${
+                              activeBrushMode === 'mark'
+                                ? 'bg-amber-200 dark:bg-amber-500/30 border-amber-400 text-amber-900 dark:text-amber-200 shadow-xs'
+                                : 'bg-slate-100 hover:bg-amber-100 dark:bg-dark-surface dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                            }`}
+                            title="Selecione o texto e clique para grifar — ou clique para ativar a caneta e tocar nas palavras"
                           >
                             <Highlighter className="w-3 h-3 text-amber-500" />
-                            <span className="hidden sm:inline">Grifar</span>
+                            <span>{activeBrushMode === 'mark' ? 'Grifando ✓' : 'Grifar'}</span>
                           </button>
                           <button
                             type="button"
+                            onMouseDown={(e) => e.preventDefault()}
                             onClick={() => handleHighlightSelection('strike')}
-                            className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 dark:bg-dark-surface dark:hover:bg-rose-500/20 text-slate-700 dark:text-slate-300 font-bold text-[11px] border border-slate-200 dark:border-white/10 flex items-center gap-1 transition-all"
-                            title="Selecione o texto e clique para riscar trecho"
+                            aria-pressed={activeBrushMode === 'strike'}
+                            className={`px-2 py-1 rounded-lg font-bold text-[11px] border flex items-center gap-1 transition-all cursor-pointer ${
+                              activeBrushMode === 'strike'
+                                ? 'bg-rose-200 dark:bg-rose-500/30 border-rose-400 text-rose-900 dark:text-rose-200 shadow-xs'
+                                : 'bg-slate-100 hover:bg-rose-100 dark:bg-dark-surface dark:hover:bg-rose-500/20 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                            }`}
+                            title="Selecione o texto e clique para riscar — ou clique para ativar e tocar nas palavras"
                           >
                             <Scissors className="w-3 h-3 text-rose-500" />
-                            <span className="hidden sm:inline">Riscar</span>
+                            <span>{activeBrushMode === 'strike' ? 'Riscando ✓' : 'Riscar'}</span>
                           </button>
-                          {(highlightedSnippets.length > 0 || strikethroughSnippets.length > 0) && (
+                          {hasAnyMarkups && (
                             <button
                               type="button"
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={handleClearHighlights}
-                              className="text-[10px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline ml-1"
+                              className="text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 underline ml-1 cursor-pointer"
                             >
                               Limpar
                             </button>
@@ -634,27 +907,75 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         </div>
                       )}
 
-                      <div className={`${FONT_CLASSES[fontSizeLevel].statement} text-slate-800 dark:text-slate-100 font-normal leading-relaxed whitespace-pre-line select-text`}>
-                        {currentQuestion.statement.split(/(\s+)/).map((word, idx) => {
-                          const clean = word.replace(/[.,;?!:()]/g, '');
-                          const isMarked = clean.length > 1 && highlightedSnippets.some((s) => s.toLowerCase().includes(clean.toLowerCase()));
-                          const isStriked = clean.length > 1 && strikethroughSnippets.some((s) => s.toLowerCase().includes(clean.toLowerCase()));
+                      {activeBrushMode && (
+                        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                          <span>
+                            {activeBrushMode === 'mark'
+                              ? 'Modo Caneta Grifar ativo: toque ou selecione qualquer palavra/trecho abaixo.'
+                              : 'Modo Riscar ativo: toque ou selecione qualquer palavra/trecho para riscar.'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveBrushMode(null)}
+                            className="underline font-black shrink-0 cursor-pointer"
+                          >
+                            Concluir
+                          </button>
+                        </div>
+                      )}
 
-                          if (isStriked) {
+                      <div
+                        ref={statementRef}
+                        onMouseUp={() => {
+                          if (activeBrushMode) {
+                            const sel = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() || '' : '';
+                            if (sel.length >= 2) {
+                              applySelectionMarkup(activeBrushMode, false);
+                            }
+                          }
+                        }}
+                        className={`${FONT_CLASSES[fontSizeLevel].statement} text-slate-800 dark:text-slate-100 font-normal leading-relaxed whitespace-pre-line select-text`}
+                      >
+                        {tokenizeStatement(currentQuestion.statement).map((token) => {
+                          if (token.isWhitespace) {
+                            return <React.Fragment key={token.index}>{token.text}</React.Fragment>;
+                          }
+                          const state = wordMarkups[token.index];
+
+                          if (state === 'strike') {
                             return (
-                              <span key={idx} className="line-through decoration-rose-500 decoration-2 text-rose-500/80 font-medium">
-                                {word}
+                              <span
+                                key={token.index}
+                                data-token-index={token.index}
+                                onClick={() => handleToggleStatementWord(token.index)}
+                                className={`line-through decoration-rose-500 decoration-2 text-rose-500/85 font-medium ${activeBrushMode ? 'cursor-pointer' : ''}`}
+                              >
+                                {token.text}
                               </span>
                             );
                           }
-                          if (isMarked) {
+                          if (state === 'mark') {
                             return (
-                              <mark key={idx} className="bg-amber-200 dark:bg-yellow-400/30 text-slate-900 dark:text-yellow-200 px-0.5 rounded font-medium border-b-2 border-amber-400">
-                                {word}
+                              <mark
+                                key={token.index}
+                                data-token-index={token.index}
+                                onClick={() => handleToggleStatementWord(token.index)}
+                                className={`bg-amber-200 dark:bg-yellow-400/30 text-slate-900 dark:text-yellow-200 px-0.5 rounded font-medium border-b-2 border-amber-400 ${activeBrushMode ? 'cursor-pointer' : ''}`}
+                              >
+                                {token.text}
                               </mark>
                             );
                           }
-                          return <React.Fragment key={idx}>{word}</React.Fragment>;
+                          return (
+                            <span
+                              key={token.index}
+                              data-token-index={token.index}
+                              onClick={() => handleToggleStatementWord(token.index)}
+                              className={activeBrushMode ? 'cursor-pointer hover:bg-indigo-100/70 dark:hover:bg-white/10 rounded px-0.5' : undefined}
+                            >
+                              {token.text}
+                            </span>
+                          );
                         })}
                       </div>
 
@@ -662,6 +983,8 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         {currentQuestion.options.map((option, idx) => {
                           const isSelected = selectedOptionId === option.id;
                           const isEliminated = eliminatedOptionIds.includes(option.id);
+                          const optMarks = optionWordMarkups[option.id] || {};
+                          const optTokens = tokenizeStatement(option.text);
                           const letter = String.fromCharCode(65 + idx);
                           let optionStyle =
                             'bg-white dark:bg-dark-surface/80 border-slate-200 dark:border-white/5 hover:border-indigo-400 dark:hover:border-indigo-500/50 text-slate-700 dark:text-slate-200 shadow-sm';
@@ -704,18 +1027,36 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                               >
                                 <span>{letter}</span>
                               </div>
-                              <span className={`${FONT_CLASSES[fontSizeLevel].option} leading-relaxed flex-1 pt-1 ${isEliminated ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}>
-                                {option.text}
+                              <span className={`${FONT_CLASSES[fontSizeLevel].option} leading-relaxed flex-1 pt-1 select-text ${isEliminated ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}>
+                                {optTokens.map((tok) => {
+                                  if (tok.isWhitespace) return <React.Fragment key={tok.index}>{tok.text}</React.Fragment>;
+                                  const st = optMarks[tok.index];
+                                  if (st === 'strike') {
+                                    return (
+                                      <span key={tok.index} className="line-through decoration-rose-500 decoration-2 text-rose-500/85">
+                                        {tok.text}
+                                      </span>
+                                    );
+                                  }
+                                  if (st === 'mark') {
+                                    return (
+                                      <mark key={tok.index} className="bg-amber-200 dark:bg-yellow-400/30 text-slate-900 dark:text-yellow-200 px-0.5 rounded">
+                                        {tok.text}
+                                      </mark>
+                                    );
+                                  }
+                                  return <React.Fragment key={tok.index}>{tok.text}</React.Fragment>;
+                                })}
                               </span>
 
                               {!isAnswered && (
                                 <button
                                   type="button"
                                   onClick={(e) => toggleEliminateOption(option.id, e)}
-                                  className={`p-1.5 rounded-lg border transition-all text-xs flex items-center justify-center shrink-0 ${
+                                  className={`p-2 rounded-lg border transition-all text-xs flex items-center justify-center shrink-0 min-w-[34px] min-h-[34px] ${
                                     isEliminated
-                                      ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800'
-                                      : 'opacity-30 group-hover:opacity-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 border-transparent hover:border-slate-300 dark:hover:border-slate-700'
+                                      ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800 opacity-100'
+                                      : 'opacity-75 sm:opacity-65 group-hover:opacity-100 hover:bg-rose-50 dark:hover:bg-rose-500/15 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 border-slate-200 dark:border-white/10 hover:border-rose-300 dark:hover:border-rose-500/40'
                                   }`}
                                   title={isEliminated ? 'Restaurar alternativa eliminada' : 'Riscar alternativa (Eliminar opção)'}
                                   aria-label={isEliminated ? 'Restaurar alternativa' : 'Riscar alternativa'}
@@ -780,13 +1121,17 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         ) : (
                           <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                              Resposta registrada. Fundamentação e análise abaixo.
+                              Resposta registrada. Diagnóstico e blindagem automática abaixo.
                             </span>
                             <button
                               onClick={handleNext}
-                              className="min-h-[48px] w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-95 transition-all"
+                              className="min-h-[48px] w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-95 transition-all cursor-pointer"
                             >
-                              <span>Próxima Questão</span>
+                              <span>
+                                {isFinalTastingQuestion
+                                  ? `Ver Raio-X dos Meus Pontos Cegos (${activeTastingBanca})`
+                                  : 'Próxima Questão'}
+                              </span>
                               <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-black/30 text-[10px] text-white font-mono">
                                 → ou Enter
                               </kbd>
@@ -799,6 +1144,8 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         <QuizExplanationPanel
                           currentQuestion={currentQuestion}
                           selectedOptionId={selectedOptionId}
+                          confidence={confidence}
+                          userPlan={userPlan}
                           zenFlashcardSaved={zenFlashcardSaved}
                           setZenFlashcardSaved={setZenFlashcardSaved}
                           onAddFlashcard={onAddFlashcard}
@@ -839,11 +1186,15 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                 onNext={handleNext}
                 onAddFlashcard={onAddFlashcard}
                 formatTimer={formatTimer}
+                wordMarkups={wordMarkups}
+                activeBrushMode={activeBrushMode}
+                onSelectBrushOrHighlight={handleHighlightSelection}
+                onToggleWordMarkup={handleToggleStatementWord}
+                onClearMarkups={handleClearHighlights}
               />
             )}
           </div>
         )}
       </div>
-    </HardPaywallGate>
   );
 };

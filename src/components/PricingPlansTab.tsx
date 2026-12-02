@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { SubscriptionPlan } from '@/lib/types';
 import { INITIAL_EXAMS } from '@/lib/mockData';
+import { PlanIcon } from './pricing/PlanIcon';
 
 interface PricingPlansTabProps {
   currentPlan: SubscriptionPlan;
@@ -117,7 +118,7 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
         'Editais Simultâneos Ilimitados',
         'Banco com Filtros Psicométricos TRI',
         'Vade Mecum com Súmulas & Jurisprudência',
-        'Motor de IA Frontier (Google Gemini 4 Carbon)',
+        'Argus Neural Engine (Google Gemini 4 Hydrogen)',
         'Suporte Prioritário VIP no WhatsApp'
       ],
       notIncluded: [
@@ -158,10 +159,10 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
     {
       category: 'Inteligência Artificial & Diagnóstico',
       items: [
-        { name: 'Diagnósticos Cognitivos de Erros', aspirante: '15 / dia', pro: 'Ilimitado (Flash 3.8)', elite: 'Ilimitado (Carbon)', black: 'Ilimitado Prioritário' },
-        { name: 'Classificação de Tipo de Erro (4 tipos)', aspirante: 'Básica', pro: 'Completa', elite: 'Avançada', black: 'Deep Neural' },
-        { name: 'Motor de IA Cognitivo', aspirante: 'Gemini 3.8 Flash', pro: 'Gemini 3.8 Flash + Deep', elite: 'Gemini 4 Carbon', black: 'Gemini 4 Carbon + Áudio' },
-        { name: 'Geração Instantânea de Flashcards', aspirante: false, pro: true, elite: true, black: true },
+        { name: 'Diagnósticos Cognitivos de Erros', aspirante: '7 na sua banca', pro: 'Ilimitado (Flash 3.8)', elite: 'Ilimitado (4 Hydrogen)', black: 'Ilimitado Prioritário' },
+        { name: 'Classificação de Tipo de Erro (4 tipos)', aspirante: 'Automática', pro: 'Completa', elite: 'Avançada + TRI', black: 'Deep Thinking' },
+        { name: 'Motor de IA Cognitivo', aspirante: 'Argus Cache Engine', pro: 'Argus Flash • Gemini 3.8 Flash', elite: 'Argus Neural • Gemini 4 Hydrogen', black: 'Argus Neural • Gemini 4 Hydrogen + Live' },
+        { name: 'Blindagem Automática (Revanche + SM-2)', aspirante: true, pro: true, elite: true, black: true },
         { name: 'Simulador Cognitivo de Prova Oral', aspirante: false, pro: false, elite: false, black: true }
       ]
     },
@@ -275,7 +276,7 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       </div>
 
       {/* BANNER VIP DE LANÇAMENTO: OFERTA FECHADA R$ 97 */}
-      <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-orange-600 via-amber-600 to-rose-600 text-white shadow-xl shadow-orange-500/20 border border-orange-400/30">
+      <div className="preserve-dark relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-orange-600 via-amber-600 to-rose-600 text-white shadow-xl shadow-orange-500/20 border border-orange-400/30">
         <div className="absolute -right-10 -bottom-10 w-52 h-52 bg-white/10 rounded-full blur-2xl pointer-events-none" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2.5">
@@ -288,13 +289,18 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
                 Condição de Lançamento
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Oferta Fechada de Lançamento: Passe Até a Prova
-            </h2>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-white/20 text-yellow-200 text-[10px] font-black uppercase tracking-wider">
-                🎯 1 Edital à Sua Escolha • Sem Mensalidade
-              </span>
+            <div className="flex items-start gap-3.5">
+              <PlanIcon plan="lancamento" size="lg" className="mt-0.5" />
+              <div className="min-w-0 space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                  Oferta Fechada de Lançamento: Passe Até a Prova
+                </h2>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-md bg-white/20 text-yellow-200 text-[10px] font-black uppercase tracking-wider">
+                    🎯 1 Edital à Sua Escolha • Sem Mensalidade
+                  </span>
+                </div>
+              </div>
             </div>
             <p className="text-orange-100 text-xs sm:text-sm max-w-2xl leading-relaxed">
               Pague uma única vez <strong className="text-white">R$ 97,00</strong> e tenha preparação cirúrgica focada no concurso que você escolher até o dia da prova. Elimine erros por pegadinha com Vade Mecum Radar, IAs Especialistas e Caderno SM-2 sem pagar mensalidade.
@@ -375,10 +381,13 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
                 try { localStorage.setItem('argus_target_exam', selectedTabExam); } catch {}
                 onSelectPlanForCheckout('lancamento');
               }}
-              className="w-full lg:w-auto px-8 py-3.5 rounded-2xl bg-white text-orange-600 hover:bg-orange-50 font-black text-sm tracking-wide shadow-xl shadow-black/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+              style={{ backgroundColor: '#ffffff', color: '#ea580c' }}
+              className="w-full lg:w-auto px-8 py-3.5 rounded-2xl bg-white text-orange-600 hover:bg-orange-50 font-black text-sm tracking-wide shadow-xl shadow-black/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Garantir Passe ({selectedTabExam.split(' - ')[0]}) por R$ 97</span>
-              <ArrowRight className="w-4 h-4" />
+              <span style={{ color: '#ea580c' }} className="text-orange-600">
+                Garantir Passe ({selectedTabExam.split(' - ')[0]}) por R$ 97
+              </span>
+              <ArrowRight className="w-4 h-4 shrink-0 text-orange-600" style={{ color: '#ea580c' }} />
             </button>
           </div>
         </div>
@@ -404,25 +413,28 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
               }`}
             >
               {p.isPopular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-black uppercase tracking-wider shadow-md">
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-black uppercase tracking-wider shadow-md whitespace-nowrap">
                   Mais Escolhido
                 </div>
               )}
 
               {isBlack && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-xs font-black uppercase tracking-wider shadow-lg flex items-center gap-1 font-mono">
-                  <span>👑 Até a Posse</span>
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 text-xs font-black uppercase tracking-wider shadow-lg flex items-center gap-1 font-mono whitespace-nowrap">
+                  <span className="text-slate-950" style={{ color: '#020617' }}>👑 Até a Posse</span>
                 </div>
               )}
 
               <div className="space-y-5">
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase border ${p.badgeColor}`}>
-                      {p.badge}
-                    </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <PlanIcon plan={p.id} size="md" />
+                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase border ${p.badgeColor}`}>
+                        {p.badge}
+                      </span>
+                    </div>
                     {isCurrent && (
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 shrink-0">
                         <CheckCircle2 className="w-4 h-4" /> Atual
                       </span>
                     )}

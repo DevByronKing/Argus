@@ -96,9 +96,9 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
   return (
     <aside 
       aria-label="Aviso de Privacidade e Consentimento de Cookies LGPD"
-      className="fixed bottom-[76px] md:bottom-4 inset-x-0 z-[95] px-3 sm:px-5 animate-slide-up pointer-events-none"
+      className="fixed bottom-[76px] md:bottom-4 inset-x-0 z-[95] px-3 sm:px-5 md:pr-20 animate-slide-up pointer-events-none"
     >
-      <div className="max-w-4xl mx-auto rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-white/15 shadow-2xl backdrop-blur-xl p-3.5 sm:p-5 pointer-events-auto text-slate-900 dark:text-white">
+      <div className="max-w-4xl mx-auto rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-white/15 shadow-2xl backdrop-blur-xl p-3.5 sm:p-4 pointer-events-auto text-slate-900 dark:text-white">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4">
           
           {/* Mensagem e Ícone */}

@@ -305,7 +305,7 @@ export const AdminQuestionIngestModal: React.FC<AdminQuestionIngestModalProps> =
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Arraste os PDFs oficiais da prova e do gabarito definitivo. O Gemini 1.5 Flash extrai e audita tudo automaticamente.
+                Arraste os PDFs oficiais da prova e do gabarito definitivo. O Gemini 4 Hydrogen / 3.8 Flash extrai e audita tudo automaticamente.
               </p>
             </div>
           </div>
@@ -687,7 +687,7 @@ export const AdminQuestionIngestModal: React.FC<AdminQuestionIngestModalProps> =
               <div className="p-3.5 rounded-xl bg-indigo-950/30 border border-indigo-500/20 text-xs text-indigo-300 flex items-center gap-3">
                 <Info className="w-5 h-5 text-indigo-400 flex-shrink-0" />
                 <span>
-                  <strong>Como funciona:</strong> Ao clicar no botão abaixo, o <strong>Gemini 1.5 Flash</strong> lê os PDFs carregados, identifica as questões com duas colunas e formatações complexas, cruza com o gabarito oficial e marca questões anuladas ou com leis revogadas.
+                  <strong>Como funciona:</strong> Ao clicar no botão abaixo, o <strong>Gemini 4 Hydrogen / 3.8 Flash</strong> lê os PDFs carregados, identifica as questões com duas colunas e formatações complexas, cruza com o gabarito oficial e marca questões anuladas ou com leis revogadas.
                 </span>
               </div>
 
@@ -701,7 +701,7 @@ export const AdminQuestionIngestModal: React.FC<AdminQuestionIngestModalProps> =
                   {isProcessing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Lendo PDFs com Gemini 1.5 Flash...</span>
+                      <span>Lendo PDFs com Gemini 4 Hydrogen...</span>
                     </>
                   ) : (
                     <>

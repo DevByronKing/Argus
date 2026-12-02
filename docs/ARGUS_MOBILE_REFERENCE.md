@@ -40,7 +40,7 @@ https://argus-edu.vercel.app
 - **Runtime:** Next.js 16 App Router (Vercel Serverless Functions)
 - **Banco de dados:** Supabase (PostgreSQL com Row-Level Security)
 - **Auth:** Supabase Auth (email/senha + Google OAuth)
-- **IA:** Google Gemini API (`gemini-2.0-flash` / `gemini-2.5-flash`)
+- **IA:** Google Gemini API Free Tier (`gemini-4-hydrogen` / `gemini-3.8-flash` / `gemini-3.6-flash` / `gemini-3.5-flash-lite`)
 - **Pagamentos:** Asaas (Pix + Cartão de Crédito)
 - **Email:** Resend
 - **Segurança:** HMAC-SHA256, CSP, Cloudflare WAF
@@ -224,7 +224,7 @@ Content-Type: application/json
     { "label": "STJ — Súmula 473", "type": "jurisprudence" }
   ],
   "relatedTopics": ["Convalidação", "Anulação de Atos"],
-  "modelUsed": "gemini-2.0-flash",
+  "modelUsed": "gemini-4-hydrogen",
   "tokens": 847
 }
 ```

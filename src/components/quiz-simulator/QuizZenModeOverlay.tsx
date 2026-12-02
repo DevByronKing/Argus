@@ -12,9 +12,16 @@ import {
   Check,
   Plus,
   ArrowRight,
+  Highlighter,
+  Scissors,
 } from 'lucide-react';
 import { Question, Flashcard } from '@/lib/types';
 import { nativeHaptics } from '@/lib/nativeHaptics';
+import {
+  tokenizeStatement,
+  type TextMarkupMode,
+  type WordMarkupMap,
+} from '@/lib/textMarkup';
 
 interface QuizZenModeOverlayProps {
   currentQuestion: Question;
@@ -31,6 +38,11 @@ interface QuizZenModeOverlayProps {
   onNext: () => void;
   onAddFlashcard: (flashcard: Flashcard) => void;
   formatTimer: (seconds: number) => string;
+  wordMarkups?: WordMarkupMap;
+  activeBrushMode?: TextMarkupMode | null;
+  onSelectBrushOrHighlight?: (mode: TextMarkupMode) => void;
+  onToggleWordMarkup?: (tokenIndex: number) => void;
+  onClearMarkups?: () => void;
 }
 
 export const QuizZenModeOverlay: React.FC<QuizZenModeOverlayProps> = ({
@@ -48,7 +60,15 @@ export const QuizZenModeOverlay: React.FC<QuizZenModeOverlayProps> = ({
   onNext,
   onAddFlashcard,
   formatTimer,
+  wordMarkups = {},
+  activeBrushMode = null,
+  onSelectBrushOrHighlight,
+  onToggleWordMarkup,
+  onClearMarkups,
 }) => {
+  const tokens = tokenizeStatement(currentQuestion.statement);
+  const hasMarkups = Object.keys(wordMarkups).length > 0;
+
   return (
     <div
       role="dialog"
@@ -87,18 +107,98 @@ export const QuizZenModeOverlay: React.FC<QuizZenModeOverlayProps> = ({
 
       {/* Zen Mode Body */}
       <div className="max-w-3xl w-full mx-auto my-auto py-8 space-y-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-          <span className="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">
-            {currentQuestion.banca} • {currentQuestion.year}
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 border border-white/10">
-            {currentQuestion.subjectName}
-          </span>
-          <span className="text-slate-400">{currentQuestion.topicName}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold border border-indigo-500/30">
+              {currentQuestion.banca} • {currentQuestion.year}
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 border border-white/10">
+              {currentQuestion.subjectName}
+            </span>
+            <span className="text-slate-400">{currentQuestion.topicName}</span>
+          </div>
+
+          {onSelectBrushOrHighlight && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onSelectBrushOrHighlight('mark')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 transition-all cursor-pointer ${
+                  activeBrushMode === 'mark'
+                    ? 'bg-amber-400/25 border-amber-400 text-amber-200'
+                    : 'bg-white/10 hover:bg-amber-500/20 border-white/15 text-slate-200'
+                }`}
+              >
+                <Highlighter className="w-3 h-3 text-amber-400" />
+                <span>{activeBrushMode === 'mark' ? 'Grifando ✓' : 'Grifar'}</span>
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onSelectBrushOrHighlight('strike')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 transition-all cursor-pointer ${
+                  activeBrushMode === 'strike'
+                    ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+                    : 'bg-white/10 hover:bg-rose-500/20 border-white/15 text-slate-200'
+                }`}
+              >
+                <Scissors className="w-3 h-3 text-rose-400" />
+                <span>{activeBrushMode === 'strike' ? 'Riscando ✓' : 'Riscar'}</span>
+              </button>
+              {hasMarkups && onClearMarkups && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={onClearMarkups}
+                  className="text-[11px] text-slate-400 hover:text-white underline ml-1 cursor-pointer"
+                >
+                  Limpar
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        <p className="text-lg sm:text-xl text-slate-100 font-normal leading-relaxed whitespace-pre-line">
-          {currentQuestion.statement}
+        <p className="text-lg sm:text-xl text-slate-100 font-normal leading-relaxed whitespace-pre-line select-text">
+          {tokens.map((token) => {
+            if (token.isWhitespace) {
+              return <React.Fragment key={token.index}>{token.text}</React.Fragment>;
+            }
+            const state = wordMarkups[token.index];
+            const clickable = Boolean(activeBrushMode && onToggleWordMarkup);
+            if (state === 'strike') {
+              return (
+                <span
+                  key={token.index}
+                  onClick={clickable ? () => onToggleWordMarkup?.(token.index) : undefined}
+                  className={`line-through decoration-rose-400 decoration-2 text-rose-300/80 font-medium ${clickable ? 'cursor-pointer' : ''}`}
+                >
+                  {token.text}
+                </span>
+              );
+            }
+            if (state === 'mark') {
+              return (
+                <mark
+                  key={token.index}
+                  onClick={clickable ? () => onToggleWordMarkup?.(token.index) : undefined}
+                  className={`bg-yellow-400/35 text-yellow-100 px-0.5 rounded font-medium border-b-2 border-amber-400 ${clickable ? 'cursor-pointer' : ''}`}
+                >
+                  {token.text}
+                </mark>
+              );
+            }
+            return (
+              <span
+                key={token.index}
+                onClick={clickable ? () => onToggleWordMarkup?.(token.index) : undefined}
+                className={clickable ? 'cursor-pointer hover:bg-white/10 rounded px-0.5' : undefined}
+              >
+                {token.text}
+              </span>
+            );
+          })}
         </p>
 
         {/* Options */}

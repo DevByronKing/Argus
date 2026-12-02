@@ -592,7 +592,7 @@ html.light .passport-card * {
   color-scheme: dark;
 }
 
-html.light .preserve-dark:not([class*="bg-"]),
+html.light .preserve-dark:not([class*="bg-"]):not(.plan-icon-badge),
 html.light .passport-card {
   background: linear-gradient(135deg, #020617 0%, #0e1428 50%, #0f172a 100%) !important;
   border-color: rgba(99, 102, 241, 0.3) !important;
@@ -667,6 +667,16 @@ html.light .passport-card .text-amber-300 {
 html.light .preserve-dark .text-blue-400,
 html.light .passport-card .text-blue-400 {
   color: #60a5fa !important;
+}
+
+html.light .preserve-dark .text-emerald-200,
+html.light .passport-card .text-emerald-200 {
+  color: #a7f3d0 !important;
+}
+
+html.light .preserve-dark .text-emerald-300,
+html.light .passport-card .text-emerald-300 {
+  color: #6ee7b7 !important;
 }
 
 html.light .preserve-dark .text-emerald-400,
@@ -754,7 +764,7 @@ html.light :is([class~="bg-slate-950"], [class*=" bg-slate-950/"], [class^="bg-s
 html.light .preserve-dark h1,
 html.light .preserve-dark h2,
 html.light .preserve-dark h3,
-html.light .preserve-dark p:not(.text-slate-900) {
+html.light .preserve-dark p:not(.text-slate-900):not([class*="text-"]) {
   color: #ffffff !important;
 }
 
@@ -808,7 +818,7 @@ html.light :is(
   [class~="bg-blue-50"], [class~="bg-blue-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"],
   [class*=" bg-blue-50/"], [class*=" bg-blue-100/"], [class*=" bg-indigo-50/"], [class*=" bg-indigo-100/"],
   [class^="bg-blue-50/"], [class^="bg-blue-100/"], [class^="bg-indigo-50/"], [class^="bg-indigo-100/"]
-) svg {
+) svg:not(.plan-icon-svg):not(.preserve-dark):not(.preserve-dark *):not([class*="bg-indigo-600"] *):not([class*="bg-blue-600"] *):not([class*="bg-emerald-600"] *) {
   color: #2563eb !important;
 }
 html.light :is(
@@ -822,7 +832,7 @@ html.light :is(
   [class~="bg-purple-50"], [class~="bg-purple-100"],
   [class*=" bg-purple-50/"], [class*=" bg-purple-100/"],
   [class^="bg-purple-50/"], [class^="bg-purple-100/"]
-) svg {
+) svg:not(.plan-icon-svg):not(.preserve-dark):not(.preserve-dark *):not([class*="bg-indigo-600"] *):not([class*="bg-blue-600"] *):not([class*="bg-emerald-600"] *) {
   color: #2563eb !important;
 }
 html.light :is(

@@ -58,7 +58,7 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
 
   const planTitle = 
     currentPlan === 'black' ? 'Plano BLACK VITALÍCIO (Até a Posse)' :
-    currentPlan === 'elite' ? 'Plano ELITE VIP (Gemini 4 Carbon)' : 
+    currentPlan === 'elite' ? 'Plano ELITE VIP (Argus Neural • Gemini 4 Hydrogen)' :
     currentPlan === 'pro' ? 'Plano Gabarito PRO (Gemini 3.8 Flash)' : 'Passe Até a Prova (1 Edital Exclusivo)';
 
   const handleToggleAutoRenew = () => {

@@ -69,7 +69,7 @@ export const UserSettingsSecondaryTabs: React.FC<UserSettingsSecondaryTabsProps>
               Comportamento do Copiloto Cognitivo
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Ajuste fino da forma como o Gemini 1.5 analisa seus erros e responde suas dúvidas.
+              Ajuste fino da forma como o Gemini 4 Hydrogen / 3.8 Flash analisa seus erros e responde suas dúvidas.
             </p>
           </div>
 
@@ -135,7 +135,7 @@ export const UserSettingsSecondaryTabs: React.FC<UserSettingsSecondaryTabsProps>
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-bold text-sm text-slate-900 dark:text-white">Motor de Alta Profundidade (Gemini 1.5 Pro)</p>
+                  <p className="font-bold text-sm text-slate-900 dark:text-white">Motor de Alta Profundidade (Gemini 4 Hydrogen)</p>
                   <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-500 border border-amber-500/30">
                     EXCLUSIVO ELITE
                   </span>

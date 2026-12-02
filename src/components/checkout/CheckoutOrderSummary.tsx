@@ -3,6 +3,7 @@
 import React from 'react';
 import { Tag, Check, Shield } from 'lucide-react';
 import { SubscriptionPlan } from '@/lib/types';
+import { PlanIcon } from '@/components/pricing/PlanIcon';
 
 interface CheckoutOrderSummaryProps {
   selectedPlan: SubscriptionPlan;
@@ -43,14 +44,17 @@ export const CheckoutOrderSummary: React.FC<CheckoutOrderSummaryProps> = ({
           Resumo do Pedido
         </h3>
 
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <p className="font-black text-sm text-slate-900 dark:text-white">{planName}</p>
-            <p className="text-xs text-slate-400 capitalize">
-              {selectedPlan === 'lancamento' ? 'Acesso Até o Dia da Sua Prova' : `Ciclo ${billingCycle}`}
-            </p>
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-3 min-w-0">
+            <PlanIcon plan={selectedPlan} size="md" />
+            <div className="min-w-0">
+              <p className="font-black text-sm text-slate-900 dark:text-white">{planName}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">
+                {selectedPlan === 'lancamento' ? 'Acesso Até o Dia da Sua Prova' : `Ciclo ${billingCycle}`}
+              </p>
+            </div>
           </div>
-          <p className="font-bold text-sm text-slate-900 dark:text-white">
+          <p className="font-bold text-sm text-slate-900 dark:text-white shrink-0">
             R$ {rawTotal.toFixed(2)}
           </p>
         </div>

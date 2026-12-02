@@ -79,7 +79,8 @@ Alternância controlada por `[data-theme="light"]` / `html.light` e `[data-theme
 ## 4. Componentes Base (`src/components/ui/`) & As 7 Leis de UX
 
 ### 4.1. Componentes Reutilizáveis Registrados
-`Avatar.tsx`, `Badge.tsx`, `Button.tsx`, `Input.tsx`, `LessonCard.tsx`, `ProgressBar.tsx`, `ToggleSwitch.tsx`, exportados por `src/components/ui/index.ts`. Antes de criar qualquer botão, input, badge, switch ou barra de progresso manual em módulos novos, reutilize estes componentes.
+- **Base UI (`src/components/ui/`):** `Avatar.tsx`, `Badge.tsx`, `Button.tsx`, `Input.tsx`, `LessonCard.tsx`, `ProgressBar.tsx`, `ToggleSwitch.tsx`, exportados por `src/components/ui/index.ts`. Antes de criar qualquer botão, input, badge, switch ou barra de progresso manual em módulos novos, reutilize estes componentes.
+- **Emblemas de Planos (`src/components/pricing/PlanIcon.tsx`):** `<PlanIcon plan={...} />` provê 5 ícones vetoriais exclusivos (`aspirante`, `lancamento`, `pro`, `elite`, `black`) protegidos por `preserve-dark` e `.plan-icon-svg` para alto contraste garantido em Light e Dark Mode.
 
 ### 4.2. Checklist Obrigatório das 7 Leis de UX (`.agents/skills/sete-leis-ux-arquitetura-tela/SKILL.md`)
 

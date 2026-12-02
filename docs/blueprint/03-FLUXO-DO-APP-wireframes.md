@@ -54,7 +54,7 @@ Baseado em `specs/PRD-02-onboarding-activation.md` e nas **7 Leis de UX**:
 | **Etapa 2** | **Concurso & Banca Alvo** (`POPULAR_TARGETS` ou concurso customizado sanitizado) | Seleciona cargo/banca -> calibra o edital e questões padrão do usuário. |
 | **Etapa 3** | **Matéria "Calcanhar de Aquiles"** | Identifica a disciplina crítica para priorização inicial no ciclo. |
 | **Etapa 4** | **Escolha do Animal Guardião** (`coruja`, `lobo`, `gaviao`, `leao`, `raposa`, `onca`, `fenix`) + *Goal-Gradient (`>= 75%`: microcopy motivacional)* | Define arquétipo em `StudentProfile.guardianAnimalId` e `warName` (`WAR_NAME_MAX_LENGTH`). |
-| **Etapa 5** | **Passaporte de Estudos & Veredito** | Limpa rascunho (`clearOnboardingDraft`), grava perfil (`argus_onboarding_profile`, `argus_onboarding_completed`), dispara boas-vindas se aplicável e direciona direto para `simulator`, `cycle` ou `pricing` — **zero tela em branco**. |
+| **Etapa 5** | **Passaporte de Estudos & Veredito** | Limpa rascunho (`clearOnboardingDraft`), grava perfil (`argus_onboarding_profile`, `argus_onboarding_completed`) e conduz direto à **Bateria Diagnóstica Personalizada de 7 Questões** travada na banca escolhida (`simulator`), com atalhos opcionais para `pricing`/`checkout`. |
 
 ---
 
@@ -66,7 +66,7 @@ Baseado em `specs/PRD-02-onboarding-activation.md` e nas **7 Leis de UX**:
 | :--- | :--- | :--- |
 | `landing` | `LandingPage` | Hero, Psicometria, Metodologia, Features, Lead Capture (`POST /api/leads`), Planos. Cliques nos CTAs abrem `UserOnboardingModal`, `AuthModal` ou saltam para `simulator`/`pricing-plans`. |
 | `dashboard` / `analytics` | `AnalyticsDashboard` | Exibe acurácia global, tempo de estudo, heatmap de consistência (`ConsistencyHeatmap`), alinhamento por banca e previsão de corte. Clique em lacunas leva ao `simulator` ou `mistakes`. |
-| `simulator` | `QuizSimulator` | Clique no ícone de tesoura risca distrator (`opacity-40`, sem submeter); `A-/A+` ajusta fonte; clique em alternativa + **Confirmar** chama `POST /api/diagnosis` e abre comentário legal inline (`codeCitation`), armadilha da banca e micro-auditoria; erro gera entrada no Caderno de Erros e card SM-2. |
+| `simulator` | `QuizSimulator` | Visitantes (`aspirante`) resolvem 1 bateria diagnóstica personalizada de 7 questões 100% travada na banca da Anamnese e, ao concluir, veem o `DiagnosticBlindspotPaywall` ("Raio-X dos Seus Pontos Cegos na Banca"). Em toda resposta confirmada, `evaluateAttemptAutomation` exibe diagnóstico imediato (0 cliques) e cria automaticamente entrada no Modo Revanche (todo erro) + Flashcard SM-2 (todo erro ou acerto no chute). |
 | `mistakes` | `MistakesNotebook` | Lista erros não superados; clique em **Anotar** salva `userPersonalNote`; clique em **Modo Revanche** abre questão para refazer; ao acertar, alterna `isOvercome = true`. |
 | `flashcards` | `SRSFlashcardPlayer` | Clique no cartão vira frente/verso (3D flip); clique nos botões de qualidade SM-2 recalcula `intervalDays`, `repetitions`, `easeFactor` e `nextReviewDate`. |
 | `vademecum` | `SmartVadeMecum` | Filtro/busca por lei/artigo ou banca exibe artigos mais cobrados e súmulas relacionadas. |
@@ -76,7 +76,7 @@ Baseado em `specs/PRD-02-onboarding-activation.md` e nas **7 Leis de UX**:
 
 | `activeTab` | Componente Renderizado | O que acontece em cada clique / interação principal |
 | :--- | :--- | :--- |
-| `edital` | `EditalParser` | Seleção de edital pré-carregado ou envio para `POST /api/edital` / fila assíncrona (`POST /api/edital/jobs`, polling `GET /api/edital/jobs/[id]`); clique em **Gerar Ciclo** navega para `cycle`. |
+| `edital` | `EditalParser` | Seleção de edital pré-carregado, exclusão segura (Soft Delete via `guardrails.ts` com modal de confirmação e restauração em 1 clique) ou envio para `POST /api/edital` / fila assíncrona (`POST /api/edital/jobs`, polling `GET /api/edital/jobs/[id]`); clique em **Gerar Ciclo** navega para `cycle`. |
 | `cycle` | `StudyCycleManager` | Configura horas diárias e metodologia; gera grade de blocos (`DailyScheduleItem`); clique em iniciar bloco abre `simulator` filtrado na matéria. |
 | `questions` | `QuestionBank` | Filtros combinados (`banca`, `subject`, `topic`, `year`, `difficulty`, `status`) consultam `GET /api/questions` e permitem resolver direto ou abrir no simulador. |
 | `summaries` / `resumos` | `SmartSubjectSummaries` | Exibe resumos estruturados 80/20 por disciplina/tópico do edital ativo. |

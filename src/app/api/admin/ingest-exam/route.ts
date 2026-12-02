@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       // 1. Parser do Gabarito Oficial Definitivo (se fornecido em texto)
       const parsedKey = parseAnswerKeyText(answerKeyText);
 
-      // 2. Extração via Gemini 1.5 Flash (com suporte a PDF Multimodal e texto)
+      // 2. Extração via Google Gemini Free Tier (gemini-4-hydrogen / gemini-3.8-flash com suporte a PDF Multimodal e texto)
       let rawQuestions: Omit<ParsedExamQuestion, 'officialAnswerKey' | 'isAnnulledByBanca'>[] = [];
       const apiKey = process.env.GEMINI_API_KEY;
 
@@ -112,13 +112,12 @@ Retorne ESTRITAMENTE um JSON Array válido com os itens:
 `;
           parts.push({ text: geminiPrompt });
 
-          const ingestModels = Array.from(
-            new Set(
-              [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(
-                (m): m is string => Boolean(m && m.trim())
-              )
-            )
-          );
+          const {
+            getGeminiCandidateModels,
+            extractGeminiTextFromResponse,
+            parseGeminiJsonPayload,
+          } = await import('@/lib/geminiModels');
+          const ingestModels = getGeminiCandidateModels();
 
           for (const ingestModel of ingestModels) {
             const controller = new AbortController();
@@ -134,7 +133,7 @@ Retorne ESTRITAMENTE um JSON Array válido com os itens:
                     contents: [{ parts }],
                     generationConfig: {
                       temperature: 0.1,
-                      maxOutputTokens: 3500,
+                      maxOutputTokens: 4096,
                       responseMimeType: 'application/json',
                     },
                   }),
@@ -144,9 +143,9 @@ Retorne ESTRITAMENTE um JSON Array válido com os itens:
 
               if (response.ok) {
                 const data = await response.json();
-                const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                const textResult = extractGeminiTextFromResponse(data);
                 if (textResult) {
-                  const aiItems = JSON.parse(textResult);
+                  const aiItems = parseGeminiJsonPayload(textResult);
                   if (Array.isArray(aiItems) && aiItems.length > 0) {
                     rawQuestions = aiItems.map((item: any, idx: number) => ({
                       id: `q-gemini-${metadata.year}-${item.questionNumber || idx + 1}`,

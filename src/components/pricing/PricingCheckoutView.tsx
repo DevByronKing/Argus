@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ExamNotice, SubscriptionPlan } from '@/lib/types';
+import { PlanIcon, PLAN_VISUAL_META } from './PlanIcon';
 
 interface PricingCheckoutViewProps {
   selectedPlanToBuy: SubscriptionPlan;
@@ -105,20 +106,29 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
   onBackToPlans,
   formatPrice,
 }) => {
+  const planVisual = PLAN_VISUAL_META[selectedPlanToBuy] || PLAN_VISUAL_META.pro;
+  const isBlackPlan = selectedPlanToBuy === 'black';
+
   return (
     <div className="p-3.5 sm:p-6 md:p-8 animate-fadeIn space-y-4 sm:space-y-6 overflow-y-auto overscroll-contain flex-1">
-      {/* Selected Plan Summary Banner */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">
-            {selectedPlanToBuy === 'elite' || selectedPlanToBuy === 'black' ? <Crown className="w-4 h-4 sm:w-5 sm:h-5" /> : <Zap className="w-4 h-4 sm:w-5 sm:h-5" />}
-          </div>
+      {/* Selected Plan Summary Banner (com ícone exclusivo do plano e contraste WCAG AAA) */}
+      <div
+        className={`p-3.5 sm:p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${planVisual.bannerLightClass} ${planVisual.bannerDarkClass}`}
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <PlanIcon plan={selectedPlanToBuy} size="lg" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
+              <span className={`text-xs font-black uppercase tracking-wider ${planVisual.titleColorClass}`}>
                 {planPrices[selectedPlanToBuy].name}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold">
+              <span
+                className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                  isBlackPlan
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                    : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                }`}
+              >
                 {selectedPlanToBuy === 'lancamento' || selectedPlanToBuy === 'black'
                   ? 'Pagamento Único'
                   : billingCycle === 'annual'
@@ -126,15 +136,27 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
                   : 'Ciclo Mensal'}
               </span>
             </div>
-            <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-white mt-0.5">
-              Total hoje: <span className="text-emerald-600 dark:text-emerald-400">{formatPrice(finalAmount)}</span>
+            <p
+              className={`text-xs sm:text-sm font-black mt-0.5 ${
+                isBlackPlan ? 'text-white' : 'text-slate-900 dark:text-white'
+              }`}
+            >
+              Total hoje:{' '}
+              <span className={isBlackPlan ? 'text-emerald-300' : 'text-emerald-700 dark:text-emerald-400'}>
+                {formatPrice(finalAmount)}
+              </span>
             </p>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={onBackToPlans}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-white dark:bg-dark-card border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 transition-colors shrink-0 cursor-pointer self-start sm:self-auto"
+          className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors shrink-0 cursor-pointer self-start sm:self-auto ${
+            isBlackPlan
+              ? 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+              : 'bg-white dark:bg-dark-card border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10'
+          }`}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Trocar Plano</span>

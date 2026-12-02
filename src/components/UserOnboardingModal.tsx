@@ -629,20 +629,20 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo size={34} />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[var(--brand-primary)] font-mono truncate">
-                  ANAMNESE COGNITIVA & POSSE
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[var(--brand-primary)] font-mono">
+                  ANAMNESE COGNITIVA &amp; POSSE
                 </span>
                 <span className="text-[10px] font-bold text-[var(--text-muted)] whitespace-nowrap">
                   • Etapa {step} de 5
                 </span>
                 {step >= 4 && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-black animate-pulse">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-black animate-pulse whitespace-nowrap">
                     ⚡ Quase lá! Falta pouco!
                   </span>
                 )}
               </div>
-              <h2 id="onboarding-title" className="text-sm font-extrabold text-[var(--text-primary)] truncate">
+              <h2 id="onboarding-title" className="text-sm font-extrabold text-[var(--text-primary)] leading-snug">
                 {STEP_TITLES[step - 1]}
               </h2>
             </div>
@@ -730,11 +730,11 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                 </p>
               </div>
 
-              {/* Grid 2x2 das 4 Dores com Cards Táteis do Design System */}
+              {/* Grid 2x2 das 4 Dores com Cards Táteis do Design System (texto 100% visível, sem cortes) */}
               <div
                 role="group"
                 aria-label="Sua maior dor nos estudos"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto pt-1"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-3xl mx-auto pt-1 items-stretch"
               >
                 {PAIN_POINTS.map((item) => {
                   const IconComp = item.icon;
@@ -744,7 +744,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                       key={item.id}
                       selected={isSelected}
                       onClick={() => patchForm({ painPoint: item.id })}
-                      className="p-3.5 sm:p-4 rounded-[var(--radius-lg)] relative overflow-hidden group"
+                      className="p-4 rounded-[var(--radius-lg)] h-full flex flex-col justify-between relative group"
                     >
                       <div className="flex items-start gap-3">
                         <div className={`w-9 h-9 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 transition-colors ${
@@ -754,25 +754,26 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                         }`}>
                           <IconComp className="w-4 h-4" />
                         </div>
-                        <div className="space-y-1 min-w-0 pr-6">
+                        <div className="flex-1 space-y-1.5 min-w-0 pr-7">
                           <p className="text-sm font-black leading-snug text-[var(--text-primary)]">
                             {item.headline}
                           </p>
-                          <p className="text-xs leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+                          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                             {item.subtext}
                           </p>
-                          <div className="pt-1">
-                            <Badge variant={item.badgeVariant} size="sm">
-                              {item.metric}
-                            </Badge>
-                          </div>
                         </div>
+                      </div>
+
+                      <div className="pt-3 pl-12">
+                        <Badge variant={item.badgeVariant} size="sm">
+                          {item.metric}
+                        </Badge>
                       </div>
 
                       {/* Checkmark Indicador */}
                       <div
                         aria-hidden="true"
-                        className={`absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                        className={`absolute top-3.5 right-3.5 w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-[var(--status-success)] text-white shadow-sm'
                             : 'border border-[var(--border-strong)] text-transparent'
@@ -837,11 +838,11 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
                           <Badge variant="brand" size="sm">
                             {item.banca}
                           </Badge>
-                          <span className="text-[var(--text-muted)] font-medium truncate">• {item.tag}</span>
+                          <span className="text-[var(--text-muted)] font-medium leading-snug">• {item.tag}</span>
                         </div>
 
                         <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
@@ -939,7 +940,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                 <p className="block text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Selecione 1 ou mais matérias para focar (clique para marcar/desmarcar):
                 </p>
-                <div role="group" aria-label="Matérias em foco" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div role="group" aria-label="Matérias em foco" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                   {WEAK_SUBJECT_OPTIONS.map((sub) => {
                     const currentList = (weakSubject || '')
                       .split(',')
@@ -960,12 +961,12 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                           }
                           patchForm({ weakSubject: nextList.join(', ') });
                         }}
-                        className="p-2.5 rounded-[var(--radius-md)]"
+                        className="p-3 rounded-[var(--radius-md)] h-full"
                       >
-                        <p className={`text-xs font-black truncate ${isSelected ? 'text-[var(--brand-primary)]' : 'text-[var(--text-primary)]'}`}>
+                        <p className={`text-xs font-black leading-snug break-words ${isSelected ? 'text-[var(--brand-primary)]' : 'text-[var(--text-primary)]'}`}>
                           {sub.name}
                         </p>
-                        <p className="text-[10px] font-mono truncate mt-0.5 text-[var(--text-muted)]">
+                        <p className="text-[11px] font-mono leading-snug mt-1 text-[var(--text-muted)] break-words">
                           {sub.tag}
                         </p>
                       </OptionCard>

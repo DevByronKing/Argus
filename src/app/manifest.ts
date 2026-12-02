@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Argus — O Copiloto Cognitivo para Concursos e OAB',
     short_name: 'Argus',
-    description: 'Plataforma de alta performance com Google AI Engine (Gemini 4 Carbon), psicometria de bancas, simulados cognitivos e repetição espaçada.',
+    description: 'Plataforma de alta performance com Argus Neural Engine (Google Gemini 4 Hydrogen & 3.8 Flash), psicometria de bancas, simulados cognitivos e repetição espaçada automática.',
     start_url: '/',
     display: 'standalone',
     background_color: '#050811',

@@ -505,7 +505,7 @@ export const SmartSubjectSummaries: React.FC<SmartSubjectSummariesProps> = ({
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold text-xs">
                 <BrainCircuit className="w-3.5 h-3.5" />
-                <span>Motor Gemini 1.5 Flash</span>
+                <span>Motor Gemini 4 Hydrogen</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                 Gerar Resumo Inteligente por IA

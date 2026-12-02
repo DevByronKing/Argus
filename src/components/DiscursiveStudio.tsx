@@ -248,7 +248,7 @@ export const DiscursiveStudio: React.FC<DiscursiveStudioProps> = ({
             </div>
             <div>
               <p className="font-bold text-slate-900 dark:text-white">
-                Estúdio Analítico Powered by Google Gemini 4 Carbon
+                Estúdio Analítico • Argus Neural Engine (Google Gemini 4 Hydrogen)
               </p>
               <p className="text-slate-600 dark:text-slate-300 text-[11px]">
                 Ative o <strong>Plano ELITE VIP</strong> ou <strong>BLACK Vitalício</strong> para desbloquear correções ilimitadas de peças práticas e redações com espelho oficial da banca.
