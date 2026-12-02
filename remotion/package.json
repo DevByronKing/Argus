@@ -1,0 +1,28 @@
+{
+  "name": "argus-brand-manifesto-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Argus Brand Manifesto Motion System (1080x1920, 30fps, 48s) powered by Remotion reading tokens.css, BrandLogo.tsx & BRAND_AND_VOICE_MANIFESTO.md",
+  "scripts": {
+    "studio": "remotion studio",
+    "dev": "remotion studio",
+    "render": "remotion render ArgusManifesto out/argus-manifesto-1080x1920.mp4 --codec=h264 --crf=18",
+    "render:60": "remotion render ArgusManifesto60fps out/argus-manifesto-1080x1920-60fps.mp4 --codec=h264 --crf=18",
+    "still": "remotion still ArgusManifesto out/preview.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/paths": "4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.7.3"
+  }
+}

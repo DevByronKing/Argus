@@ -48,3 +48,6 @@ Thumbs.db
 
 # Marketing & Promotional Assets (kept outside public build)
 /marketing-assets/
+
+# Remotion rendered video outputs
+/remotion/out/

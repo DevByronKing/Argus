@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     'public/**',
     'marketing-assets/**',
     'scripts/**/*.js',
+    'remotion/**',
   ]),
   {
     rules: {
