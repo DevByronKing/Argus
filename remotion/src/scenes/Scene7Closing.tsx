@@ -16,22 +16,22 @@ export const Scene7Closing: React.FC = () => {
   const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
   // Zoom-in de volta no logo centralizado
-  const zoomInScale = interpolate(frame, [0, 2.2 * fps], [0.58, 1], {
+  const zoomInScale = interpolate(frame, [0, 1.7 * fps], [0.58, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const fadeIn = interpolate(frame, [0, 0.55 * fps], [0, 1], {
+  const fadeIn = interpolate(frame, [0, 0.45 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
   const signatureProgress = spring({
-    frame: frame - Math.round(1.6 * fps),
+    frame: frame - Math.round(1.05 * fps),
     fps,
-    config: { damping: 24, stiffness: 110 },
+    config: { damping: 24, stiffness: 115 },
   });
 
   const pulse = 1 + Math.sin((frame / fps) * Math.PI * 0.9) * 0.025;

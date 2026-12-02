@@ -19,7 +19,7 @@ export const Scene2ColorPalette: React.FC = () => {
     extrapolateRight: 'clamp',
   });
 
-  const sceneOutX = interpolate(frame, [4.5 * fps, 5.0 * fps], [0, -1080], {
+  const sceneOutX = interpolate(frame, [4.05 * fps, 4.5 * fps], [0, -1080], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.in(Easing.cubic),

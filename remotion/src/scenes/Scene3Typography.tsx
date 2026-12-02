@@ -22,8 +22,8 @@ export const Scene3Typography: React.FC = () => {
     { label: 'ExtraBold', weight: ARGUS_TOKENS.typography.weightBlack },
   ];
 
-  // Nos primeiros 2.4s alterna os pesos em destaque no "Aa"; depois revela a frase manifesto
-  const weightStageFloat = interpolate(frame, [0.2 * fps, 2.5 * fps], [0, 3.4], {
+  // Nos primeiros 2.2s alterna os pesos em destaque no "Aa"; depois revela a frase manifesto
+  const weightStageFloat = interpolate(frame, [0.15 * fps, 2.2 * fps], [0, 3.4], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -36,7 +36,7 @@ export const Scene3Typography: React.FC = () => {
     config: { damping: 20, stiffness: 120 },
   });
 
-  const phaseTwo = interpolate(frame, [2.45 * fps, 3.25 * fps], [0, 1], {
+  const phaseTwo = interpolate(frame, [2.15 * fps, 2.9 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
@@ -50,19 +50,19 @@ export const Scene3Typography: React.FC = () => {
     extrapolateRight: 'clamp',
   });
 
-  const phraseProgress1 = interpolate(frame, [2.75 * fps, 3.55 * fps], [0, 1], {
+  const phraseProgress1 = interpolate(frame, [2.4 * fps, 3.15 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const phraseProgress2 = interpolate(frame, [3.15 * fps, 3.95 * fps], [0, 1], {
+  const phraseProgress2 = interpolate(frame, [2.75 * fps, 3.5 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const exitOpacity = interpolate(frame, [4.55 * fps, 5.0 * fps], [1, 0], {
+  const exitOpacity = interpolate(frame, [4.1 * fps, 4.5 * fps], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.in(Easing.cubic),

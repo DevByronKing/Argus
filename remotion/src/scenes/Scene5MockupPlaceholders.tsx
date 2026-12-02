@@ -13,7 +13,6 @@ import {
 } from 'remotion';
 import { ARGUS_TOKENS } from '../brand/loadBrandSource';
 import { FONT_MONO, FONT_SANS } from '../brand/fontFamily';
-import { MinimalBrandIcon } from '../components/MinimalIcons';
 
 export interface MockupClipSlots {
   slot1?: string;
@@ -25,24 +24,27 @@ interface Scene5MockupPlaceholdersProps {
   clips?: MockupClipSlots;
 }
 
-interface SlotCardProps {
-  slotNumber: string;
+interface ShowcaseCutProps {
+  cutNumber: string;
   caption: string;
-  subCaption: string;
-  durationSecLabel: string;
+  badgeText: string;
   clipSrc?: string;
-  variant: 'kling-desk' | 'ui-edital-tri' | 'ui-zen-grifar';
-  slotDurationFrames: number;
+  isEditorialDesk?: boolean;
+  durationFrames: number;
 }
 
-const MockupSlotFrame: React.FC<SlotCardProps> = ({
-  slotNumber,
+function resolveClip(src: string): string {
+  if (src.startsWith('http://') || src.startsWith('https://')) return src;
+  return staticFile(src.replace(/^\/+/, ''));
+}
+
+const ShowcaseCutFrame: React.FC<ShowcaseCutProps> = ({
+  cutNumber,
   caption,
-  subCaption,
-  durationSecLabel,
+  badgeText,
   clipSrc,
-  variant,
-  slotDurationFrames,
+  isEditorialDesk = false,
+  durationFrames,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -51,20 +53,26 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
   const enter = spring({
     frame,
     fps,
-    config: { damping: 22, stiffness: 130 },
+    config: { damping: 24, stiffness: 145 },
   });
 
   const exitOpacity = interpolate(
     frame,
-    [slotDurationFrames - 0.32 * fps, slotDurationFrames],
+    [durationFrames - 0.25 * fps, durationFrames],
     [1, 0],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.cubic) }
   );
 
-  const subtlePushScale = interpolate(frame, [0, slotDurationFrames], [1, 1.06], {
+  // Movimento lento de push-in cinematográfico + deslocamento suave da luz matinal na mesa
+  const pushScale = interpolate(frame, [0, durationFrames], [1.0, 1.075], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
+  });
+
+  const lightShiftX = interpolate(frame, [0, durationFrames], [-18, 22], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
   });
 
   return (
@@ -72,12 +80,12 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
       style={{
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '96px 86px 110px',
+        padding: '84px 86px 96px',
         opacity: enter * exitOpacity,
-        transform: `translateY(${interpolate(enter, [0, 1], [48, 0])}px)`,
+        transform: `translateY(${interpolate(enter, [0, 1], [34, 0])}px)`,
       }}
     >
-      {/* Legenda discreta no topo */}
+      {/* Legenda editorial discreta no topo */}
       <div
         style={{
           width: '100%',
@@ -85,7 +93,7 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: 28,
+          marginBottom: 24,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -98,11 +106,11 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
               letterSpacing: '0.12em',
             }}
           >
-            {slotNumber}
+            {cutNumber}
           </span>
           <span
             style={{
-              fontSize: 22,
+              fontSize: 23,
               fontWeight: 700,
               color: ARGUS_TOKENS.dark.textPrimary,
               letterSpacing: '-0.01em',
@@ -115,59 +123,35 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
         <span
           style={{
             fontFamily: FONT_MONO,
-            fontSize: 16,
-            color: ARGUS_TOKENS.dark.textMuted,
+            fontSize: 15,
+            color: ARGUS_TOKENS.dark.brandAccent,
             padding: '6px 14px',
             borderRadius: 9999,
-            border: `1px solid ${ARGUS_TOKENS.dark.borderSubtle}`,
-            backgroundColor: ARGUS_TOKENS.dark.surfaceCard,
+            border: '1px solid rgba(52, 211, 153, 0.32)',
+            backgroundColor: 'rgba(4, 120, 87, 0.16)',
+            letterSpacing: '0.06em',
           }}
         >
-          {durationSecLabel}
+          {badgeText}
         </span>
       </div>
 
-      {/* Moldura limpa de dispositivo / frame 9:16 */}
+      {/* Moldura limpa Obsidian 9:16 */}
       <div
         style={{
           position: 'relative',
           width: 780,
-          height: 1420,
-          borderRadius: 56,
+          height: 1500,
+          borderRadius: 52,
           backgroundColor: '#050811',
-          border: '2px solid rgba(148, 163, 184, 0.22)',
+          border: '2px solid rgba(148, 163, 184, 0.24)',
           boxShadow: '0 40px 100px rgba(0, 0, 0, 0.72), inset 0 0 0 8px #0C1220',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
         }}
       >
-        {/* Dynamic Island minimalista */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 22,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 150,
-            height: 28,
-            borderRadius: 9999,
-            backgroundColor: '#090D16',
-            border: '1px solid rgba(255,255,255,0.08)',
-            zIndex: 20,
-          }}
-        />
-
-        {clipSrc ? (
-          <OffthreadVideo
-            src={clipSrc}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-            }}
-          />
-        ) : variant === 'kling-desk' ? (
+        {isEditorialDesk ? (
           <div style={{ position: 'relative', width: '100%', height: '100%' }}>
             <Img
               src={staticFile('assets/argus_editorial_desk_9x16.jpg')}
@@ -175,7 +159,18 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
-                transform: `scale(${subtlePushScale})`,
+                transform: `scale(${pushScale}) translateX(${lightShiftX * 0.35}px)`,
+              }}
+            />
+            {/* Luz solar matinal lateral em movimento sutil */}
+            <div
+              style={{
+                position: 'absolute',
+                inset: -60,
+                background:
+                  'radial-gradient(ellipse at 25% 30%, rgba(254, 243, 199, 0.16) 0%, transparent 62%)',
+                transform: `translateX(${lightShiftX}px)`,
+                pointerEvents: 'none',
               }}
             />
             <div
@@ -183,197 +178,22 @@ const MockupSlotFrame: React.FC<SlotCardProps> = ({
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(to top, rgba(9,13,22,0.88) 0%, transparent 28%, rgba(9,13,22,0.35) 100%)',
+                  'linear-gradient(to top, rgba(9,13,22,0.72) 0%, transparent 24%, rgba(9,13,22,0.18) 100%)',
+                pointerEvents: 'none',
               }}
             />
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 44,
-                left: 40,
-                right: 40,
-                padding: '18px 24px',
-                borderRadius: 20,
-                backgroundColor: 'rgba(9, 13, 22, 0.76)',
-                border: '1px solid rgba(255,255,255,0.14)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontFamily: FONT_MONO,
-                    fontSize: 15,
-                    color: '#38BDF8',
-                    letterSpacing: '0.1em',
-                  }}
-                >
-                  PLACEHOLDER KLING / NANO BANANA
-                </div>
-                <div style={{ fontSize: 20, color: '#F8FAFC', fontWeight: 600, marginTop: 4 }}>
-                  {subCaption}
-                </div>
-              </div>
-              <MinimalBrandIcon kind="edital" size={34} color="#F8FAFC" accentColor="#34D399" />
-            </div>
           </div>
-        ) : (
-          /* Estrutura limpa de placeholder aguardando captura real UI Mobile */
-          <div
+        ) : clipSrc ? (
+          <OffthreadVideo
+            src={resolveClip(clipSrc)}
+            muted
             style={{
-              flex: 1,
-              padding: '96px 48px 54px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background:
-                'radial-gradient(circle at 50% 0%, rgba(67,56,202,0.18) 0%, #090D16 55%)',
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
             }}
-          >
-            {/* Header wireframe da tela UI */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: FONT_MONO,
-                    fontSize: 17,
-                    color: ARGUS_TOKENS.dark.brandAccent,
-                    letterSpacing: '0.1em',
-                  }}
-                >
-                  {variant === 'ui-edital-tri'
-                    ? '?tab=edital • ?tab=psychometrics'
-                    : '?tab=simulator • MODO ZEN [F]'}
-                </span>
-                <span
-                  style={{
-                    width: 12,
-                    height: 12,
-                    borderRadius: 9999,
-                    backgroundColor: '#38BDF8',
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  padding: 32,
-                  borderRadius: 28,
-                  backgroundColor: ARGUS_TOKENS.dark.surfaceCard,
-                  border: `1px solid ${ARGUS_TOKENS.dark.borderSubtle}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 18,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-                  <MinimalBrandIcon
-                    kind={variant === 'ui-edital-tri' ? 'alvo' : 'livro'}
-                    size={42}
-                    color="#F9FAFB"
-                    accentColor={
-                      variant === 'ui-edital-tri'
-                        ? ARGUS_TOKENS.dark.brandPrimary
-                        : ARGUS_TOKENS.dark.brandAccent
-                    }
-                  />
-                  <div style={{ fontSize: 28, fontWeight: 800, color: '#F9FAFB' }}>
-                    {variant === 'ui-edital-tri'
-                      ? 'Edital 80/20 & Radar de Bancas'
-                      : 'Grifar, Riscar & Modo Foco Zen'}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    height: 12,
-                    borderRadius: 9999,
-                    backgroundColor: ARGUS_TOKENS.dark.surfaceElevated,
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${Math.round(62 + (frame / slotDurationFrames) * 28)}%`,
-                      height: '100%',
-                      backgroundColor:
-                        variant === 'ui-edital-tri'
-                          ? ARGUS_TOKENS.dark.brandPrimary
-                          : ARGUS_TOKENS.dark.brandAccent,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Barras esquemáticas limpas */}
-              {[0.92, 0.76, 0.84].map((w, rowIdx) => (
-                <div
-                  key={rowIdx}
-                  style={{
-                    padding: '26px 28px',
-                    borderRadius: 24,
-                    backgroundColor: 'rgba(17, 24, 39, 0.72)',
-                    border: `1px solid ${ARGUS_TOKENS.dark.borderSubtle}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 14,
-                  }}
-                >
-                  <div
-                    style={{
-                      height: 16,
-                      width: `${Math.round(w * 65)}%`,
-                      borderRadius: 8,
-                      backgroundColor: ARGUS_TOKENS.dark.surfaceElevated,
-                    }}
-                  />
-                  <div
-                    style={{
-                      height: 12,
-                      width: `${Math.round(w * 92)}%`,
-                      borderRadius: 8,
-                      backgroundColor: 'rgba(56, 189, 248, 0.16)',
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Rodapé do slot indicando o arquivo de captura */}
-            <div
-              style={{
-                padding: '24px 28px',
-                borderRadius: 24,
-                border: '1.5px dashed rgba(129, 140, 248, 0.45)',
-                backgroundColor: 'rgba(67, 56, 202, 0.12)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: FONT_MONO,
-                  fontSize: 16,
-                  color: ARGUS_TOKENS.dark.brandPrimaryHover,
-                  letterSpacing: '0.08em',
-                }}
-              >
-                ESPAÇO DE INSERÇÃO UI REAL • {durationSecLabel}
-              </span>
-              <span style={{ fontSize: 22, fontWeight: 700, color: '#F9FAFB' }}>
-                {subCaption}
-              </span>
-            </div>
-          </div>
-        )}
+          />
+        ) : null}
       </div>
     </AbsoluteFill>
   );
@@ -383,10 +203,8 @@ export const Scene5MockupPlaceholders: React.FC<Scene5MockupPlaceholdersProps> =
   clips,
 }) => {
   const { fps } = useVideoConfig();
-  // Cena 5 dura 11s (25s -> 36s = 330f @ 30fps): 3 slots iguais (~3.67s / 110f cada)
-  const slot1Frames = Math.round(3.667 * fps);
-  const slot2Frames = Math.round(3.667 * fps);
-  const slot3Frames = Math.round(11 * fps) - slot1Frames - slot2Frames;
+  // Cena 5 = 10.8s (27.6s -> 38.4s): 4 cortes editoriais de 2.7s (81 frames @ 30fps)
+  const cutFrames = Math.round(2.7 * fps);
 
   return (
     <AbsoluteFill
@@ -396,39 +214,43 @@ export const Scene5MockupPlaceholders: React.FC<Scene5MockupPlaceholdersProps> =
         fontFamily: FONT_SANS,
       }}
     >
-      <Sequence from={0} durationInFrames={slot1Frames}>
-        <MockupSlotFrame
-          slotNumber="01/03"
-          caption="a marca vira matéria"
-          subCaption="remotion/public/clips/slot-1.mp4 (Kling 9:16)"
-          durationSecLabel="3.6s"
-          clipSrc={clips?.slot1}
-          variant="kling-desk"
-          slotDurationFrames={slot1Frames}
+      <Sequence from={0} durationInFrames={cutFrames} name="Cut1_QuestaoRevisada">
+        <ShowcaseCutFrame
+          cutNumber="01/04"
+          caption="cada questão revisada"
+          badgeText="GABARITO AUDITADO"
+          clipSrc={clips?.slot1 || 'clips/slot-1.mp4'}
+          durationFrames={cutFrames}
         />
       </Sequence>
 
-      <Sequence from={slot1Frames} durationInFrames={slot2Frames}>
-        <MockupSlotFrame
-          slotNumber="02/03"
-          caption="edital + psicometria tri"
-          subCaption="remotion/public/clips/slot-2.mp4 (UI Edital/TRI)"
-          durationSecLabel="3.6s"
-          clipSrc={clips?.slot2}
-          variant="ui-edital-tri"
-          slotDurationFrames={slot2Frames}
+      <Sequence from={cutFrames} durationInFrames={cutFrames} name="Cut2_BancaDecifrada">
+        <ShowcaseCutFrame
+          cutNumber="02/04"
+          caption="cada banca decifrada"
+          badgeText="ENGENHARIA REVERSA"
+          clipSrc={clips?.slot2 || 'clips/slot-2.mp4'}
+          durationFrames={cutFrames}
         />
       </Sequence>
 
-      <Sequence from={slot1Frames + slot2Frames} durationInFrames={slot3Frames}>
-        <MockupSlotFrame
-          slotNumber="03/03"
-          caption="combate no modo zen"
-          subCaption="remotion/public/clips/slot-3.mp4 (UI Modo Zen)"
-          durationSecLabel="3.6s"
-          clipSrc={clips?.slot3}
-          variant="ui-zen-grifar"
-          slotDurationFrames={slot3Frames}
+      <Sequence from={cutFrames * 2} durationInFrames={cutFrames} name="Cut3_EditalOrganizado">
+        <ShowcaseCutFrame
+          cutNumber="03/04"
+          caption="o edital decide o foco"
+          badgeText="ROTA 80/20"
+          clipSrc={clips?.slot3 || 'clips/slot-3.mp4'}
+          durationFrames={cutFrames}
+        />
+      </Sequence>
+
+      <Sequence from={cutFrames * 3} durationInFrames={cutFrames} name="Cut4_MarcaViraMateria">
+        <ShowcaseCutFrame
+          cutNumber="04/04"
+          caption="a marca vira rotina"
+          badgeText="CLAREZA DIÁRIA"
+          isEditorialDesk
+          durationFrames={cutFrames}
         />
       </Sequence>
     </AbsoluteFill>

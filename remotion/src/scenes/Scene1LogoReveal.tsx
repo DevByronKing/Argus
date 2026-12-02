@@ -9,37 +9,37 @@ export const Scene1LogoReveal: React.FC = () => {
   const { fps } = useVideoConfig();
   const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
-  const gridOpacity = interpolate(frame, [0, 1.5 * fps], [0, 0.22], {
+  const gridOpacity = interpolate(frame, [0, 2.0 * fps], [0, 0.22], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const lockupScale = interpolate(frame, [0, 6.2 * fps, 8 * fps], [0.92, 1, 1.02], {
+  const lockupScale = interpolate(frame, [0, 10.8 * fps, 13 * fps], [0.92, 1, 1.02], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const wordmarkOpacity = interpolate(frame, [5.1 * fps, 6.2 * fps], [0, 1], {
+  const wordmarkOpacity = interpolate(frame, [9.8 * fps, 11.0 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const wordmarkY = interpolate(frame, [5.1 * fps, 6.2 * fps], [28, 0], {
+  const wordmarkY = interpolate(frame, [9.8 * fps, 11.0 * fps], [28, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const manifestoOpacity = interpolate(frame, [6.0 * fps, 7.1 * fps], [0, 1], {
+  const manifestoOpacity = interpolate(frame, [10.8 * fps, 11.9 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const exitOpacity = interpolate(frame, [7.55 * fps, 8.0 * fps], [1, 0], {
+  const exitOpacity = interpolate(frame, [12.55 * fps, 13.0 * fps], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.in(Easing.cubic),
@@ -57,7 +57,6 @@ export const Scene1LogoReveal: React.FC = () => {
         opacity: exitOpacity,
       }}
     >
-      {/* Malha arquitetônica discreta */}
       <div
         style={{
           position: 'absolute',
@@ -70,7 +69,6 @@ export const Scene1LogoReveal: React.FC = () => {
         }}
       />
 
-      {/* Guia circular sutil de precisão */}
       <div
         style={{
           position: 'absolute',
@@ -100,7 +98,7 @@ export const Scene1LogoReveal: React.FC = () => {
             textTransform: 'uppercase',
             color: ARGUS_TOKENS.dark.textMuted,
             marginBottom: 42,
-            opacity: interpolate(frame, [0.4 * fps, 1.4 * fps], [0, 0.85], {
+            opacity: interpolate(frame, [0.4 * fps, 1.6 * fps], [0, 0.85], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
             }),

@@ -16,11 +16,11 @@ export const Scene4IconsPattern: React.FC = () => {
   const { fps } = useVideoConfig();
   const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
-  // Fase A [0 - 2.7s]: alterna 6 ícones no centro
-  // Fase B [2.7s - 4.7s]: expande para grid 3x4 (12 cards)
-  // Fase C [4.7s - 7.0s]: multiplica em pattern contínuo com transição em onda
-  const gridPhaseStart = Math.round(2.7 * fps);
-  const patternPhaseStart = Math.round(4.7 * fps);
+  // Fase A [0 - 2.16s]: alterna 6 ícones no centro (0.36s cada)
+  // Fase B [2.16s - 3.8s]: expande para grid 3x4 (12 cards)
+  // Fase C [3.8s - 5.6s]: multiplica em pattern contínuo com transição em onda
+  const gridPhaseStart = Math.round(2.16 * fps);
+  const patternPhaseStart = Math.round(3.8 * fps);
 
   const inSoloPhase = frame < gridPhaseStart;
   const soloFramesPerIcon = Math.max(1, Math.floor(gridPhaseStart / BRAND_ICON_SPECS.length));
@@ -38,33 +38,33 @@ export const Scene4IconsPattern: React.FC = () => {
 
   const soloOpacity = interpolate(
     frame,
-    [gridPhaseStart - 0.25 * fps, gridPhaseStart],
+    [gridPhaseStart - 0.22 * fps, gridPhaseStart],
     [1, 0],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
   const gridExpandProgress = interpolate(
     frame,
-    [gridPhaseStart - 0.1 * fps, gridPhaseStart + 0.55 * fps],
+    [gridPhaseStart - 0.1 * fps, gridPhaseStart + 0.5 * fps],
     [0, 1],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease }
   );
 
   const patternMorph = interpolate(
     frame,
-    [patternPhaseStart, patternPhaseStart + 0.9 * fps],
+    [patternPhaseStart, patternPhaseStart + 0.75 * fps],
     [0, 1],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease }
   );
 
   const grid3x4Opacity = interpolate(
     frame,
-    [patternPhaseStart, patternPhaseStart + 0.45 * fps],
+    [patternPhaseStart, patternPhaseStart + 0.4 * fps],
     [1, 0],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
-  const exitOpacity = interpolate(frame, [6.6 * fps, 7.0 * fps], [1, 0], {
+  const exitOpacity = interpolate(frame, [5.2 * fps, 5.6 * fps], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.in(Easing.cubic),

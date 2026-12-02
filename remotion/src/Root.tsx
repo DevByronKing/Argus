@@ -7,10 +7,11 @@ import {
 
 const DEFAULT_PROPS: ArgusManifestoProps = {
   clips: {
-    slot1: undefined,
-    slot2: undefined,
-    slot3: undefined,
+    slot1: 'clips/slot-1.mp4',
+    slot2: 'clips/slot-2.mp4',
+    slot3: 'clips/slot-3.mp4',
   },
+  voiceoverSrc: 'clips/master-soundtrack.mp3',
 };
 
 export const RemotionRoot: React.FC = () => {

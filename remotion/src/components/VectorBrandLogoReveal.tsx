@@ -9,7 +9,6 @@ interface VectorBrandLogoRevealProps {
   size?: number;
 }
 
-// Path explícito para o squircle x=2 y=2 w=96 h=96 rx=24 (idêntico ao <rect> de BrandLogo.tsx)
 const SQUIRCLE_PATH =
   'M 26 2 H 74 A 24 24 0 0 1 98 26 V 74 A 24 24 0 0 1 74 98 H 26 A 24 24 0 0 1 2 74 V 26 A 24 24 0 0 1 26 2 Z';
 
@@ -20,37 +19,39 @@ export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
 }) => {
   const easeCubic = Easing.bezier(0.22, 1, 0.36, 1);
 
-  const squircleDraw = interpolate(frame, [0.2 * fps, 2.3 * fps], [0, 1], {
+  // Sincronizado com a narração:
+  // [0.3s-5.2s] contorno base | [5.0s-9.6s] "O traço, o foco, a estratégia..." | [9.2s-11.2s] "Um sistema com visão"
+  const squircleDraw = interpolate(frame, [0.3 * fps, 5.0 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const wingDraw = interpolate(frame, [1.0 * fps, 3.8 * fps], [0, 1], {
+  const wingDraw = interpolate(frame, [4.6 * fps, 9.4 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const diamondDraw = interpolate(frame, [2.2 * fps, 4.4 * fps], [0, 1], {
+  const diamondDraw = interpolate(frame, [7.8 * fps, 10.6 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const fillProgress = interpolate(frame, [4.2 * fps, 5.7 * fps], [0, 1], {
+  const fillProgress = interpolate(frame, [9.6 * fps, 11.2 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const officialSwapOpacity = interpolate(frame, [5.4 * fps, 6.4 * fps], [0, 1], {
+  const officialSwapOpacity = interpolate(frame, [10.6 * fps, 11.5 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const glowIntensity = interpolate(frame, [4.4 * fps, 6.2 * fps], [0, 1], {
+  const glowIntensity = interpolate(frame, [9.8 * fps, 11.4 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
@@ -71,21 +72,19 @@ export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
         justifyContent: 'center',
       }}
     >
-      {/* Halo ciano inspirado em BrandLogo.tsx showGlow */}
       <div
         style={{
           position: 'absolute',
           inset: -size * 0.22,
           borderRadius: 9999,
-          opacity: glowIntensity * 0.85,
+          opacity: glowIntensity * 0.88,
           background:
-            'radial-gradient(circle, rgba(56,189,248,0.34) 0%, rgba(67,56,202,0.22) 50%, transparent 74%)',
+            'radial-gradient(circle, rgba(56,189,248,0.36) 0%, rgba(67,56,202,0.24) 50%, transparent 74%)',
           filter: 'blur(36px)',
           transform: `scale(${0.86 + glowIntensity * 0.14})`,
         }}
       />
 
-      {/* Camada de desenho vetorial progressivo */}
       <svg
         width={size}
         height={size}
@@ -135,7 +134,6 @@ export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
         />
       </svg>
 
-      {/* Crossfade cirúrgico no componente real BrandLogo.tsx */}
       <div
         style={{
           position: 'relative',

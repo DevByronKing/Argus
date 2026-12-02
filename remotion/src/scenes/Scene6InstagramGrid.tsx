@@ -21,25 +21,25 @@ export const Scene6InstagramGrid: React.FC = () => {
   const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
   // Zoom-out revelando o perfil @argus e os 9 cards harmônicos
-  const zoomScale = interpolate(frame, [0, 3.4 * fps], [2.25, 1], {
+  const zoomScale = interpolate(frame, [0, 2.6 * fps], [2.25, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const translateY = interpolate(frame, [0, 3.4 * fps], [-300, 0], {
+  const translateY = interpolate(frame, [0, 2.6 * fps], [-300, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const headerOpacity = interpolate(frame, [1.2 * fps, 2.8 * fps], [0, 1], {
+  const headerOpacity = interpolate(frame, [0.9 * fps, 2.2 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: ease,
   });
 
-  const exitOpacity = interpolate(frame, [5.55 * fps, 6.0 * fps], [1, 0], {
+  const exitOpacity = interpolate(frame, [4.4 * fps, 4.8 * fps], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.in(Easing.cubic),
