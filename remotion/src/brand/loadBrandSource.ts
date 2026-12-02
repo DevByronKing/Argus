@@ -3,8 +3,28 @@ import tokensCssRaw from '../../../src/styles/tokens.css?raw';
 import brandLogoRaw from '../../../src/components/BrandLogo.tsx?raw';
 import manifestoMdRaw from '../../../docs/BRAND_AND_VOICE_MANIFESTO.md?raw';
 import { BrandLogo } from '../../../src/components/BrandLogo';
+import { GoogleAIEngineBadge } from '../../../src/components/GoogleAIEngineBadge';
+import { INITIAL_EXAMS } from '../../../src/lib/mockData';
+import { CEBRASPE_QUESTIONS } from '../../../src/lib/questions/cebraspeQuestions';
+import { FGV_QUESTIONS } from '../../../src/lib/questions/fgvQuestions';
+import {
+  BANCA_PSYCHOMETRIC_PROFILES,
+  PSYCHOMETRIC_DISTRACTORS,
+} from '../../../src/lib/psychometricsData';
+import { GUARDIAN_ANIMALS } from '../../../src/lib/guardianAnimals';
+import { tokenizeStatement } from '../../../src/lib/textMarkup';
 
-export { BrandLogo };
+export {
+  BrandLogo,
+  GoogleAIEngineBadge,
+  INITIAL_EXAMS,
+  CEBRASPE_QUESTIONS,
+  FGV_QUESTIONS,
+  BANCA_PSYCHOMETRIC_PROFILES,
+  PSYCHOMETRIC_DISTRACTORS,
+  GUARDIAN_ANIMALS,
+  tokenizeStatement,
+};
 
 function extractBlock(css: string, selectorRegex: RegExp): string {
   const match = css.match(selectorRegex);
@@ -33,14 +53,9 @@ const sharedRootBlock = extractBlock(
 export const ARGUS_TOKENS = {
   light: {
     brandPrimary: readCssVar(lightBlock, '--brand-primary', '#4338CA'),
-    brandPrimaryHover: readCssVar(lightBlock, '--brand-primary-hover', '#3730A3'),
     brandAccent: readCssVar(lightBlock, '--brand-accent', '#047857'),
     surfaceBg: readCssVar(lightBlock, '--surface-bg', '#F8FAFC'),
-    surfaceCard: readCssVar(lightBlock, '--surface-card', '#FFFFFF'),
-    surfaceElevated: readCssVar(lightBlock, '--surface-elevated', '#F1F5F9'),
-    borderSubtle: readCssVar(lightBlock, '--border-subtle', '#E2E8F0'),
     textPrimary: readCssVar(lightBlock, '--text-primary', '#0F172A'),
-    textMuted: readCssVar(lightBlock, '--text-muted', '#475569'),
   },
   dark: {
     brandPrimary: readCssVar(darkBlock, '--brand-primary', '#818CF8'),
@@ -50,17 +65,16 @@ export const ARGUS_TOKENS = {
     surfaceCard: readCssVar(darkBlock, '--surface-card', '#111827'),
     surfaceElevated: readCssVar(darkBlock, '--surface-elevated', '#1E293B'),
     borderSubtle: readCssVar(darkBlock, '--border-subtle', '#1F2937'),
+    borderStrong: readCssVar(darkBlock, '--border-strong', '#374151'),
     textPrimary: readCssVar(darkBlock, '--text-primary', '#F9FAFB'),
     textSecondary: readCssVar(darkBlock, '--text-secondary', '#E2E8F0'),
     textMuted: readCssVar(darkBlock, '--text-muted', '#94A3B8'),
     textOnBrand: readCssVar(darkBlock, '--text-on-brand', '#090D16'),
+    statusSuccess: readCssVar(darkBlock, '--status-success', '#4ADE80'),
+    statusWarning: readCssVar(darkBlock, '--status-warning', '#FBBF24'),
+    statusError: readCssVar(darkBlock, '--status-error', '#F87171'),
   },
   typography: {
-    fontFamilyRaw: readCssVar(
-      sharedRootBlock,
-      '--font-family-sans',
-      "'Plus Jakarta Sans', -apple-system, sans-serif"
-    ),
     weightRegular: Number(readCssVar(sharedRootBlock, '--font-weight-regular', '400')),
     weightMedium: Number(readCssVar(sharedRootBlock, '--font-weight-medium', '500')),
     weightBold: Number(readCssVar(sharedRootBlock, '--font-weight-bold', '700')),
@@ -75,12 +89,10 @@ function parseBrandLogoSvg() {
     (m) => m[1]
   );
   const strokeMatch = brandLogoRaw.match(/stroke="(#[0-9A-Fa-f]{6})"/);
-  const rxMatch = brandLogoRaw.match(/rx="(\d+)"/);
 
   return {
     squircleFill: fillMatches[0] || '#080C14',
     squircleStroke: strokeMatch?.[1] || '#334155',
-    squircleRx: Number(rxMatch?.[1] || '24'),
     wingPath:
       pathMatches[0] ||
       'M50 18 L83 76 L56.2 63.2 L59.8 56.5 L61.5 59.5 L69 63.5 L50 31 L31 63.5 L38.5 59.5 L40.2 56.5 L43.8 63.2 L17 76 Z',
@@ -101,57 +113,7 @@ function extractManifestoQuote(md: string): string {
 
 export const BRAND_MANIFESTO = {
   positioningQuote: extractManifestoQuote(manifestoMdRaw),
-  typographyPhraseTop: 'estudar sem ruído',
-  typographyPhraseBottom: 'o edital decide o foco',
-  closingSignature: 'Argus — A aprovação se reconhece pela clareza',
-  instagramHandle: '@argus',
+  systemTitle: 'Sistema de Preparação para Concursos e OAB',
+  closingTagline: 'Estude sem ruído. Passe com clareza.',
+  instagramHandle: '@argus_education',
 } as const;
-
-export interface PaletteBandToken {
-  id: string;
-  label: string;
-  hex: string;
-  secondaryHex: string;
-  tokenName: string;
-  descriptor: string;
-  textColor: string;
-}
-
-export const MANIFESTO_PALETTE_BANDS: PaletteBandToken[] = [
-  {
-    id: 'vigilia',
-    label: 'a vigília',
-    hex: ARGUS_TOKENS.dark.surfaceBg,
-    secondaryHex: BRAND_LOGO_VECTOR.squircleFill,
-    tokenName: '--surface-bg (dark)',
-    descriptor: 'Obsidian Deep Focus',
-    textColor: ARGUS_TOKENS.dark.textPrimary,
-  },
-  {
-    id: 'edital',
-    label: 'o edital',
-    hex: ARGUS_TOKENS.light.brandPrimary,
-    secondaryHex: ARGUS_TOKENS.dark.surfaceCard,
-    tokenName: '--brand-primary (light)',
-    descriptor: 'Índigo Autoridade',
-    textColor: '#FFFFFF',
-  },
-  {
-    id: 'precisao',
-    label: 'a precisão',
-    hex: ARGUS_TOKENS.dark.brandPrimary,
-    secondaryHex: BRAND_LOGO_VECTOR.diamondFill,
-    tokenName: '--brand-primary (dark)',
-    descriptor: 'Índigo Luminoso & Ciano',
-    textColor: ARGUS_TOKENS.dark.textOnBrand,
-  },
-  {
-    id: 'aprovacao',
-    label: 'a aprovação',
-    hex: ARGUS_TOKENS.light.brandAccent,
-    secondaryHex: ARGUS_TOKENS.dark.brandAccent,
-    tokenName: '--brand-accent',
-    descriptor: 'Esmeralda Pedagógico',
-    textColor: '#FFFFFF',
-  },
-];

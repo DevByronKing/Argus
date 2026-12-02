@@ -15,43 +15,42 @@ const SQUIRCLE_PATH =
 export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
   frame,
   fps,
-  size = 340,
+  size = 300,
 }) => {
   const easeCubic = Easing.bezier(0.22, 1, 0.36, 1);
 
-  // Sincronizado com a narração:
-  // [0.3s-5.2s] contorno base | [5.0s-9.6s] "O traço, o foco, a estratégia..." | [9.2s-11.2s] "Um sistema com visão"
-  const squircleDraw = interpolate(frame, [0.3 * fps, 5.0 * fps], [0, 1], {
+  // Traçado vetorial rápido, dinâmico e sem espera morta (conclui em 1.65s!)
+  const squircleDraw = interpolate(frame, [0, 0.85 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const wingDraw = interpolate(frame, [4.6 * fps, 9.4 * fps], [0, 1], {
+  const wingDraw = interpolate(frame, [0.22 * fps, 1.35 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const diamondDraw = interpolate(frame, [7.8 * fps, 10.6 * fps], [0, 1], {
+  const diamondDraw = interpolate(frame, [0.75 * fps, 1.55 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const fillProgress = interpolate(frame, [9.6 * fps, 11.2 * fps], [0, 1], {
+  const fillProgress = interpolate(frame, [1.2 * fps, 1.75 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const officialSwapOpacity = interpolate(frame, [10.6 * fps, 11.5 * fps], [0, 1], {
+  const officialSwapOpacity = interpolate(frame, [1.55 * fps, 1.95 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
   });
 
-  const glowIntensity = interpolate(frame, [9.8 * fps, 11.4 * fps], [0, 1], {
+  const glowIntensity = interpolate(frame, [1.1 * fps, 1.85 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: easeCubic,
@@ -75,13 +74,13 @@ export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
       <div
         style={{
           position: 'absolute',
-          inset: -size * 0.22,
+          inset: -size * 0.24,
           borderRadius: 9999,
-          opacity: glowIntensity * 0.88,
+          opacity: glowIntensity * 0.9,
           background:
-            'radial-gradient(circle, rgba(56,189,248,0.36) 0%, rgba(67,56,202,0.24) 50%, transparent 74%)',
-          filter: 'blur(36px)',
-          transform: `scale(${0.86 + glowIntensity * 0.14})`,
+            'radial-gradient(circle, rgba(56,189,248,0.4) 0%, rgba(67,56,202,0.26) 50%, transparent 74%)',
+          filter: 'blur(34px)',
+          transform: `scale(${0.85 + glowIntensity * 0.15})`,
         }}
       />
 
@@ -113,7 +112,7 @@ export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
           fillOpacity={fillProgress}
           stroke={BRAND_LOGO_VECTOR.wingFill}
           strokeOpacity={1 - fillProgress * 0.85}
-          strokeWidth={1.65}
+          strokeWidth={1.8}
           strokeDasharray={wingEvolved.strokeDasharray}
           strokeDashoffset={wingEvolved.strokeDashoffset}
           strokeLinejoin="round"
@@ -126,7 +125,7 @@ export const VectorBrandLogoReveal: React.FC<VectorBrandLogoRevealProps> = ({
           fillOpacity={fillProgress}
           stroke={BRAND_LOGO_VECTOR.diamondFill}
           strokeOpacity={1 - fillProgress * 0.7}
-          strokeWidth={1.65}
+          strokeWidth={1.8}
           strokeDasharray={diamondEvolved.strokeDasharray}
           strokeDashoffset={diamondEvolved.strokeDashoffset}
           strokeLinejoin="round"
