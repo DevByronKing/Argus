@@ -29,7 +29,7 @@ export const ArgusAppChrome: React.FC<ArgusAppChromeProps> = ({
         fontFamily: FONT_SANS,
         display: 'flex',
         flexDirection: 'column',
-        padding: '64px 52px 56px',
+        padding: '88px 48px 136px',
         boxSizing: 'border-box',
       }}
     >
@@ -118,7 +118,7 @@ export const ArgusAppChrome: React.FC<ArgusAppChromeProps> = ({
       </div>
 
       {/* Área Principal do Módulo Real */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 0 }}>
         {children}
       </div>
     </div>

@@ -1,32 +1,27 @@
-# Argus Brand Manifesto — Remotion (1080×1920 • 30fps • 48s)
+# Argus Sistema de Preparação — Vídeo v2 (1080×1920 • 30fps • 30s)
 
-Composição vetorial e editorial criada em React/Remotion que consome diretamente:
-- [`src/styles/tokens.css`](../src/styles/tokens.css) (tokens Light/Dark, HEX reais, pesos e tracking de `Plus Jakarta Sans`)
-- [`src/components/BrandLogo.tsx`](../src/components/BrandLogo.tsx) (paths vetoriais do squircle `#080C14`, ápice alado `#FFFFFF` e núcleo diamante `#38BDF8`)
-- [`docs/BRAND_AND_VOICE_MANIFESTO.md`](../docs/BRAND_AND_VOICE_MANIFESTO.md) (tom e posicionamento central da marca)
+Composição 100% fiel às telas, componentes e dados reais do sistema Argus em Next.js/React:
+- [`src/styles/tokens.css`](../src/styles/tokens.css) (paleta Obsidian Dark Mode e escala `Plus Jakarta Sans`)
+- [`src/components/BrandLogo.tsx`](../src/components/BrandLogo.tsx) (desenho vetorial progressivo rápido em `1.75s`)
+- [`src/lib/mockData.ts`](../src/lib/mockData.ts) (`INITIAL_EXAMS` — Edital INSS 2026 verticalizado)
+- [`src/lib/questions/cebraspeQuestions.ts`](../src/lib/questions/cebraspeQuestions.ts) & [`src/lib/textMarkup.ts`](../src/lib/textMarkup.ts) (questão real PF 2024 + Grifar/Riscar exato sem falsos positivos)
+- [`src/lib/psychometricsData.ts`](../src/lib/psychometricsData.ts) & [`src/lib/guardianAnimals.ts`](../src/lib/guardianAnimals.ts) (Psicometria TRI real + Coruja Atena)
 
-## Timeline (48 segundos / 1.440 frames @ 30fps)
+## Timeline v2 (30 segundos / 900 frames @ 30fps)
 
-1. `0s – 8s`: **Logo Reveal** — desenho progressivo em contorno vetorial seguido de preenchimento e halo ciano.
-2. `8s – 13s`: **Paleta de Cores** — 4 faixas horizontais com HEX reais (`#090D16` *a vigília*, `#4338CA` *o edital*, `#818CF8` *a precisão*, `#047857` *a aprovação*).
-3. `13s – 18s`: **Tipografia** — destaque `"Aa"` nos pesos `400/500/700/800` seguido de `"estudar sem ruído / o edital decide o foco"`.
-4. `18s – 25s`: **Ícones e Pattern** — alternância de 6 ícones minimalistas (*edital, alvo, cérebro, livro, escudo, coruja*), expansão para grid `3×4` e pattern em onda diagonal.
-5. `25s – 36s`: **Placeholder de Mockups** — 3 slots de `3.6s` com moldura limpa e legenda discreta no topo para clipes Kling (`public/assets/argus_editorial_desk_9x16.jpg` como base no Slot 1) e capturas da UI real.
-6. `36s – 42s`: **Grid Instagram 3×3** — zoom-out revelando o perfil `@argus` e 9 cards harmônicos da identidade visual.
-7. `42s – 48s`: **Encerramento** — zoom-in de volta ao logo centralizado com a assinatura `"Argus — A aprovação se reconhece pela clareza"`.
+1. `0.0s – 2.8s`: **Logo Reveal Rápido** — traçado vetorial progressivo (`1.75s`) + selo *Powered by Google AI Engine • Gemini 4 Hydrogen*.
+2. `2.8s – 8.6s`: **Meu Edital Organizado** — PDF verticalizado real (`INSS 2026`, `58.3%`, Pontos Cegos, artigos de lei e CTA `Gerar Ciclo 80/20`).
+3. `8.6s – 15.8s`: **Simulador Real** — questão real PF 2024 Cebraspe com **Grifar** (`absoluta (juris et de jure)`), **Riscar** (`CERTO`), `CERTEZA ALTA`, desmonte da pegadinha e fundamento legal (`Art. 37, caput, CF/88`).
+4. `15.8s – 21.4s`: **Modo Revanche + Flashcards SM-2 (0-Clique)** — captura automática de erro/chute + giro 3D do flashcard revelando o verso da lei seca.
+5. `21.4s – 25.8s`: **Psicometria TRI + Guardião Cognitivo** — alternância `Cebraspe` → `FGV` (`94.8%`), 4 arquétipos de distratores com antídoto real e **Coruja Atena**.
+6. `25.8s – 30.0s`: **Encerramento Oficial** — `ARGUS • Sistema de Preparação para Concursos e OAB` + card oficial do Instagram **`@argus_education`**.
 
-## Comandos
+## Roteiro & Comandos
+
+Veja o roteiro ElevenLabs pronto em [`ROTEIRO_V2_30S_ELEVENLABS.md`](./ROTEIRO_V2_30S_ELEVENLABS.md).
 
 ```bash
 cd remotion
-npm run studio        # Abrir preview interativo no navegador
-npm run render        # Renderizar MP4 1080x1920 @ 30fps (48s)
-npm run render:60     # Renderizar variante 60fps
-```
-
-### Inserir os 3 clipes na Cena 5
-Salve os arquivos em `remotion/public/clips/` (`slot-1.mp4`, `slot-2.mp4`, `slot-3.mp4`) e renderize passando `--props`:
-
-```bash
-npx remotion render ArgusManifesto out/argus-manifesto-final.mp4 --props='{"clips":{"slot1":"/clips/slot-1.mp4","slot2":"/clips/slot-2.mp4","slot3":"/clips/slot-3.mp4"}}'
+node scripts/build-v2-bgm.mjs   # Recriar trilha ambient (-24 dB) + SFX de UI
+npm run render                  # Renderizar MP4 1080x1920 @ 30fps (30s)
 ```

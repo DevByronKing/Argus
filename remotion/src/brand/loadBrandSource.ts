@@ -3,7 +3,6 @@ import tokensCssRaw from '../../../src/styles/tokens.css?raw';
 import brandLogoRaw from '../../../src/components/BrandLogo.tsx?raw';
 import manifestoMdRaw from '../../../docs/BRAND_AND_VOICE_MANIFESTO.md?raw';
 import { BrandLogo } from '../../../src/components/BrandLogo';
-import { GoogleAIEngineBadge } from '../../../src/components/GoogleAIEngineBadge';
 import { INITIAL_EXAMS } from '../../../src/lib/mockData';
 import { CEBRASPE_QUESTIONS } from '../../../src/lib/questions/cebraspeQuestions';
 import { FGV_QUESTIONS } from '../../../src/lib/questions/fgvQuestions';
@@ -12,17 +11,20 @@ import {
   PSYCHOMETRIC_DISTRACTORS,
 } from '../../../src/lib/psychometricsData';
 import { GUARDIAN_ANIMALS } from '../../../src/lib/guardianAnimals';
-import { tokenizeStatement } from '../../../src/lib/textMarkup';
+import {
+  applySelectedTextMarkup,
+  tokenizeStatement,
+} from '../../../src/lib/textMarkup';
 
 export {
   BrandLogo,
-  GoogleAIEngineBadge,
   INITIAL_EXAMS,
   CEBRASPE_QUESTIONS,
   FGV_QUESTIONS,
   BANCA_PSYCHOMETRIC_PROFILES,
   PSYCHOMETRIC_DISTRACTORS,
   GUARDIAN_ANIMALS,
+  applySelectedTextMarkup,
   tokenizeStatement,
 };
 

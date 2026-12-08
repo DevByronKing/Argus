@@ -16,7 +16,7 @@ export const Scene2RealEdital: React.FC = () => {
   const { fps } = useVideoConfig();
   const exam = INITIAL_EXAMS[0]; // INSS 2026 - Técnico do Seguro Social (real de mockData.ts)
   const mainSubject = exam.subjects[0];
-  const secondarySubjects = exam.subjects.slice(1, 3);
+  const secondarySubjects = exam.subjects.slice(1, 4);
 
   const enter = spring({
     frame,
@@ -258,39 +258,89 @@ export const Scene2RealEdital: React.FC = () => {
           </div>
         </div>
 
-        {/* Demais Disciplinas Mapeadas */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        {/* Demais Disciplinas Reais do Edital */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {secondarySubjects.map((sub) => (
             <div
               key={sub.id}
               style={{
-                padding: '20px 24px',
+                padding: '20px 26px',
                 borderRadius: 22,
                 backgroundColor: ARGUS_TOKENS.dark.surfaceCard,
                 border: `1px solid ${ARGUS_TOKENS.dark.borderSubtle}`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                gap: 18,
               }}
             >
-              <div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#FFFFFF' }}>{sub.name}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 21, fontWeight: 800, color: '#FFFFFF' }}>{sub.name}</div>
                 <div style={{ fontSize: 15, color: ARGUS_TOKENS.dark.textMuted, marginTop: 4 }}>
-                  Peso {sub.weight} • {sub.totalTopics} tópicos
+                  Peso {sub.weight} • {sub.totalTopics} tópicos verticalizados com artigos de lei
                 </div>
+              </div>
+              <div style={{ width: 160, height: 10, borderRadius: 9999, backgroundColor: ARGUS_TOKENS.dark.surfaceElevated, overflow: 'hidden' }}>
+                <div
+                  style={{
+                    width: `${Math.min(100, sub.relevancePercentage * 3.5 * barFill)}%`,
+                    height: '100%',
+                    borderRadius: 9999,
+                    background: 'linear-gradient(90deg, #4338CA, #818CF8)',
+                  }}
+                />
               </div>
               <span
                 style={{
                   fontFamily: FONT_MONO,
-                  fontSize: 18,
+                  fontSize: 20,
                   fontWeight: 800,
                   color: '#818CF8',
+                  minWidth: 74,
+                  textAlign: 'right',
                 }}
               >
                 {sub.relevancePercentage}%
               </span>
             </div>
           ))}
+        </div>
+
+        {/* Barra de Ação Real do EditalParser */}
+        <div
+          style={{
+            marginTop: 18,
+            padding: '22px 28px',
+            borderRadius: 24,
+            background:
+              'linear-gradient(135deg, rgba(4,120,87,0.28) 0%, rgba(15,23,42,0.92) 70%)',
+            border: '1.5px solid rgba(52, 211, 153, 0.45)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 20, fontWeight: 900, color: '#FFFFFF' }}>
+              Rota 80/20 Pronta • PDF Verticalizado Automaticamente
+            </div>
+            <div style={{ fontSize: 16, color: '#CBD5E1', marginTop: 3 }}>
+              Ciclo de estudos adaptativo calibrado pelo peso real da banca {exam.banca}
+            </div>
+          </div>
+          <span
+            style={{
+              padding: '12px 22px',
+              borderRadius: 16,
+              backgroundColor: '#047857',
+              color: '#FFFFFF',
+              fontSize: 17,
+              fontWeight: 800,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Gerar Ciclo 80/20 →
+          </span>
         </div>
       </ArgusAppChrome>
     </AbsoluteFill>

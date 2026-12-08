@@ -10,6 +10,7 @@ import {
 import {
   ARGUS_TOKENS,
   CEBRASPE_QUESTIONS,
+  applySelectedTextMarkup,
   tokenizeStatement,
 } from '../brand/loadBrandSource';
 import { FONT_MONO } from '../brand/fontFamily';
@@ -22,11 +23,17 @@ export const Scene3RealSimulator: React.FC = () => {
   // Questão 100% real de src/lib/questions/cebraspeQuestions.ts (PF 2024 • Cebraspe)
   const q = CEBRASPE_QUESTIONS[0];
   const tokens = tokenizeStatement(q.statement);
+  const wordMarkups = applySelectedTextMarkup(
+    q.statement,
+    {},
+    'absoluta (juris et de jure)',
+    'mark'
+  );
 
   // Linha do tempo real da interação no Simulador:
-  // 0.6s -> Ativa "Grifar" e marca "absoluta (juris et de jure)"
-  // 1.5s -> Risca "CERTO" com a tesoura e seleciona "ERRADO" + Certeza ALTA
-  // 2.6s -> Confirma resposta -> abre diagnóstico real da pegadinha + lei seca
+  // 0.55s -> Ativa "Grifar" e marca exatamente a frase contígua "absoluta (juris et de jure)"
+  // 1.45s -> Risca "CERTO" com a tesoura e seleciona "ERRADO" + Certeza ALTA
+  // 2.65s -> Confirma resposta -> abre diagnóstico real da pegadinha + lei seca
   const isGrifarActive = frame >= Math.round(0.55 * fps);
   const isEliminatedCerto = frame >= Math.round(1.45 * fps);
   const isSelectedErrado = frame >= Math.round(1.85 * fps);
@@ -44,8 +51,6 @@ export const Scene3RealSimulator: React.FC = () => {
     easing: Easing.in(Easing.cubic),
   });
 
-  const highlightedWords = new Set(['absoluta', '(juris', 'et', 'de', 'jure),']);
-
   return (
     <AbsoluteFill style={{ opacity: exitOpacity }}>
       <ArgusAppChrome
@@ -56,43 +61,54 @@ export const Scene3RealSimulator: React.FC = () => {
         {/* Card Principal da Questão (fiel a QuizSimulator.tsx) */}
         <div
           style={{
-            padding: '30px 34px',
+            padding: '32px 34px',
             borderRadius: 28,
             backgroundColor: ARGUS_TOKENS.dark.surfaceCard,
             border: `1px solid ${ARGUS_TOKENS.dark.borderStrong}`,
             display: 'flex',
             flexDirection: 'column',
-            gap: 22,
+            gap: 24,
           }}
         >
           {/* Barra Superior: Banca + Botões Reais Grifar / Riscar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0 }}>
               <span
                 style={{
-                  padding: '6px 14px',
+                  padding: '7px 14px',
                   borderRadius: 10,
                   backgroundColor: 'rgba(99, 102, 241, 0.22)',
                   border: '1px solid rgba(129, 140, 248, 0.4)',
                   color: '#A5B4FC',
                   fontSize: 15,
                   fontWeight: 800,
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {q.banca.toUpperCase()} • {q.year}
               </span>
-              <span style={{ fontSize: 17, fontWeight: 700, color: ARGUS_TOKENS.dark.textSecondary }}>
-                {q.subjectName} — {q.topicName}
+              <span
+                style={{
+                  fontSize: 17,
+                  fontWeight: 700,
+                  color: ARGUS_TOKENS.dark.textSecondary,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {q.subjectName}
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
               <span
                 style={{
-                  padding: '8px 16px',
+                  padding: '9px 16px',
                   borderRadius: 12,
                   fontSize: 15,
                   fontWeight: 800,
+                  whiteSpace: 'nowrap',
                   backgroundColor: isGrifarActive
                     ? 'rgba(251, 191, 36, 0.24)'
                     : 'rgba(255,255,255,0.06)',
@@ -104,10 +120,11 @@ export const Scene3RealSimulator: React.FC = () => {
               </span>
               <span
                 style={{
-                  padding: '8px 16px',
+                  padding: '9px 16px',
                   borderRadius: 12,
                   fontSize: 15,
                   fontWeight: 800,
+                  whiteSpace: 'nowrap',
                   backgroundColor: isEliminatedCerto
                     ? 'rgba(244, 63, 94, 0.22)'
                     : 'rgba(255,255,255,0.06)',
@@ -120,18 +137,18 @@ export const Scene3RealSimulator: React.FC = () => {
             </div>
           </div>
 
-          {/* Enunciado Real com Grifo Tokenizado Real */}
+          {/* Enunciado Real com Grifo Tokenizado Real (sem falso positivo em "de") */}
           <div
             style={{
-              fontSize: 26,
-              lineHeight: 1.52,
+              fontSize: 28,
+              lineHeight: 1.54,
               color: '#F8FAFC',
               fontWeight: 500,
             }}
           >
             {tokens.map((t) => {
               if (t.isWhitespace) return <React.Fragment key={t.index}>{t.text}</React.Fragment>;
-              const shouldMark = isGrifarActive && highlightedWords.has(t.text);
+              const shouldMark = isGrifarActive && wordMarkups[t.index] === 'mark';
               if (shouldMark) {
                 return (
                   <mark
@@ -159,7 +176,7 @@ export const Scene3RealSimulator: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '14px 20px',
+              padding: '16px 22px',
               borderRadius: 18,
               backgroundColor: 'rgba(15, 23, 42, 0.8)',
               border: `1px solid ${ARGUS_TOKENS.dark.borderSubtle}`,
@@ -177,10 +194,11 @@ export const Scene3RealSimulator: React.FC = () => {
                 <span
                   key={c.label}
                   style={{
-                    padding: '8px 16px',
+                    padding: '9px 16px',
                     borderRadius: 12,
                     fontSize: 14,
                     fontWeight: 800,
+                    whiteSpace: 'nowrap',
                     backgroundColor:
                       c.active && isSelectedErrado
                         ? 'rgba(56, 189, 248, 0.22)'
@@ -201,7 +219,7 @@ export const Scene3RealSimulator: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div
               style={{
-                padding: '20px 24px',
+                padding: '22px 24px',
                 borderRadius: 20,
                 backgroundColor: 'rgba(255,255,255,0.03)',
                 border: '1.5px solid rgba(255,255,255,0.1)',
@@ -228,7 +246,7 @@ export const Scene3RealSimulator: React.FC = () => {
 
             <div
               style={{
-                padding: '20px 24px',
+                padding: '22px 24px',
                 borderRadius: 20,
                 backgroundColor: isAnswered
                   ? 'rgba(16, 185, 129, 0.22)'
@@ -266,55 +284,93 @@ export const Scene3RealSimulator: React.FC = () => {
           <div
             style={{
               marginTop: 22,
-              padding: '28px 32px',
+              padding: '30px 34px',
               borderRadius: 28,
               backgroundColor: 'rgba(6, 78, 59, 0.28)',
               border: '1.5px solid rgba(52, 211, 153, 0.45)',
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 20,
               opacity: diagSpring,
               transform: `translateY(${(1 - diagSpring) * 28}px)`,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 22, fontWeight: 900, color: '#34D399' }}>
-                ✓ Pegadinha da Banca Desmontada • Generalização Indevida
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <span style={{ fontSize: 22, fontWeight: 900, color: '#34D399' }}>
+                  ✓ Pegadinha da Banca Desmontada • Generalização Indevida
+                </span>
+                <span
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 9999,
+                    backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                    border: '1px solid rgba(56, 189, 248, 0.4)',
+                    fontFamily: FONT_MONO,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: '#38BDF8',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {(q.lawArticles || [])[0]}
+                </span>
+              </div>
+
+              <div
+                style={{
+                  padding: '18px 22px',
+                  borderRadius: 18,
+                  backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                  border: '1px solid rgba(251, 113, 133, 0.35)',
+                  fontSize: 20,
+                  color: '#FFE4E6',
+                  lineHeight: 1.45,
+                }}
+              >
+                <strong style={{ color: '#FDA4AF' }}>Armadilha Cebraspe: </strong>
+                {q.options[0].distractorReason}
+              </div>
+
+              <div style={{ fontSize: 20, color: '#E2E8F0', lineHeight: 1.48 }}>
+                <strong style={{ color: '#6EE7B7' }}>Fundamento Legal: </strong>
+                {q.explanation}
+              </div>
+
+              <div style={{ fontSize: 18, color: '#CBD5E1', lineHeight: 1.45 }}>
+                <strong style={{ color: '#A5B4FC' }}>Tendência da Banca: </strong>
+                {q.cognitiveAnalysis?.bancaTendency}
+              </div>
+            </div>
+
+            {/* Barra de Integração Automática com Revanche + Vade Mecum */}
+            <div
+              style={{
+                padding: '16px 22px',
+                borderRadius: 18,
+                backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                border: '1px solid rgba(129, 140, 248, 0.35)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <span style={{ fontSize: 17, fontWeight: 700, color: '#E2E8F0' }}>
+                ⚡ Erros e chutes sincronizam sozinhos com Revanche + Flashcards SM-2
               </span>
               <span
                 style={{
-                  padding: '6px 14px',
-                  borderRadius: 9999,
-                  backgroundColor: 'rgba(56, 189, 248, 0.18)',
-                  border: '1px solid rgba(56, 189, 248, 0.4)',
-                  fontFamily: FONT_MONO,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: '#38BDF8',
+                  padding: '8px 18px',
+                  borderRadius: 12,
+                  background: 'linear-gradient(135deg, #2563EB, #4338CA)',
+                  color: '#FFFFFF',
+                  fontSize: 16,
+                  fontWeight: 800,
+                  whiteSpace: 'nowrap',
                 }}
               >
-                {(q.lawArticles || [])[0]}
+                Próxima Questão →
               </span>
-            </div>
-
-            <div
-              style={{
-                padding: '16px 20px',
-                borderRadius: 18,
-                backgroundColor: 'rgba(244, 63, 94, 0.14)',
-                border: '1px solid rgba(251, 113, 133, 0.35)',
-                fontSize: 19,
-                color: '#FFE4E6',
-                lineHeight: 1.4,
-              }}
-            >
-              <strong style={{ color: '#FDA4AF' }}>Armadilha Cebraspe: </strong>
-              {q.options[0].distractorReason}
-            </div>
-
-            <div style={{ fontSize: 19, color: '#E2E8F0', lineHeight: 1.45 }}>
-              <strong style={{ color: '#6EE7B7' }}>Fundamento Legal: </strong>
-              {q.explanation}
             </div>
           </div>
         )}
