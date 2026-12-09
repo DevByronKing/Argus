@@ -56,6 +56,7 @@ const SENSITIVE_EXTENSIONS = [
 function applySecurityHeaders(response: NextResponse): NextResponse {
   const isProd = process.env.NODE_ENV === 'production';
   const livePreviewHost = isProd ? '' : ' https://vercel.live https://*.vercel.live';
+  const devEvalDirective = isProd ? '' : " 'unsafe-eval'";
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-XSS-Protection', '1; mode=block');
@@ -64,7 +65,7 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(self)');
   response.headers.set(
     'Content-Security-Policy',
-    `default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.googleapis.com https://*.google.com https://*.gstatic.com https://connect.facebook.net https://*.facebook.net https://*.facebook.com https://www.googletagmanager.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com https://us.i.posthog.com https://eu.i.posthog.com${livePreviewHost}; style-src 'self' 'unsafe-inline'${isProd ? '' : ' https://vercel.live'}; font-src 'self' data: https://assets.vercel.com${isProd ? '' : ' https://vercel.live'}; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com${isProd ? '' : ' https://vercel.live'}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;`
+    `default-src 'self'; script-src 'self' 'unsafe-inline'${devEvalDirective} https://challenges.cloudflare.com https://*.googleapis.com https://*.google.com https://*.gstatic.com https://connect.facebook.net https://*.facebook.net https://*.facebook.com https://www.googletagmanager.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com https://us.i.posthog.com https://eu.i.posthog.com${livePreviewHost}; style-src 'self' 'unsafe-inline'${isProd ? '' : ' https://vercel.live'}; font-src 'self' data: https://assets.vercel.com${isProd ? '' : ' https://vercel.live'}; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com${isProd ? '' : ' https://vercel.live'}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;`
   );
   return response;
 }

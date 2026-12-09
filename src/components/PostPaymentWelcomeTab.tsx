@@ -118,8 +118,8 @@ export const PostPaymentWelcomeTab: React.FC<PostPaymentWelcomeTabProps> = ({
     {
       id: 'simulator',
       title: 'Arena de Combate 60/40',
-      badge: '5 Bancas Oficiais + Inéditas IA',
-      description: 'Baterias cirúrgicas com 260+ questões oficiais auditadas de Cebraspe, FGV, FCC, Vunesp e Cesgranrio, além de questões inéditas geradas por IA.',
+      badge: '8 Bancas Oficiais + Inéditas IA',
+      description: 'Baterias cirúrgicas com 1.100+ questões oficiais auditadas de Cebraspe, FGV, FCC, Vunesp, Cesgranrio, IBFC, Instituto AOCP e Quadrix, além de questões inéditas geradas por IA.',
       action: 'Iniciar bateria rápida',
       icon: Swords,
       colorTheme: 'emerald',

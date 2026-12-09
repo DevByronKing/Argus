@@ -1,17 +1,18 @@
 import { Question } from '@/lib/types';
+import type { SupportedBanca } from '@/lib/autoCognitivePipeline';
 
 export function buildGeneratedAIQuestion(
-  aiBanca: 'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp',
+  aiBanca: SupportedBanca,
   aiSubject: string
 ): Question {
-  if (aiBanca === 'Cebraspe') {
+  if (aiBanca === 'Cebraspe' || aiBanca === 'Quadrix') {
     return {
       id: `ai-gen-${Date.now()}`,
       subjectId: 'sub-ai',
       subjectName: aiSubject,
       topicId: 'top-ai',
-      topicName: `${aiSubject} — Tópico Preditivo`,
-      banca: 'Cebraspe',
+      topicName: `${aiSubject} — Tópico Preditivo (${aiBanca})`,
+      banca: aiBanca,
       year: 2026,
       institution: 'Inédita por IA',
       statement: `Julgue o item subsequente à luz da jurisprudência consolidada dos Tribunais Superiores e da ordem constitucional vigente:\n\nA nulidade decorrente da ausência de intimação do investigado para prestar esclarecimentos prévios à instauração formal de processo disciplinar administrativo possui natureza absoluta, invalidando ab initio qualquer ato punitivo subsequente, independentemente de demonstração de prejuízo concreto à ampla defesa.`,

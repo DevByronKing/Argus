@@ -10,7 +10,15 @@ import {
 export const DIAGNOSTIC_TASTING_LIMIT = 7;
 export const DIAGNOSTIC_TASTING_STORAGE_KEY = 'argus_diagnostic_tasting_v1';
 
-export type SupportedBanca = 'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp' | 'Cesgranrio';
+export type SupportedBanca =
+  | 'Cebraspe'
+  | 'FGV'
+  | 'FCC'
+  | 'Vunesp'
+  | 'Cesgranrio'
+  | 'IBFC'
+  | 'Instituto AOCP'
+  | 'Quadrix';
 
 export interface TastingAttemptRecord {
   questionId: string;
@@ -57,7 +65,16 @@ export interface DiagnosticBlindspotSummary {
   autoFlashcardsReady: number;
 }
 
-const SUPPORTED_BANCAS: SupportedBanca[] = ['Cebraspe', 'FGV', 'FCC', 'Vunesp', 'Cesgranrio'];
+export const SUPPORTED_BANCAS: SupportedBanca[] = [
+  'Cebraspe',
+  'FGV',
+  'FCC',
+  'Vunesp',
+  'Cesgranrio',
+  'IBFC',
+  'Instituto AOCP',
+  'Quadrix',
+];
 
 function addDaysIso(days: number, nowMs = Date.now()): string {
   return new Date(nowMs + days * 86_400_000).toISOString().split('T')[0];
@@ -76,8 +93,12 @@ export function resolveTargetBanca(
   ].filter(Boolean) as string[];
 
   for (const raw of directCandidates) {
-    const match = SUPPORTED_BANCAS.find((b) => b.toLowerCase() === raw.trim().toLowerCase());
+    const normalized = raw.trim().toLowerCase();
+    const match = SUPPORTED_BANCAS.find((b) => b.toLowerCase() === normalized);
     if (match) return match;
+    if (normalized.includes('aocp')) return 'Instituto AOCP';
+    if (normalized.includes('ibfc')) return 'IBFC';
+    if (normalized.includes('quadrix')) return 'Quadrix';
   }
 
   const textContext = [
@@ -95,7 +116,10 @@ export function resolveTargetBanca(
     textContext.includes('receita') ||
     textContext.includes('senado') ||
     textContext.includes('câmara') ||
-    textContext.includes('camara')
+    textContext.includes('camara') ||
+    textContext.includes('mpu') ||
+    textContext.includes('pc-pa') ||
+    textContext.includes('sefaz-sp')
   ) {
     return 'FGV';
   }
@@ -124,6 +148,34 @@ export function resolveTargetBanca(
     textContext.includes('cnu')
   ) {
     return 'Cesgranrio';
+  }
+  if (
+    textContext.includes('ibfc') ||
+    textContext.includes('ebserh') ||
+    textContext.includes('correios') ||
+    textContext.includes('tj-pe') ||
+    textContext.includes('pc-ba')
+  ) {
+    return 'IBFC';
+  }
+  if (
+    textContext.includes('aocp') ||
+    textContext.includes('pc-go') ||
+    textContext.includes('pm-df') ||
+    textContext.includes('polícia penal') ||
+    textContext.includes('policia penal')
+  ) {
+    return 'Instituto AOCP';
+  }
+  if (
+    textContext.includes('quadrix') ||
+    textContext.includes('conselho') ||
+    textContext.includes('crm') ||
+    textContext.includes('crea') ||
+    textContext.includes('coren') ||
+    textContext.includes('sedf')
+  ) {
+    return 'Quadrix';
   }
 
   return 'Cebraspe';

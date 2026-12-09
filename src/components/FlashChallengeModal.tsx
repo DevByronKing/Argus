@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Question, QuestionAttempt, MistakeEntry } from '@/lib/types';
-import { MOCK_QUESTIONS } from '@/lib/mockData';
+import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
+import { resolveTargetBanca } from '@/lib/autoCognitivePipeline';
 import { analytics } from '@/lib/analytics';
 import { POPULAR_TARGETS, PopularTarget } from './onboarding/onboardingData';
 
@@ -61,16 +62,18 @@ export const FlashChallengeModal: React.FC<FlashChallengeModalProps> = ({
   const [userScore, setUserScore] = useState(0);
   const [timeSpentSeconds, setTimeSpentSeconds] = useState(0);
 
-  // Inicialização e filtro de questões pela banca selecionada
+  // Inicialização e filtro de questões pela banca selecionada (todas as 8 bancas alinhadas à Anamnese)
   useEffect(() => {
     if (isOpen) {
-      const activeBanca = selectedBanca || initialBanca || 'Cebraspe';
-      const filtered = MOCK_QUESTIONS.filter(
-        (q) => q.banca?.toLowerCase().trim() === activeBanca?.toLowerCase().trim()
+      const resolvedBanca = resolveTargetBanca(
+        { targetBanca: selectedBanca || initialBanca, targetExamTitle: selectedRole },
+        null
       );
-      const fallbackPool = MOCK_QUESTIONS;
-      // 3 a 5 questões clássicas com pegadinhas históricas da banca
-      const combined = (filtered.length >= 3 ? filtered : [...filtered, ...fallbackPool]).slice(0, 3);
+      const filtered = ALL_OFFICIAL_QUESTIONS.filter(
+        (q) => q.banca?.toLowerCase().trim() === resolvedBanca.toLowerCase().trim()
+      );
+      const sourcePool = filtered.length > 0 ? filtered : ALL_OFFICIAL_QUESTIONS;
+      const combined = sourcePool.slice(0, 5);
       
       setQuestions(combined);
       setCurrentIndex(0);
@@ -86,9 +89,9 @@ export const FlashChallengeModal: React.FC<FlashChallengeModalProps> = ({
         setPhase('quiz');
       }
 
-      analytics.track('flash_challenge_started', { targetBanca: activeBanca });
+      analytics.track('flash_challenge_started', { targetBanca: resolvedBanca });
     }
-  }, [isOpen, selectedBanca, initialBanca]);
+  }, [isOpen, selectedBanca, initialBanca, selectedRole]);
 
   // Cronômetro da questão atual
   useEffect(() => {

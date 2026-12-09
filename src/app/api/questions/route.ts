@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       const subject = searchParams.get('subject');
       const parsedLimit = Number.parseInt(searchParams.get('limit') || '100', 10);
       const limit = Number.isFinite(parsedLimit)
-        ? Math.min(500, Math.max(1, parsedLimit))
+        ? Math.min(1500, Math.max(1, parsedLimit))
         : 100;
 
       const cacheKey = buildQuestionsCacheKey(banca, subject, limit);

@@ -50,7 +50,16 @@ interface TrapQuestion {
   };
 }
 
-const BANCAS_ORDER = ['CEBRASPE', 'FGV', 'VUNESP', 'FCC'] as const;
+const BANCAS_ORDER = [
+  'CEBRASPE',
+  'FGV',
+  'FCC',
+  'VUNESP',
+  'CESGRANRIO',
+  'IBFC',
+  'INSTITUTO AOCP',
+  'QUADRIX',
+] as const;
 type TrapBanca = (typeof BANCAS_ORDER)[number];
 
 const TRAP_QUESTIONS: TrapQuestion[] = [
@@ -196,6 +205,150 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
       trapName: 'Armadilha Revogação de Ato Vinculado',
       trapDetail: 'Pegadinha clássica da FCC! Atos vinculados NÃO comportam juízo de mérito (conveniência e oportunidade), portanto NÃO podem ser revogados — apenas anulados em caso de ilegalidade.',
       rule: 'Súmula 473 STF + Doutrina Majoritária: somente atos discricionários são revogáveis.'
+    }
+  },
+  // CESGRANRIO — Questão 1
+  {
+    id: 'cesgranrio-banc-1',
+    banca: 'CESGRANRIO',
+    discipline: 'Conhecimentos Bancários • BB & Caixa',
+    difficulty: 'Pegadinha Clássica',
+    trapRate: '77.4% erram',
+    statement: 'O Conselho Monetário Nacional (CMN) possui competência executiva para fiscalizar diretamente as instituições financeiras e emitir papel-moeda no Brasil.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Troca Órgão Normativo vs Supervisor',
+      trapDetail: 'Clássica da Cesgranrio! O CMN é órgão exclusivamente NORMATIVO (formula a política da moeda e do crédito). Quem fiscaliza instituições financeiras e executa a emissão de papel-moeda é o Banco Central (BACEN).',
+      rule: 'Lei 4.595/1964: CMN = normativo; BACEN = supervisor/executor.'
+    }
+  },
+  // CESGRANRIO — Questão 2
+  {
+    id: 'cesgranrio-cnu-2',
+    banca: 'CESGRANRIO',
+    discipline: 'Políticas Públicas • CNU & BNDES',
+    difficulty: 'Alta',
+    trapRate: '73.1% erram',
+    statement: 'No Fundo Garantidor de Créditos (FGC), a cobertura ordinária de até R$ 250 mil por CPF e instituição financeira abrange igualmente cotas de fundos de investimento e ações custodiadas em corretora.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Extensão Indevida de Garantia FGC',
+      trapDetail: 'O FGC protege depósitos à vista, poupança, CDB, RDB, LCI e LCA, mas NÃO cobre fundos de investimento, ações, debêntures nem previdência privada (PGBL/VGBL).',
+      rule: 'Resolução CMN / Regulamento FGC: fundos e ações não têm garantia do FGC.'
+    }
+  },
+  // IBFC — Questão 1
+  {
+    id: 'ibfc-sus-1',
+    banca: 'IBFC',
+    discipline: 'Legislação do SUS • EBSERH',
+    difficulty: 'Pegadinha Clássica',
+    trapRate: '76.9% erram',
+    statement: 'Pela Lei nº 8.142/1990, a Conferência de Saúde reúne-se a cada dois anos com representação paritária dos usuários e caráter permanente e deliberativo na execução orçamentária mensal.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Inversão Conferência vs Conselho de Saúde',
+      trapDetail: 'A IBFC mistura as duas instâncias colegiadas: a Conferência de Saúde reúne-se a cada 4 ANOS (para avaliar e propor diretrizes). Quem possui caráter permanente e deliberativo é o CONSELHO de Saúde.',
+      rule: 'Lei 8.142/1990, Art. 1º, §§ 1º e 2º: Conferência = 4 anos; Conselho = permanente e deliberativo.'
+    }
+  },
+  // IBFC — Questão 2
+  {
+    id: 'ibfc-adm-2',
+    banca: 'IBFC',
+    discipline: 'Direito Administrativo • Correios & TJ-PE',
+    difficulty: 'Alta',
+    trapRate: '72.4% erram',
+    statement: 'A desconcentração administrativa cria uma nova pessoa jurídica de direito público ou privado, distinta da Administração Direta, vinculada apenas por controle finalístico.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Troca Desconcentração vs Descentralização',
+      trapDetail: 'DesCONcentração cria ÓRGÃOS internos (sem personalidade jurídica própria, com hierarquia). Quem cria nova pessoa jurídica com controle finalístico é a desCENtralização.',
+      rule: 'Mnemônico de Ouro: DesCOncentração = Órgãos; DesCEntralização = Entidades.'
+    }
+  },
+  // INSTITUTO AOCP — Questão 1
+  {
+    id: 'aocp-penal-1',
+    banca: 'INSTITUTO AOCP',
+    discipline: 'Direito Penal • PC-GO & PM-DF',
+    difficulty: 'Pegadinha Clássica',
+    trapRate: '80.2% erram',
+    statement: 'O arrependimento posterior previsto no art. 16 do Código Penal aplica-se a qualquer crime, inclusive os praticados com grave ameaça, desde que o dano seja reparado antes da sentença.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Dupla Armadilha (Violência + Momento)',
+      trapDetail: 'A AOCP inseriu dois erros literais: o arrependimento posterior só cabe em crimes SEM violência ou grave ameaça à pessoa E a reparação deve ocorrer até o RECEBIMENTO da denúncia ou queixa (não até a sentença).',
+      rule: 'Art. 16 do Código Penal: sem violência/grave ameaça + até o recebimento da denúncia.'
+    }
+  },
+  // INSTITUTO AOCP — Questão 2
+  {
+    id: 'aocp-const-2',
+    banca: 'INSTITUTO AOCP',
+    discipline: 'Direito Constitucional • Polícia Penal',
+    difficulty: 'Alta',
+    trapRate: '74.5% erram',
+    statement: 'É admissível a impetração de Habeas Data para obter acesso a processos administrativos disciplinares de terceiros, quando negados pela autoridade pública.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Confusão Habeas Data vs Mandado de Segurança',
+      trapDetail: 'O Habeas Data tem caráter personalíssimo — protege apenas informações relativas à pessoa do PRÓPRIO impetrante (art. 5º, LXXII, CF). Para acesso a informações públicas de interesse geral/terceiros, cabe Mandado de Segurança.',
+      rule: 'Art. 5º, LXXII, CF/88 + Lei 9.507/97: Habeas Data = dados pessoais do impetrante.'
+    }
+  },
+  // QUADRIX — Questão 1
+  {
+    id: 'quadrix-conselho-1',
+    banca: 'QUADRIX',
+    discipline: 'Conselhos Profissionais • CRM & CREA',
+    difficulty: 'Pegadinha Clássica',
+    trapRate: '78.9% erram',
+    statement: 'Os conselhos de fiscalização profissional possuem natureza jurídica de autarquias especiais e podem delegar livremente seu poder de polícia sancionatório a entidades privadas conveniadas.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Delegação Indevida de Poder Sancionatório',
+      trapDetail: 'O STF (ADI 1.717 e Tema 532) definiu que conselhos de fiscalização são autarquias corporativas e a aplicação de sanções de poder de polícia é indelegável a pessoas jurídicas de direito privado.',
+      rule: 'ADI 1.717/STF: fiscalização profissional é atividade típica de Estado (autarquia).'
+    }
+  },
+  // QUADRIX — Questão 2
+  {
+    id: 'quadrix-lgpd-2',
+    banca: 'QUADRIX',
+    discipline: 'Informática & LGPD • COREN & SEDF',
+    difficulty: 'Alta',
+    trapRate: '75.1% erram',
+    statement: 'Segundo a LGPD (Lei nº 13.709/2018), os dados anonimizados são sempre considerados dados pessoais para todos os efeitos legais, mesmo quando o processo de anonimização não puder ser revertido.',
+    options: [
+      { label: 'Certo', isCorrect: false },
+      { label: 'Errado', isCorrect: true },
+    ],
+    explanation: {
+      trapName: 'Inversão Literal do Art. 12 da LGPD',
+      trapDetail: 'Pelo art. 12 da LGPD, dados anonimizados NÃO são considerados dados pessoais para os fins da lei, salvo quando o processo ao qual foram submetidos puder ser revertido utilizando esforços razoáveis.',
+      rule: 'Lei 13.709/2018, Art. 12: dado anonimizado irreversível não é dado pessoal.'
     }
   }
 ];
@@ -428,22 +581,22 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     </span>
                   </div>
 
-                  {/* Seletor de Bancas (Tabs Interativas Ampliadas) */}
-                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl">
+                  {/* Seletor de Bancas (Todas as 8 Bancas da Anamnese — Quebra limpa no mobile) */}
+                  <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl">
                     {BANCAS_ORDER.map((banca) => (
                       <button
                         key={banca}
                         type="button"
                         onClick={() => handleSelectBanca(banca)}
                         className={`
-                          px-2.5 py-1 rounded-lg text-xs font-black font-mono transition-all cursor-pointer
+                          px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black font-mono transition-all cursor-pointer
                           ${activeBanca === banca 
                             ? 'bg-indigo-600 text-white shadow-sm' 
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }
                         `}
                       >
-                        {banca}
+                        {banca === 'INSTITUTO AOCP' ? 'AOCP' : banca}
                       </button>
                     ))}
                   </div>
@@ -571,7 +724,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     </span>
                   </div>
                   <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-lg">
-                    ⚡ 260+ Auditadas • 5 Bancas + IA
+                    ⚡ 1.100+ Auditadas • 8 Bancas + IA
                   </span>
                 </div>
 

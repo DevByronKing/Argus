@@ -12,7 +12,7 @@ interface SplashScreenProps {
 export const SplashScreen: React.FC<SplashScreenProps> = ({
   onComplete,
   onFinish,
-  durationMs = 5000,
+  durationMs = 1100,
 }) => {
   const [phase, setPhase] = useState<'enter' | 'exit'>('enter');
   const [progress, setProgress] = useState(0);
@@ -33,20 +33,31 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
     setPhase('exit');
     setTimeout(() => {
       if (onCompleteRef.current) onCompleteRef.current();
-    }, 550);
+    }, 280);
   }, []);
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem('argus_splash_seen_v6') === 'true') {
+      const search = typeof window !== 'undefined' ? window.location.search : '';
+      const hasDeepLink = /[?&](tab|edital|desafio|flash|paywall|auth|checkout|ref)=/i.test(search);
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+      if (
+        sessionStorage.getItem('argus_splash_seen_v6') === 'true' ||
+        hasDeepLink ||
+        prefersReducedMotion
+      ) {
+        sessionStorage.setItem('argus_splash_seen_v6', 'true');
         completedRef.current = true;
         if (onCompleteRef.current) onCompleteRef.current();
         return;
       }
     } catch {}
 
-    const effectiveDuration = Math.max(durationMs, 5000);
-    const activeDuration = effectiveDuration - 550;
+    const effectiveDuration = Math.min(Math.max(durationMs, 650), 1600);
+    const activeDuration = Math.max(380, effectiveDuration - 280);
     const startTime = Date.now();
 
     const exitTimer = setTimeout(() => {

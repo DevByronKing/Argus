@@ -29,6 +29,7 @@ import { BrandLogo } from './BrandLogo';
 import { Button, Input, Badge, ProgressBar, Avatar } from '@/components/ui';
 import {
   POPULAR_TARGETS,
+  ONBOARDING_BANCAS,
   PopularTarget,
   OnboardingFormState,
   CUSTOM_EXAM_BANCA,
@@ -49,6 +50,7 @@ import {
   sanitizeCustomExam,
   sanitizeWarName,
 } from './onboarding/onboardingData';
+import { resolveTargetBanca } from '@/lib/autoCognitivePipeline';
 import {
   OnboardingGuardianStep,
   OnboardingVerdictStep,
@@ -424,10 +426,11 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
   const handleCustomExamChange = (raw: string) => {
     const val = sanitizeCustomExam(raw);
     if (val.trim()) {
+      const autoBanca = resolveTargetBanca({ targetExamTitle: val.trim() }, null);
       patchForm({
         customExamInput: val,
         targetExamTitle: val.trim(),
-        detectedBanca: CUSTOM_EXAM_BANCA,
+        detectedBanca: autoBanca || CUSTOM_EXAM_BANCA,
         targetCareer: 'outra',
       });
     } else if (lastPredefined) {
@@ -456,8 +459,8 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     setIsCompiling(true);
     setCompilationProgress(5);
     setTacticalLogs([
-      '⚡ KERNEL NEURAL COGNITIVO v3.0 INICIALIZADO...',
-      `> Cruzando 120.000 questões históricas da banca examinadora [${f.detectedBanca}]...`
+      '⚡ ARGUS NEURAL ENGINE • CALIBRAÇÃO COGNITIVA INICIADA...',
+      `> Carregando bateria oficial auditada da banca [${f.detectedBanca}] (catálogo 1.000+ questões em 8 bancas)...`
     ]);
 
     const milestones: Record<number, string> = {
@@ -856,13 +859,35 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
 
               {/* Outro concurso + Nome de guerra lado a lado (economiza altura) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto pt-1">
-                <Input
-                  label="OU DIGITE OUTRO CONCURSO / CARGO:"
-                  value={customExamInput}
-                  maxLength={CUSTOM_EXAM_MAX_LENGTH}
-                  onChange={(e) => handleCustomExamChange(e.target.value)}
-                  placeholder="Ex: Auditor SEFAZ-SP, Delegado PC-MG..."
-                />
+                <div className="space-y-1.5">
+                  <Input
+                    label="OU DIGITE OUTRO CONCURSO / CARGO:"
+                    value={customExamInput}
+                    maxLength={CUSTOM_EXAM_MAX_LENGTH}
+                    onChange={(e) => handleCustomExamChange(e.target.value)}
+                    placeholder="Ex: Auditor SEFAZ-SP, Delegado PC-MG..."
+                  />
+                  <div className="flex items-center gap-1 flex-wrap pt-0.5">
+                    <span className="text-[10px] text-[var(--text-muted)] font-mono">Banca da degustação:</span>
+                    {ONBOARDING_BANCAS.map((bancaName) => {
+                      const active = detectedBanca === bancaName;
+                      return (
+                        <button
+                          key={bancaName}
+                          type="button"
+                          onClick={() => patchForm({ detectedBanca: bancaName })}
+                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[var(--brand-primary)] text-white border-[var(--brand-primary)]'
+                              : 'bg-[var(--surface-elevated)] hover:bg-[var(--surface-card)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {bancaName === 'Instituto AOCP' ? 'AOCP' : bancaName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 <div className="space-y-1">
                   <Input
                     label="SEU NOME DE GUERRA (COMO QUER SER CHAMADO):"
@@ -1085,10 +1110,10 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
         {/* RODAPÉ FIXO DE NAVEGAÇÃO: SEMPRE VISÍVEL */}
         {/* ================================================================= */}
         {step < 5 && (
-          <div className="px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0 bg-[var(--surface-elevated)]">
+          <div className="px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5 shrink-0 bg-[var(--surface-elevated)]">
             {step === 1 ? (
-              <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                Etapa 1 de 5 • 4 Dores Mapeadas
+              <span className="text-[11px] font-mono text-[var(--text-muted)] shrink-0">
+                Etapa 1 de 5
               </span>
             ) : (
               <Button
@@ -1096,6 +1121,7 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                 size="md"
                 onClick={() => setStep((step - 1) as StepNumber)}
                 leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
+                className="shrink-0"
               >
                 Voltar
               </Button>
@@ -1112,16 +1138,16 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
                   setStep((step + 1) as StepNumber);
                 }
               }}
-              rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-              className="uppercase tracking-wider"
+              rightIcon={<ArrowRight className="w-3.5 h-3.5 shrink-0" />}
+              className="uppercase tracking-wide text-[11px] sm:text-xs py-2.5 px-3.5 sm:px-5 leading-tight whitespace-nowrap"
             >
               {step === 1
-                ? 'Mapear Campo de Batalha'
+                ? 'Escolher Concurso'
                 : step === 2
-                ? 'Mapear Calcanhar de Aquiles'
+                ? 'Ponto Fraco & Meta'
                 : step === 3
-                ? 'Conhecer Seu Guardião'
-                : `Continuar com ${selectedGuardian.name.split(' ')[0]}`}
+                ? 'Escolher Guardião'
+                : `Seguir com ${selectedGuardian.name.split(' ')[0]}`}
             </Button>
           </div>
         )}

@@ -61,7 +61,7 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       description: 'Pagamento único focado em 1 concurso à sua escolha (válido até a prova ou por até 180 dias).',
       features: [
         '1 Concurso Exclusivo com Edital Travado (até 180 dias)',
-        'Banco de 260+ Questões Oficiais Auditadas (5 Bancas)',
+        'Banco de 1.100+ Questões Oficiais Auditadas (8 Bancas)',
         'Diagnósticos de Pegadinhas com IA',
         'Edital Verticalizado 80/20 & Rota de Horas',
         'Caderno de Erros Automático com Algoritmo SM-2',
@@ -87,7 +87,7 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       features: [
         'Diagnósticos Cognitivos Ilimitados (Flash)',
         'Editais Ilimitados em todo o Brasil simultaneamente',
-        'Banco Oficial Auditado (5 Bancas + Expansão Contínua)',
+        'Banco Oficial Auditado (1.100+ Questões • 8 Bancas)',
         'Caderno de Erros Automático com Algoritmo SM-2',
         'Exportação de Cronogramas em PDF',
         'Radar Completo com Alertas de Bancas',
@@ -178,7 +178,7 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
     {
       category: 'Questões & Caderno de Erros',
       items: [
-        { name: 'Acesso ao Banco Oficial de Questões', aspirante: '7 na banca', pro: 'Completo (5 Bancas + Expansão)', elite: 'Completo + TRI', black: 'Completo + Inéditas IA' },
+        { name: 'Acesso ao Banco Oficial de Questões', aspirante: '7 na banca', pro: '1.100+ (8 Bancas + Expansão)', elite: '1.100+ (8 Bancas) + TRI', black: '1.100+ + Inéditas IA' },
         { name: 'Caderno de Erros com Algoritmo SM-2', aspirante: 'Degustação', pro: 'Completo Ativo', elite: 'Completo + Distratores', black: 'Completo + Heatmap' },
         { name: 'Filtros por Banca, Disciplina e Ano', aspirante: true, pro: true, elite: true, black: true },
         { name: 'Vade Mecum com Incidência Real de Artigos', aspirante: '3 consultas/dia', pro: 'Completo + Áudio', elite: 'Completo + Áudio', black: 'Completo + Leitura Áudio' }

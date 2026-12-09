@@ -23,7 +23,7 @@ import {
   ChevronUp,
   ShieldCheck
 } from 'lucide-react';
-import { UserMetrics, ExamNotice, Flashcard, StudentProfile, SubscriptionPlan } from '@/lib/types';
+import { UserMetrics, ExamNotice, Flashcard, MistakeEntry, StudentProfile, SubscriptionPlan } from '@/lib/types';
 import { HardPaywallGate } from './HardPaywallGate';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
 import {
@@ -31,6 +31,7 @@ import {
   GUARDIAN_BONUS_TEXT,
   GuardianThumbDock,
 } from './GuardianCinematicStage';
+import { GuardianTacticalProgression } from './GuardianTacticalProgression';
 import { getStatusColor } from '@/lib/utils';
 import { SRSFlashcardPlayer } from './SRSFlashcardPlayer';
 import { StudentAchievements } from './StudentAchievements';
@@ -58,6 +59,7 @@ interface AnalyticsDashboardProps {
   metrics: UserMetrics;
   selectedExam: ExamNotice;
   flashcards: Flashcard[];
+  mistakes?: MistakeEntry[];
   studentProfile?: StudentProfile;
   onUpdateProfile?: (updated: StudentProfile) => void;
   userPlan?: SubscriptionPlan;
@@ -74,6 +76,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   metrics,
   selectedExam,
   flashcards,
+  mistakes = [],
   studentProfile,
   onUpdateProfile,
   userPlan = 'aspirante',
@@ -442,8 +445,19 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         );
       })()}
 
+      {/* Progressão Tática dos Guardiões (Créditos de Precisão, 3 Patentes & Recompensas Utilitárias) */}
+      <div className="mt-6">
+        <GuardianTacticalProgression
+          metrics={metrics}
+          mistakes={mistakes}
+          flashcards={flashcards}
+          studentProfile={studentProfile}
+          onNavigateTab={onNavigateTab}
+        />
+      </div>
+
       {/* Sub-tab Navigation (Jornada vs Diagnóstico Técnico) */}
-      <div className="mt-6 flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 w-fit">
+      <div className="mt-6 flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 w-full sm:w-fit">
         <button
           onClick={() => setActiveSubTab('journey')}
           className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all ${

@@ -471,7 +471,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Banco de 260+ questões auditadas</span>
+                    <span>Banco de 1.100+ questões oficiais auditadas (8 bancas)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -543,7 +543,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Banco Oficial Auditado (5 Bancas + Expansão)</span>
+                    <span>Banco Oficial Auditado (1.100+ Questões • 8 Bancas)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />

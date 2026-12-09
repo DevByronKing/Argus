@@ -201,7 +201,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
-                <span>Banco de 260+ Questões Oficiais Auditadas (5 Bancas)</span>
+                <span>Banco de 1.100+ Questões Oficiais Auditadas (8 Bancas)</span>
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />

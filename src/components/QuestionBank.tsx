@@ -403,15 +403,17 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {[
-            { id: 'todos', label: 'Acervo Completo', sub: 'Todas as 5 Bancas', banca: 'todas', query: '' },
-            { id: 'pf_prf', label: 'PF & PRF 2024/25', sub: 'Cebraspe • 52q', banca: 'Cebraspe', query: '' },
-            { id: 'inss', label: 'INSS Seguro Social', sub: 'Cebraspe • 52q', banca: 'Cebraspe', query: '' },
-            { id: 'oab_fgv', label: 'OAB & Receita', sub: 'FGV • 52q', banca: 'FGV', query: '' },
-            { id: 'trt_fcc', label: 'TRTs & Tribunais', sub: 'FCC • 52q', banca: 'FCC', query: '' },
-            { id: 'tjsp_vunesp', label: 'TJ-SP & PC-SP', sub: 'Vunesp • 52q', banca: 'Vunesp', query: '' },
-            { id: 'cnu_cesgranrio', label: 'CNU, Caixa & BB', sub: 'Cesgranrio • 52q', banca: 'Cesgranrio', query: '' },
+            { id: 'todos', label: 'Acervo Completo', sub: '1.125q • 8 Bancas', banca: 'todas', query: '' },
+            { id: 'cebraspe', label: 'PF, PRF, INSS & TCU', sub: 'Cebraspe • 210q', banca: 'Cebraspe', query: '' },
+            { id: 'fgv', label: 'OAB, Receita & MPU', sub: 'FGV • 205q', banca: 'FGV', query: '' },
+            { id: 'fcc', label: 'TRTs & Tribunais', sub: 'FCC • 185q', banca: 'FCC', query: '' },
+            { id: 'vunesp', label: 'TJ-SP & PC-SP', sub: 'Vunesp • 165q', banca: 'Vunesp', query: '' },
+            { id: 'cesgranrio', label: 'CNU, Caixa & BB', sub: 'Cesgranrio • 165q', banca: 'Cesgranrio', query: '' },
+            { id: 'ibfc', label: 'EBSERH & Correios', sub: 'IBFC • 65q', banca: 'IBFC', query: '' },
+            { id: 'aocp', label: 'PC-GO & PM-DF', sub: 'Instituto AOCP • 65q', banca: 'Instituto AOCP', query: '' },
+            { id: 'quadrix', label: 'Conselhos & SEDF', sub: 'Quadrix • 65q', banca: 'Quadrix', query: '' },
           ].map((pack) => {
             const isPackActive = selectedExamPack === pack.id;
             return (

@@ -162,12 +162,53 @@ export const POPULAR_TARGETS: PopularTarget[] = [
     description: 'Direito Tributário, ICMS/IBS (Reforma Tributária), Contabilidade Avançada e TI.',
     keywords: ['sefaz', 'icms', 'auditor fiscal estadual'],
   },
+  {
+    title: 'EBSERH & Correios - Área Saúde e Administrativa',
+    career: 'administrativa',
+    banca: 'IBFC',
+    icon: '🏥',
+    recommendedGuardian: 'coruja',
+    tag: 'Alta Demanda Nacional • IBFC',
+    description: 'Legislação do SUS (Leis 8.080/90 e 8.142/90), Direito Administrativo e Português IBFC.',
+    keywords: ['ebserh', 'correios', 'ibfc', 'sus', 'tj-pe', 'pc-ba'],
+  },
+  {
+    title: 'PC-GO, PM-DF & Polícia Penal - Carreiras Policiais',
+    career: 'policial',
+    banca: 'Instituto AOCP',
+    icon: '🛡️',
+    recommendedGuardian: 'lobo',
+    tag: 'Editais Recorrentes • Instituto AOCP',
+    description: 'Direito Penal, Legislação Extravagante, Processo Penal e Constitucional no estilo AOCP.',
+    keywords: ['aocp', 'instituto aocp', 'pc-go', 'pm-df', 'policia penal'],
+  },
+  {
+    title: 'Conselhos Profissionais (CRM, CREA, COREN) & SEDF',
+    career: 'administrativa',
+    banca: 'Quadrix',
+    icon: '📋',
+    recommendedGuardian: 'raposa',
+    tag: 'Formato Certo/Errado • Quadrix',
+    description: 'Legislação de Conselhos, Ética, Administrativo e Informática no padrão C/E da Quadrix.',
+    keywords: ['quadrix', 'crm', 'crea', 'coren', 'crf', 'crp', 'sedf', 'conselho'],
+  },
 ];
+
+export const ONBOARDING_BANCAS = [
+  'Cebraspe',
+  'FGV',
+  'FCC',
+  'Vunesp',
+  'Cesgranrio',
+  'IBFC',
+  'Instituto AOCP',
+  'Quadrix',
+] as const;
 
 export const WEAK_SUBJECT_DEFAULT = 'Direito Administrativo';
 export const HOURS_OPTIONS = [2, 4, 6, 8] as const;
 export const DEFAULT_RECOMMENDED_GUARDIAN: GuardianAnimalId = 'lobo';
-export const CUSTOM_EXAM_BANCA = 'Banca Especial';
+export const CUSTOM_EXAM_BANCA = 'Cebraspe';
 export const CUSTOM_EXAM_MAX_LENGTH = 80;
 export const WAR_NAME_MAX_LENGTH = 40;
 

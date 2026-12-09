@@ -224,10 +224,10 @@ export const LandingLeadMagnet: React.FC<LandingLeadMagnetProps> = ({ onStartEdi
             </div>
           </div>
 
-          {/* Quick Presets (Scroll horizontal limpo no mobile) */}
+          {/* Quick Presets (Quebra limpa no mobile sem estourar viewport) */}
           <div className="space-y-1.5">
             <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block">Acesso rápido:</span>
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-thin">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-1">
               {[
                 { id: 'exam-inss-2026', label: 'INSS 2026' },
                 { id: 'exam-oab-43', label: 'OAB 43º Exame' },
@@ -241,7 +241,7 @@ export const LandingLeadMagnet: React.FC<LandingLeadMagnetProps> = ({ onStartEdi
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectChange(preset.id)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                     selectedExamId === preset.id
                       ? 'bg-emerald-600 text-white border-emerald-600'
                       : 'bg-slate-100 hover:bg-slate-200 dark:bg-dark-card border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'

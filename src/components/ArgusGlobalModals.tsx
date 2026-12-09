@@ -276,13 +276,15 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
 
       <ScrollToTop />
 
-      <FloatingContactSupport
-        currentTab={activeTab}
-        targetExam={selectedExam?.title || studentProfile?.targetExamTitle || 'Concurso Público'}
-        studentName={studentProfile?.warName || studentProfile?.name || 'Estudante'}
-        theme={theme}
-        isPayingOrCommitted={plan !== 'aspirante'}
-      />
+      {isSplashDone && hasLgpdConsent && !isOnboardingTerminalOpen && (
+        <FloatingContactSupport
+          currentTab={activeTab}
+          targetExam={selectedExam?.title || studentProfile?.targetExamTitle || 'Concurso Público'}
+          studentName={studentProfile?.warName || studentProfile?.name || 'Estudante'}
+          theme={theme}
+          isPayingOrCommitted={plan !== 'aspirante'}
+        />
+      )}
 
       <FlashChallengeModal
         isOpen={isFlashChallengeOpen}

@@ -7,11 +7,10 @@ import {
   parseGeminiJsonPayload,
 } from '@/lib/geminiModels';
 import { buildGeneratedAIQuestion } from '@/components/quiz-simulator/aiQuestionTemplates';
+import { SUPPORTED_BANCAS, type SupportedBanca } from '@/lib/autoCognitivePipeline';
 import type { Question } from '@/lib/types';
 
-type SupportedBanca = 'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp';
-
-const ALLOWED_BANCAS: SupportedBanca[] = ['Cebraspe', 'FGV', 'FCC', 'Vunesp'];
+const ALLOWED_BANCAS: SupportedBanca[] = SUPPORTED_BANCAS;
 
 export async function POST(req: Request) {
   try {
@@ -73,7 +72,7 @@ export async function POST(req: Request) {
     }
 
     const formatRule =
-      banca === 'Cebraspe'
+      banca === 'Cebraspe' || banca === 'Quadrix'
         ? 'Crie exatamente 2 opções: id "opt-c" ("CERTO") e id "opt-e" ("ERRADO"), apenas UMA com isCorrect: true.'
         : 'Crie exatamente 5 opções: ids "opt-a", "opt-b", "opt-c", "opt-d", "opt-e", apenas UMA com isCorrect: true.';
 

@@ -214,31 +214,57 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
     <>
       {activeTab !== 'landing' && (
         <div className="w-full bg-white/95 dark:bg-gradient-to-r dark:from-slate-900/95 dark:via-indigo-950/85 dark:to-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-indigo-500/20 text-slate-800 dark:text-white py-2 px-3 sm:px-6 relative z-15 shadow-xs transition-all">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs overflow-x-auto no-scrollbar">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs">
             
-            {/* Lado Esquerdo: Botão Voltar, Início e Página Atual */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleBackClick}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
-                title="Voltar para a tela anterior"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>Voltar</span>
-              </button>
+            {/* Linha 1 Mobile / Esquerda Desktop: Voltar, Início, Módulo e Concurso Ativo no Mobile */}
+            <div className="flex items-center justify-between md:justify-start gap-1.5 sm:gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleBackClick}
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
+                  title="Voltar para a tela anterior"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span>Voltar</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleHomeClick}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
-                title="Voltar para a Página Inicial"
-              >
-                <Home className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
-                <span className="hidden sm:inline">Início</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleHomeClick}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
+                  title="Voltar para a Página Inicial"
+                  aria-label="Início"
+                >
+                  <Home className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                  <span className="hidden sm:inline">Início</span>
+                </button>
+              </div>
 
-              {/* Indicador Claro de Onde o Aluno Está */}
+              {/* Mobile: Concurso Ativo + Trocar na mesma linha sem cortar */}
+              <div className="flex md:hidden items-center gap-1.5 min-w-0 flex-1 justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onOpenEditalSelector) {
+                      onOpenEditalSelector();
+                    } else {
+                      onNavigateTab('edital');
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-500/30 text-[11px] font-bold min-w-0 max-w-full cursor-pointer active:scale-95"
+                  title={`Concurso ativo: ${selectedExam.title} (${selectedExam.banca}). Toque para trocar.`}
+                >
+                  <Target className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  <span className="truncate">{selectedExam.title.split(' - ')[0]}</span>
+                  <span className="text-[10px] px-1 py-0.5 rounded font-mono font-black bg-indigo-200/70 dark:bg-indigo-500/30 text-indigo-900 dark:text-cyan-200 shrink-0">
+                    {selectedExam.banca}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              </div>
+
+              {/* Desktop: Indicador Claro de Onde o Aluno Está */}
               <div className="hidden md:flex items-center gap-1.5 pl-1 text-xs min-w-0">
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="font-extrabold text-indigo-700 dark:text-cyan-300 bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/70 dark:border-indigo-500/30 px-2.5 py-1 rounded-lg truncate max-w-[240px]">
@@ -247,21 +273,23 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               </div>
             </div>
 
-            {/* Lado Direito: Seletor de Múltiplos Focos + Modo Foco + Concurso Ativo */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+            {/* Linha 2 Mobile / Direita Desktop: Seletor de Múltiplos Focos + Modo Foco + Concurso Desktop */}
+            <div className="flex items-center justify-between md:justify-end gap-1.5 sm:gap-2 min-w-0 md:ml-auto">
               
               {/* Botão Interativo: Escolher 1 ou Mais Focos de Estudo a Qualquer Hora */}
               <button
                 type="button"
                 onClick={() => setIsFocusModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95"
+                className="flex-1 md:flex-none inline-flex items-center justify-between md:justify-start gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition-all cursor-pointer min-w-0 shadow-2xs active:scale-95"
                 title="Clique para escolher uma ou mais matérias em foco a qualquer momento"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span className="truncate max-w-[125px] sm:max-w-[210px]">
-                  Foco ({selectedFocuses.length}): {focusSummaryText}
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                  <span className="truncate max-w-[160px] sm:max-w-[210px]">
+                    Foco ({selectedFocuses.length}): {focusSummaryText}
+                  </span>
                 </span>
-                <span className="px-1.5 py-0.2 rounded bg-rose-200/70 dark:bg-rose-500/30 text-[10px] font-black">
+                <span className="px-1.5 py-0.5 rounded bg-rose-200/70 dark:bg-rose-500/30 text-[10px] font-black shrink-0">
                   Alterar
                 </span>
               </button>
@@ -270,31 +298,32 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={toggleDistractionFree}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95 ${
                   isDistractionFreeMode
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-white/10'
                 }`}
                 title="Ativar ou desativar o Modo Foco em tela cheia sem distrações"
+                aria-label={isDistractionFreeMode ? 'Sair do Modo Foco' : 'Ativar Modo Foco'}
               >
                 {isDistractionFreeMode ? (
                   <>
                     <Minimize2 className="w-3.5 h-3.5" />
-                    <span>Sair do Modo Foco</span>
+                    <span>Sair Foco</span>
                   </>
                 ) : (
                   <>
                     <Maximize2 className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
-                    <span className="hidden sm:inline">Modo Foco</span>
+                    <span>Foco</span>
                   </>
                 )}
               </button>
 
-              {/* Concurso Ativo (Visível em Web e Mobile) */}
-              <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 min-w-0 shrink-0">
+              {/* Concurso Ativo (Desktop) */}
+              <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 min-w-0 shrink-0">
                 <Target className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span
-                  className="font-black text-slate-900 dark:text-slate-100 text-[11px] sm:text-xs truncate max-w-[110px] sm:max-w-[160px]"
+                  className="font-black text-slate-900 dark:text-slate-100 text-xs truncate max-w-[160px]"
                   title={selectedExam.title}
                 >
                   {selectedExam.title}
@@ -303,7 +332,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
                   {selectedExam.banca}
                 </span>
                 <span
-                  className={`hidden sm:inline-flex items-center gap-1 text-[11px] pl-1 shrink-0 ${
+                  className={`inline-flex items-center gap-1 text-[11px] pl-1 shrink-0 ${
                     isUrgent
                       ? 'text-amber-700 dark:text-amber-300 font-bold'
                       : 'text-slate-500 dark:text-slate-400'
@@ -323,11 +352,10 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
                     onNavigateTab('edital');
                   }
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-500/30 text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap shrink-0"
+                className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-500/30 text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap shrink-0"
                 title="Trocar de concurso ou enviar novo edital em PDF"
               >
-                <span className="hidden sm:inline">Trocar Concurso</span>
-                <span className="inline sm:hidden">Concurso</span>
+                <span>Trocar Concurso</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>

@@ -24,6 +24,11 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   war_name TEXT DEFAULT 'Futuro Servidor',
   daily_ai_requests_count INT DEFAULT 0,
   daily_ai_requests_reset_at DATE DEFAULT CURRENT_DATE,
+  expo_push_token TEXT,
+  push_platform TEXT CHECK (push_platform IN ('ios', 'android', 'web')),
+  push_enabled BOOLEAN DEFAULT true NOT NULL,
+  last_study_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
+  last_push_sent_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
@@ -526,3 +531,10 @@ CREATE POLICY "Service role manages concursos news" ON public.concursos_news
   FOR ALL TO service_role
   USING (true)
   WITH CHECK (true);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_push_active
+  ON public.profiles (push_enabled, last_study_at)
+  WHERE expo_push_token IS NOT NULL AND push_enabled = true;
+
+CREATE INDEX IF NOT EXISTS idx_flashcards_user_next_review
+  ON public.flashcards (user_id, next_review_date);

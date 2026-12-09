@@ -5,9 +5,11 @@ import { RotateCcw, Sparkles, CheckCircle2 } from 'lucide-react';
 import { Question, Flashcard } from '@/lib/types';
 import { AIFeedbackVote } from '@/components/AIFeedbackVote';
 
+import type { SupportedBanca } from '@/lib/autoCognitivePipeline';
+
 interface QuizAIGeneratorViewProps {
-  aiBanca: 'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp';
-  setAiBanca: (banca: 'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp') => void;
+  aiBanca: SupportedBanca;
+  setAiBanca: (banca: SupportedBanca) => void;
   aiSubject: string;
   setAiSubject: (subject: string) => void;
   aiDifficulty: string;
@@ -64,7 +66,7 @@ export const QuizAIGeneratorView: React.FC<QuizAIGeneratorViewProps> = ({
           Gere Questões Nunca Vistas no Estilo Exato da Banca
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-300">
-          Já decorou as questões anteriores? Nossa IA replica a semântica do Cebraspe, os casos práticos da FGV e a literalidade da FCC.
+          Já decorou as questões anteriores? Nossa IA replica a semântica de todas as 8 grandes bancas do Brasil (Cebraspe, FGV, FCC, Vunesp, Cesgranrio, IBFC, Instituto AOCP e Quadrix).
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -72,13 +74,17 @@ export const QuizAIGeneratorView: React.FC<QuizAIGeneratorViewProps> = ({
             <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase block mb-1">Banca Alvo:</label>
             <select
               value={aiBanca}
-              onChange={(e) => setAiBanca(e.target.value as any)}
+              onChange={(e) => setAiBanca(e.target.value as SupportedBanca)}
               className="w-full bg-white dark:bg-dark-bg border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-500"
             >
               <option value="Cebraspe">Cebraspe (Certo / Errado)</option>
               <option value="FGV">FGV (Casos Práticos A-E)</option>
-              <option value="FCC">FCC (Literalidade e Prazos)</option>
-              <option value="Vunesp">Vunesp (Direito Geral)</option>
+              <option value="FCC">FCC (Literalidade e Prazos A-E)</option>
+              <option value="Vunesp">Vunesp (Lei Seca & Tribunais A-E)</option>
+              <option value="Cesgranrio">Cesgranrio (Bancária & CNU A-E)</option>
+              <option value="IBFC">IBFC (SUS, Correios & Estaduais A-E)</option>
+              <option value="Instituto AOCP">Instituto AOCP (Policiais & Gerais A-E)</option>
+              <option value="Quadrix">Quadrix (Conselhos • Certo / Errado)</option>
             </select>
           </div>
 

@@ -105,7 +105,9 @@ Todas as **13 tabelas** possuem `ENABLE ROW LEVEL SECURITY` ativo no `supabase/s
 | `/api/copilot` | `POST` | Chat contextual do Tutor IA. |
 | `/api/discursive` | `POST` | Avaliação estruturada de redações e peças OAB por critérios e linha-a-linha. |
 | `/api/oral-exam` | `POST` | Avaliação estruturada de sustentação oral por banca (Magistratura, MP, DPE, Delegado, CACD, Cartórios) com Gemini Free-Tier + fallback determinístico. |
-| `/api/generate-question` | `POST` | Geração de questões inéditas calibradas por banca e disciplina via Gemini Free-Tier com fallback local. |
+| `/api/generate-question` | `POST` | Geração de questões inéditas calibradas por banca (8 bancas) e disciplina via Gemini Free-Tier com fallback local. |
+| `/api/notifications/register-token` | `POST`, `DELETE` | Registro e revogação autenticados de `expo_push_token` em `public.profiles` (`service_role`). |
+| `/api/cron/daily-push` | `GET`, `POST` | Cron diário (`0 12 * * *` / 09:00 BRT) via Expo Push API para revisões SM-2 vencidas, risco de ofensiva 48h e novos editais do Radar (protegido por `CRON_SECRET` / `assertServerAdmin`). |
 | `/api/checkout` | `POST`, `GET` | Criação de cobrança Pix Asaas / transação e polling de status. |
 | `/api/webhooks/payment` | `POST` | Processamento idempotente (`eventId`) Asaas (`asaas-access-token`) e Stripe (`stripe-signature`). |
 | `/api/leads` | `POST`, `GET` | Captação e consulta de leads de landing pages. |

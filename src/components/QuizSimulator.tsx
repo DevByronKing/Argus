@@ -31,6 +31,7 @@ import {
   DIAGNOSTIC_TASTING_LIMIT,
   DIAGNOSTIC_TASTING_STORAGE_KEY,
   PersistedTastingSession,
+  type SupportedBanca,
   evaluateAttemptAutomation,
   resolveTargetBanca,
   selectPersonalizedDiagnosticBattery,
@@ -166,7 +167,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     );
   };
 
-  const [aiBanca, setAiBanca] = useState<'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp'>('Cebraspe');
+  const [aiBanca, setAiBanca] = useState<SupportedBanca>('Cebraspe');
   const [aiSubject, setAiSubject] = useState<string>('Direito Constitucional');
   const [aiDifficulty, setAiDifficulty] = useState<string>('Alta Maldade (Nível Auditor / Juiz)');
   const [isGeneratingAI, setIsGeneratingAI] = useState<boolean>(false);
@@ -179,11 +180,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     tastingSession.records.length > 0 ? tastingSession.lockedBanca : preferredBanca;
 
   useEffect(() => {
-    const validBancas: Array<'Cebraspe' | 'FGV' | 'FCC' | 'Vunesp'> = ['Cebraspe', 'FGV', 'FCC', 'Vunesp'];
-    const matchedBanca = validBancas.find((b) => b.toLowerCase() === preferredBanca.toLowerCase());
-    if (matchedBanca) {
-      setAiBanca(matchedBanca);
-    }
+    setAiBanca(preferredBanca);
     if (selectedExam?.subjects && selectedExam.subjects.length > 0) {
       setAiSubject(selectedExam.subjects[0].name);
     }

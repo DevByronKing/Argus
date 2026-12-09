@@ -374,7 +374,27 @@ export function ArgusApp() {
         const checkoutSuccess = params.get('checkout') === 'success' || params.get('payment') === 'success' || params.get('status') === 'approved';
 
         if (tabParam) {
-          setActiveTab(tabParam);
+          const TAB_ALIASES: Record<string, string> = {
+            pricing: 'pricing-plans',
+            planos: 'pricing-plans',
+            oral: 'oral-exam',
+            revanche: 'mistakes',
+            erros: 'mistakes',
+            questoes: 'questions',
+            simulador: 'simulator',
+            painel: 'dashboard',
+            analytics: 'dashboard',
+            ciclo: 'cycle',
+          };
+          const VALID_TABS = new Set([
+            'landing', 'edital', 'cycle', 'simulator', 'flashcards', 'mistakes',
+            'vademecum', 'summaries', 'resumos', 'discursivas', 'oral-exam',
+            'analytics', 'dashboard', 'questions', 'psychometrics', 'radar',
+            'settings', 'checkout', 'welcome-success', 'subscription', 'help',
+            'pricing-plans',
+          ]);
+          const normalized = TAB_ALIASES[tabParam.toLowerCase()] || tabParam;
+          setActiveTab(VALID_TABS.has(normalized) ? normalized : 'landing');
         } else if (checkoutSuccess) {
           setActiveTab('welcome-success');
         }
@@ -1184,6 +1204,7 @@ export function ArgusApp() {
             metrics={metrics}
             selectedExam={selectedExam}
             flashcards={flashcards}
+            mistakes={mistakes}
             studentProfile={studentProfile}
             onUpdateProfile={handleSaveProfile}
             userPlan={plan}
@@ -1300,7 +1321,7 @@ export function ArgusApp() {
             />
           )}
 
-          {activeTab === 'pricing-plans' && (
+          {(activeTab === 'pricing-plans' || activeTab === 'pricing') && (
             <PricingPlansTab
               currentPlan={plan}
               onSelectPlanForCheckout={(selected) => {
