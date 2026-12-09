@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   X, 
   Sparkles, 
@@ -11,17 +11,27 @@ import {
   Zap, 
   ChevronRight, 
   Flame, 
+  Shield,
   ShieldCheck, 
   BrainCircuit, 
   BookOpen,
   Crown
 } from 'lucide-react';
-import { StudentProfile, GuardianAnimalId, SubscriptionPlan } from '@/lib/types';
+import {
+  Flashcard,
+  GuardianAnimalId,
+  MistakeEntry,
+  StudentProfile,
+  SubscriptionPlan,
+  UserMetrics,
+} from '@/lib/types';
+import { INITIAL_METRICS } from '@/lib/mockData';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
 import {
   GuardianCinematicStage,
   GuardianThumbDock,
 } from '@/components/GuardianCinematicStage';
+import { GuardianTacticalProgression } from '@/components/GuardianTacticalProgression';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupabaseService } from '@/lib/supabaseService';
 import { GoogleSignInButton, GoogleIcon } from '@/components/GoogleSignInButton';
@@ -33,6 +43,11 @@ interface StudentProfileModalProps {
   onSaveProfile: (updated: StudentProfile) => void;
   userPlan: SubscriptionPlan;
   onOpenPricing?: () => void;
+  metrics?: UserMetrics;
+  mistakes?: MistakeEntry[];
+  flashcards?: Flashcard[];
+  onNavigateTab?: (tab: string) => void;
+  initialSubTab?: 'animal' | 'progressao' | 'dados' | 'conta';
 }
 
 export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
@@ -41,7 +56,12 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
   profile,
   onSaveProfile,
   userPlan,
-  onOpenPricing
+  onOpenPricing,
+  metrics,
+  mistakes = [],
+  flashcards = [],
+  onNavigateTab,
+  initialSubTab,
 }) => {
   const [name, setName] = useState(profile.name || 'Concurseiro');
   const [warName, setWarName] = useState(profile.warName || 'Futuro Servidor');
@@ -49,8 +69,16 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
   const [dailyHoursGoal, setDailyHoursGoal] = useState<number>(profile.dailyHoursGoal || 4);
   const [experienceLevel, setExperienceLevel] = useState(profile.experienceLevel || 'intermediario');
   const [selectedAnimalId, setSelectedAnimalId] = useState<GuardianAnimalId>(profile.guardianAnimalId || 'coruja');
-  const [activeSubTab, setActiveSubTab] = useState<'animal' | 'dados' | 'conta'>('animal');
+  const [activeSubTab, setActiveSubTab] = useState<'animal' | 'progressao' | 'dados' | 'conta'>(
+    initialSubTab || 'animal'
+  );
   const { user, token, logout, updateProfile: updateAuthProfile } = useAuthStore();
+
+  useEffect(() => {
+    if (isOpen && initialSubTab) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [isOpen, initialSubTab]);
 
   if (!isOpen) return null;
 
@@ -137,12 +165,12 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
         </div>
 
         {/* Navigation Tabs between Animal Selection and Personal Data */}
-        <div className="flex items-center justify-between px-6 pt-4 pb-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 shrink-0">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-4 pb-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveSubTab('animal')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'animal'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/5'
@@ -152,8 +180,20 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => setActiveSubTab('progressao')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeSubTab === 'progressao'
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/5'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span>Progressão Tática (CP)</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveSubTab('dados')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'dados'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/5'
@@ -164,7 +204,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveSubTab('conta')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                 activeSubTab === 'conta'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/5'
@@ -221,6 +261,19 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                   />
                 </div>
               </div>
+            )}
+
+            {activeSubTab === 'progressao' && (
+              <GuardianTacticalProgression
+                metrics={metrics || INITIAL_METRICS}
+                mistakes={mistakes}
+                flashcards={flashcards}
+                studentProfile={{ ...profile, guardianAnimalId: selectedAnimalId }}
+                onNavigateTab={(tab) => {
+                  onClose();
+                  onNavigateTab?.(tab);
+                }}
+              />
             )}
 
           {activeSubTab === 'dados' && (

@@ -20,6 +20,8 @@ import { isFreemiumAllowed } from '@/lib/abTesting';
 import { useArgusNavigation } from '@/hooks/useArgusNavigation';
 import { useArgusSession } from '@/hooks/useArgusSession';
 import { ArgusGlobalModals } from '@/components/ArgusGlobalModals';
+import { GuardianTacticalProgression } from '@/components/GuardianTacticalProgression';
+import { GuardianThumbDock } from '@/components/GuardianCinematicStage';
 import {
   CUSTOM_EXAMS_STORAGE_KEY,
   loadArchivedCustomExams,
@@ -180,6 +182,7 @@ export function ArgusApp() {
   const [studentProfile, setStudentProfile] = useState<StudentProfile>(DEFAULT_STUDENT_PROFILE);
   const [defaultExamId, setDefaultExamId] = useState<string>(INITIAL_EXAMS[0].id);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileModalInitialTab, setProfileModalInitialTab] = useState<'animal' | 'progressao' | 'dados' | 'conta'>('animal');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Retenção & Aquisição Viral (Pilar 1 e Pilar 2)
@@ -217,6 +220,11 @@ export function ArgusApp() {
   }, []);
 
   const checkAndTriggerOnboarding = () => {
+    const tabQuery = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('tab')?.toLowerCase()
+      : undefined;
+    if (tabQuery && ['progressao', 'guardiao', 'patentes'].includes(tabQuery)) return;
+
     const isTestEnv = typeof window !== 'undefined' && Boolean(
       window.navigator.webdriver ||
       window.location.search.includes('test=1') ||
@@ -374,6 +382,7 @@ export function ArgusApp() {
         const checkoutSuccess = params.get('checkout') === 'success' || params.get('payment') === 'success' || params.get('status') === 'approved';
 
         if (tabParam) {
+          const lowerTab = tabParam.toLowerCase();
           const TAB_ALIASES: Record<string, string> = {
             pricing: 'pricing-plans',
             planos: 'pricing-plans',
@@ -384,16 +393,18 @@ export function ArgusApp() {
             simulador: 'simulator',
             painel: 'dashboard',
             analytics: 'dashboard',
+            guardiao: 'progressao',
+            patentes: 'progressao',
             ciclo: 'cycle',
           };
           const VALID_TABS = new Set([
             'landing', 'edital', 'cycle', 'simulator', 'flashcards', 'mistakes',
             'vademecum', 'summaries', 'resumos', 'discursivas', 'oral-exam',
-            'analytics', 'dashboard', 'questions', 'psychometrics', 'radar',
+            'analytics', 'dashboard', 'progressao', 'questions', 'psychometrics', 'radar',
             'settings', 'checkout', 'welcome-success', 'subscription', 'help',
             'pricing-plans',
           ]);
-          const normalized = TAB_ALIASES[tabParam.toLowerCase()] || tabParam;
+          const normalized = TAB_ALIASES[lowerTab] || tabParam;
           setActiveTab(VALID_TABS.has(normalized) ? normalized : 'landing');
         } else if (checkoutSuccess) {
           setActiveTab('welcome-success');
@@ -543,6 +554,20 @@ export function ArgusApp() {
       }
     }
     setSelectedExam(exam);
+    if (exam.banca) {
+      setStudentProfile((prev) => {
+        const updated: StudentProfile = {
+          ...prev,
+          targetExamTitle: exam.title,
+          targetBanca: exam.banca,
+          updatedAt: new Date().toISOString(),
+        };
+        try {
+          localStorage.setItem('argus_student_profile', JSON.stringify(updated));
+        } catch {}
+        return updated;
+      });
+    }
     showToast(`Edital selecionado: ${exam.title}`);
   };
 
@@ -579,9 +604,7 @@ export function ArgusApp() {
       const updated: StudentProfile = {
         ...prev,
         targetExamTitle: exam.title,
-        targetBanca: (exam.banca === 'Cebraspe' || exam.banca === 'FGV' || exam.banca === 'FCC' || exam.banca === 'Vunesp' || exam.banca === 'Outra') 
-          ? exam.banca 
-          : 'Outra',
+        targetBanca: exam.banca?.trim() || prev.targetBanca || 'Cebraspe',
         targetCareer: careerDetected,
         updatedAt: new Date().toISOString()
       };
@@ -992,7 +1015,10 @@ export function ArgusApp() {
               theme={theme}
               onToggleTheme={handleToggleTheme}
               studentProfile={studentProfile}
-              onOpenProfile={() => setIsProfileModalOpen(true)}
+              onOpenProfile={() => {
+                setProfileModalInitialTab('animal');
+                setIsProfileModalOpen(true);
+              }}
               onOpenAuth={() => setIsAuthModalOpen(true)}
               onOpenSettings={() => setActiveTab('settings')}
               onOpenAdminIngest={() => setIsAdminIngestOpen(true)}
@@ -1221,6 +1247,42 @@ export function ArgusApp() {
           />
         )}
 
+        {activeTab === 'progressao' && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+            <div className="rounded-3xl bg-[#080C14] border border-white/15 p-4 sm:p-5 text-white space-y-3 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                    Passaporte Cognitivo • 7 Guardiões
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black text-white">
+                    Progressão Tática dos Guardiões (Créditos de Precisão — CP)
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleNavigateWithHistory('simulator')}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition-all cursor-pointer"
+                >
+                  Ganhar +CP no Simulador
+                </button>
+              </div>
+              <GuardianThumbDock
+                selectedId={studentProfile.guardianAnimalId}
+                recommendedId={studentProfile.guardianAnimalId}
+                onSelect={(id) => handleSaveProfile({ ...studentProfile, guardianAnimalId: id })}
+              />
+            </div>
+            <GuardianTacticalProgression
+              metrics={metrics}
+              mistakes={mistakes}
+              flashcards={flashcards}
+              studentProfile={studentProfile}
+              onNavigateTab={handleNavigateWithHistory}
+            />
+          </div>
+        )}
+
         {activeTab === 'questions' && (
           <QuestionBank
             onAddFlashcard={handleAddFlashcard}
@@ -1343,6 +1405,8 @@ export function ArgusApp() {
         metrics={metrics}
         selectedExam={selectedExam}
         exams={exams}
+        flashcards={flashcards}
+        mistakes={mistakes}
         pendingMistakesCount={pendingMistakesCount}
         studentProfile={studentProfile}
         setStudentProfile={setStudentProfile}
@@ -1362,6 +1426,7 @@ export function ArgusApp() {
         setPricingModalInitialTab={setPricingModalInitialTab}
         isProfileModalOpen={isProfileModalOpen}
         setIsProfileModalOpen={setIsProfileModalOpen}
+        profileModalInitialTab={profileModalInitialTab}
         isAuthModalOpen={isAuthModalOpen}
         setIsAuthModalOpen={setIsAuthModalOpen}
         isAdminIngestOpen={isAdminIngestOpen}

@@ -5,11 +5,14 @@ import dynamic from 'next/dynamic';
 import { Sparkles } from 'lucide-react';
 import {
   ExamNotice,
+  Flashcard,
+  MistakeEntry,
   QuestionAttempt,
   UserMetrics,
   SubscriptionPlan,
   StudentProfile,
 } from '@/lib/types';
+import { DIAGNOSTIC_TASTING_STORAGE_KEY } from '@/lib/autoCognitivePipeline';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { FloatingContactSupport } from '@/components/FloatingContactSupport';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
@@ -65,6 +68,8 @@ interface ArgusGlobalModalsProps {
   metrics: UserMetrics;
   selectedExam: ExamNotice;
   exams: ExamNotice[];
+  flashcards: Flashcard[];
+  mistakes: MistakeEntry[];
   pendingMistakesCount: number;
   studentProfile: StudentProfile;
   setStudentProfile: React.Dispatch<React.SetStateAction<StudentProfile>>;
@@ -84,6 +89,7 @@ interface ArgusGlobalModalsProps {
   setPricingModalInitialTab: (tab: 'plans' | 'checkout') => void;
   isProfileModalOpen: boolean;
   setIsProfileModalOpen: (open: boolean) => void;
+  profileModalInitialTab?: 'animal' | 'progressao' | 'dados' | 'conta';
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
   isAdminIngestOpen: boolean;
@@ -111,6 +117,8 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
   metrics,
   selectedExam,
   exams,
+  flashcards,
+  mistakes,
   pendingMistakesCount,
   studentProfile,
   setStudentProfile,
@@ -130,6 +138,7 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
   setPricingModalInitialTab,
   isProfileModalOpen,
   setIsProfileModalOpen,
+  profileModalInitialTab,
   isAuthModalOpen,
   setIsAuthModalOpen,
   isAdminIngestOpen,
@@ -175,6 +184,11 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
         onSaveProfile={handleSaveProfile}
         userPlan={plan}
         onOpenPricing={() => setIsPricingOpen(true)}
+        metrics={metrics}
+        mistakes={mistakes}
+        flashcards={flashcards}
+        onNavigateTab={handleNavigateWithHistory}
+        initialSubTab={profileModalInitialTab}
       />
 
       <AuthModal
@@ -203,8 +217,30 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
             ...partialProfile,
             updatedAt: new Date().toISOString(),
           };
+
+          const rawTitle = (partialProfile.targetExamTitle || '').trim().toLowerCase();
+          const titlePrefix = rawTitle.split(' - ')[0].split('(')[0].trim();
+          const targetBancaLower = (newProfile.targetBanca || '').trim().toLowerCase();
+          const matchedExam =
+            (rawTitle
+              ? exams.find(
+                  (e) =>
+                    e.title.toLowerCase().includes(rawTitle) ||
+                    rawTitle.includes(e.title.toLowerCase()) ||
+                    (titlePrefix.length >= 3 && e.title.toLowerCase().includes(titlePrefix))
+                )
+              : undefined) ||
+            (targetBancaLower
+              ? exams.find((e) => e.banca.toLowerCase() === targetBancaLower)
+              : undefined);
+
+          if (matchedExam) {
+            handleSetDefaultExam(matchedExam);
+          }
+
           setStudentProfile(newProfile);
           try {
+            localStorage.removeItem(DIAGNOSTIC_TASTING_STORAGE_KEY);
             localStorage.setItem('argus_student_profile', JSON.stringify(newProfile));
             localStorage.setItem('argus_onboarding_completed', 'true');
           } catch {}
@@ -219,17 +255,6 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
               SupabaseService.syncStudentProfile(syncUserId, newProfile);
             }
           } catch {}
-
-          if (partialProfile.targetExamTitle) {
-            const matchedExam = exams.find(
-              (e) =>
-                e.title.toLowerCase().includes((partialProfile.targetExamTitle || '').toLowerCase()) ||
-                (partialProfile.targetExamTitle || '').toLowerCase().includes(e.title.toLowerCase())
-            );
-            if (matchedExam) {
-              handleSetDefaultExam(matchedExam);
-            }
-          }
 
           if (destinationTab === 'pricing' || destinationTab === 'checkout') {
             const targetPlan: SubscriptionPlan =

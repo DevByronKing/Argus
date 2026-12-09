@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { Question, QuestionAttempt, Flashcard, QuestionBankFilter, PsychometricDistractorType, StudentProfile, SubscriptionPlan } from '@/lib/types';
 import { MOCK_QUESTIONS, MASCOTS_DATA } from '@/lib/mockData';
+import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
 import { PSYCHOMETRIC_DISTRACTORS, BANCA_PSYCHOMETRIC_PROFILES } from '@/lib/psychometricsData';
 import { HardPaywallGate } from './HardPaywallGate';
 import { QuestionBankCard } from './question-bank/QuestionBankCard';
@@ -73,16 +74,22 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({
   const [expandedDetails, setExpandedDetails] = useState<Record<string, boolean>>({});
   const [showTriDetails, setShowTriDetails] = useState<Record<string, boolean>>({});
   const [activeAudioTarget, setActiveAudioTarget] = useState<string | null>(null);
-  const [questionsList, setQuestionsList] = useState<Question[]>(MOCK_QUESTIONS);
+  const [questionsList, setQuestionsList] = useState<Question[]>(() =>
+    Array.from(
+      new Map([...ALL_OFFICIAL_QUESTIONS, ...MOCK_QUESTIONS].map((q) => [q.id, q])).values()
+    )
+  );
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   // Carrega questões do banco de dados PostgreSQL do Supabase (com fallback)
   useEffect(() => {
-    fetch('/api/questions')
+    fetch('/api/questions?limit=1500')
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && Array.isArray(data?.questions) && data.questions.length > 0) {
-          setQuestionsList(data.questions);
+          setQuestionsList((prev) =>
+            Array.from(new Map([...data.questions, ...prev].map((q: Question) => [q.id, q])).values())
+          );
         }
       })
       .catch(() => {});

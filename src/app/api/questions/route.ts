@@ -19,10 +19,10 @@ export async function GET(req: NextRequest) {
       const { searchParams } = new URL(req.url);
       const banca = searchParams.get('banca');
       const subject = searchParams.get('subject');
-      const parsedLimit = Number.parseInt(searchParams.get('limit') || '100', 10);
+      const parsedLimit = Number.parseInt(searchParams.get('limit') || '1500', 10);
       const limit = Number.isFinite(parsedLimit)
         ? Math.min(1500, Math.max(1, parsedLimit))
-        : 100;
+        : 1500;
 
       const cacheKey = buildQuestionsCacheKey(banca, subject, limit);
       const cached = getCachedQuestionsCatalog(cacheKey);
@@ -136,7 +136,7 @@ export async function GET(req: NextRequest) {
       }
       console.error('Erro na API /api/questions:', error);
       return NextResponse.json(
-        { success: false, error: error?.message || 'Falha ao buscar questões' },
+        { success: false, error: 'Falha ao buscar questões.' },
         { status: 500 }
       );
     }

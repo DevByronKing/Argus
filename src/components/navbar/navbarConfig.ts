@@ -17,6 +17,7 @@ import {
   Crown,
   HelpCircle,
   Mic,
+  Shield,
 } from 'lucide-react';
 
 export function buildNavTabs(pendingMistakesCount: number) {
@@ -163,6 +164,17 @@ export function buildNavTabs(pendingMistakesCount: number) {
       badgeColor: '',
       category: 'Evolução',
       hotkey: 'C',
+    },
+    {
+      id: 'progressao',
+      label: 'Progressão Tática (CP)',
+      shortLabel: 'Guardião CP',
+      icon: Shield,
+      desc: 'Patentes do Guardião, Créditos de Precisão (CP) e 4 benefícios resgatáveis',
+      badge: 'CP',
+      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
+      category: 'Evolução',
+      hotkey: 'G',
     },
     {
       id: 'psychometrics',
@@ -327,6 +339,12 @@ export function buildPillarsConfig(pendingMistakesCount: number) {
           label: 'Meu Desempenho',
           desc: 'Gráficos simples da sua evolução, constância e acertos por matéria',
           icon: Activity,
+        },
+        {
+          id: 'progressao',
+          label: 'Progressão Tática (CP)',
+          desc: '3 patentes evolutivas do Guardião e troca de CP por benefícios de estudo',
+          icon: Shield,
         },
         {
           id: 'psychometrics',

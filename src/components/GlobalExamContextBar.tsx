@@ -34,6 +34,7 @@ const EXTRA_TAB_TITLES: Record<string, string> = {
   resumos: 'Resumos Direto ao Ponto',
   psychometrics: 'Análise de Pegadinhas da Banca',
   dashboard: 'Meu Desempenho',
+  progressao: 'Progressão Tática dos Guardiões (CP)',
   settings: 'Configurações & Meu Perfil',
   subscription: 'Minha Assinatura',
   'pricing-plans': 'Planos & Preços',

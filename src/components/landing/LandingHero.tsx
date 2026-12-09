@@ -62,7 +62,7 @@ const BANCAS_ORDER = [
 ] as const;
 type TrapBanca = (typeof BANCAS_ORDER)[number];
 
-const TRAP_QUESTIONS: TrapQuestion[] = [
+export const TRAP_QUESTIONS: TrapQuestion[] = [
   // CEBRASPE — Questão 1
   {
     id: 'cebraspe-penal-1',
@@ -106,10 +106,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Administrativo • OAB & Tribunais',
     difficulty: 'Extrema',
     trapRate: '83.1% erram',
-    statement: 'A anulação de ato administrativo do qual decorram efeitos favoráveis para o administrado decai em 5 anos, prazo este que se interrompe pela instauração de sindicância preparatória.',
+    statement: 'Determinado ato administrativo concedeu vantagem a servidor de boa-fé há quatro anos. A Administração instaurou sindicância interna sigilosa para apurar suposta ilegalidade, sem notificar o interessado. Segundo a Lei nº 9.784/1999, o direito de anular esse ato:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Decai em dez anos, por aplicação subsidiária do prazo geral do Código Civil.', isCorrect: false },
+      { label: 'Teve o prazo decadencial interrompido pela simples instauração da sindicância interna.', isCorrect: false },
+      { label: 'Decai em cinco anos contados da data em que foi praticado, e somente medida de autoridade que importe impugnação à validade do ato, com ciência do interessado, obsta a decadência.', isCorrect: true },
+      { label: 'É imprescritível, pois a Administração pode anular seus atos ilegais a qualquer tempo (Súmula 473/STF).', isCorrect: false },
+      { label: 'Decai em cinco anos contados da data em que a autoridade tomou ciência da ilegalidade.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Armadilha Semântica Interrupção vs Notificação',
@@ -124,10 +127,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Tributário • SEFAZ & Receita',
     difficulty: 'Pegadinha Clássica',
     trapRate: '81.5% erram',
-    statement: 'A concessão de isenção tributária por lei específica dispensa o beneficiário do cumprimento das obrigações acessórias dependentes da obrigação principal cujo crédito seja excluído.',
+    statement: 'Lei estadual específica concedeu isenção de ICMS a determinada operação. Quanto às obrigações acessórias relacionadas a essa operação, nos termos do Código Tributário Nacional, é correto afirmar que:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Ficam automaticamente dispensadas, pois o acessório segue o principal.', isCorrect: false },
+      { label: 'Permanecem exigíveis, pois a exclusão do crédito tributário não dispensa o cumprimento das obrigações acessórias dependentes da obrigação principal.', isCorrect: true },
+      { label: 'Só permanecem exigíveis se a lei isentiva assim previr expressamente.', isCorrect: false },
+      { label: 'Extinguem-se com a publicação da lei isentiva, por se tratar de hipótese de extinção do crédito tributário.', isCorrect: false },
+      { label: 'Dependem de convênio do CONFAZ para continuarem exigíveis.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Inversão da Autonomia das Obrigações',
@@ -142,10 +148,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Constitucional • TJ-SP',
     difficulty: 'Alta',
     trapRate: '71.8% erram',
-    statement: 'As normas constitucionais de eficácia contida possuem aplicabilidade direta, imediata e integral, admitindo restrição legislativa infraconstitucional superveniente.',
+    statement: 'Segundo a classificação de José Afonso da Silva, as normas constitucionais de eficácia contida possuem aplicabilidade:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Direta, imediata e integral, sendo insuscetíveis de qualquer restrição.', isCorrect: false },
+      { label: 'Indireta, mediata e reduzida, dependendo de lei integradora para produzir efeitos.', isCorrect: false },
+      { label: 'Direta, imediata e integral, admitindo restrição legislativa infraconstitucional superveniente.', isCorrect: false },
+      { label: 'Direta e imediata, mas possivelmente não integral, pois sujeitas a restrições previstas pelo legislador infraconstitucional.', isCorrect: true },
+      { label: 'Programática, limitando-se a traçar diretrizes a serem cumpridas pelo Estado.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Distrator da Integralidade Técnica',
@@ -160,10 +169,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Processo Civil • TJ-SP Escrevente',
     difficulty: 'Pegadinha Clássica',
     trapRate: '75.3% erram',
-    statement: 'No processo civil, os prazos processuais contam-se em dias úteis, computando-se igualmente em dias úteis os prazos materiais de prescrição e decadência previstos no Código Civil.',
+    statement: 'Nos termos do Código de Processo Civil, a contagem de prazos em dias úteis aplica-se:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Somente aos prazos processuais.', isCorrect: true },
+      { label: 'A todos os prazos previstos em lei, inclusive aos de prescrição e decadência do Código Civil.', isCorrect: false },
+      { label: 'Apenas aos prazos fixados pelo juiz, sendo os prazos legais contados em dias corridos.', isCorrect: false },
+      { label: 'Aos prazos processuais e aos decadenciais, mas não aos prescricionais.', isCorrect: false },
+      { label: 'Somente aos prazos recursais, contando-se os demais em dias corridos.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Troca Cirúrgica: Processual vs Material',
@@ -178,10 +190,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Proc. Penal • Tribunais & TRT',
     difficulty: 'Alta',
     trapRate: '76.2% erram',
-    statement: 'No inquérito policial, o arquivamento determinado por autoridade judicial a pedido do MP com base em manifesta atipicidade do fato faz coisa julgada formal, mas não material.',
+    statement: 'Inquérito policial foi arquivado por decisão judicial, a pedido do Ministério Público, com fundamento na manifesta atipicidade do fato. Segundo o entendimento do STF e do STJ, essa decisão:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Faz coisa julgada apenas formal, permitindo o desarquivamento diante de novas provas (Súmula 524/STF).', isCorrect: false },
+      { label: 'Não faz coisa julgada, podendo o Ministério Público oferecer denúncia a qualquer tempo.', isCorrect: false },
+      { label: 'Somente faz coisa julgada material se homologada pelo Procurador-Geral de Justiça.', isCorrect: false },
+      { label: 'Faz coisa julgada material apenas quando o arquivamento se fundar em ausência de provas.', isCorrect: false },
+      { label: 'Faz coisa julgada formal e material, impedindo a reabertura das investigações ainda que surjam novas provas.', isCorrect: true },
     ],
     explanation: {
       trapName: 'Distrator da Coisa Julgada Penal',
@@ -196,10 +211,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Administrativo • TRT & TRE',
     difficulty: 'Pegadinha Clássica',
     trapRate: '78.6% erram',
-    statement: 'Os atos administrativos vinculados podem ser revogados pela própria Administração Pública por razões de conveniência e oportunidade, respeitados os direitos adquiridos.',
+    statement: 'Quanto à revogação dos atos administrativos, é correto afirmar:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Atos vinculados podem ser revogados por conveniência e oportunidade, respeitados os direitos adquiridos.', isCorrect: false },
+      { label: 'A revogação produz efeitos ex tunc, desconstituindo os efeitos já produzidos pelo ato.', isCorrect: false },
+      { label: 'Atos vinculados não podem ser revogados, pois não comportam juízo de conveniência e oportunidade, podendo apenas ser anulados se ilegais.', isCorrect: true },
+      { label: 'Somente o Poder Judiciário pode revogar atos administrativos discricionários.', isCorrect: false },
+      { label: 'A revogação é cabível em relação a atos que já exauriram seus efeitos.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Armadilha Revogação de Ato Vinculado',
@@ -214,10 +232,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Conhecimentos Bancários • BB & Caixa',
     difficulty: 'Pegadinha Clássica',
     trapRate: '77.4% erram',
-    statement: 'O Conselho Monetário Nacional (CMN) possui competência executiva para fiscalizar diretamente as instituições financeiras e emitir papel-moeda no Brasil.',
+    statement: 'No Sistema Financeiro Nacional, a competência para fiscalizar diretamente as instituições financeiras e emitir papel-moeda pertence:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Ao Conselho Monetário Nacional, órgão executivo máximo do sistema.', isCorrect: false },
+      { label: 'À Comissão de Valores Mobiliários.', isCorrect: false },
+      { label: 'Ao Ministério da Fazenda, por delegação do CMN.', isCorrect: false },
+      { label: 'Ao Banco Central do Brasil, cabendo ao CMN a função normativa de formular a política da moeda e do crédito.', isCorrect: true },
+      { label: 'Ao Banco do Brasil, na qualidade de agente financeiro do Tesouro Nacional.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Troca Órgão Normativo vs Supervisor',
@@ -232,10 +253,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Políticas Públicas • CNU & BNDES',
     difficulty: 'Alta',
     trapRate: '73.1% erram',
-    statement: 'No Fundo Garantidor de Créditos (FGC), a cobertura ordinária de até R$ 250 mil por CPF e instituição financeira abrange igualmente cotas de fundos de investimento e ações custodiadas em corretora.',
+    statement: 'Um investidor possui, na mesma instituição financeira, CDB, cotas de fundo de investimento e ações custodiadas na corretora do grupo. A garantia ordinária do Fundo Garantidor de Créditos (FGC), de até R$ 250 mil por CPF e por instituição, cobre:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Apenas o CDB, não alcançando cotas de fundos de investimento nem ações.', isCorrect: true },
+      { label: 'Todos os ativos, até o limite global de R$ 250 mil.', isCorrect: false },
+      { label: 'O CDB e as cotas de fundos, mas não as ações.', isCorrect: false },
+      { label: 'Apenas as ações, por estarem custodiadas em nome do investidor.', isCorrect: false },
+      { label: 'Nenhum dos ativos, pois o FGC cobre exclusivamente a caderneta de poupança.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Extensão Indevida de Garantia FGC',
@@ -250,10 +274,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Legislação do SUS • EBSERH',
     difficulty: 'Pegadinha Clássica',
     trapRate: '76.9% erram',
-    statement: 'Pela Lei nº 8.142/1990, a Conferência de Saúde reúne-se a cada dois anos com representação paritária dos usuários e caráter permanente e deliberativo na execução orçamentária mensal.',
+    statement: 'De acordo com a Lei nº 8.142/1990, a Conferência de Saúde:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Reúne-se a cada dois anos e possui caráter permanente e deliberativo.', isCorrect: false },
+      { label: 'Atua na formulação de estratégias e no controle da execução da política de saúde, inclusive nos aspectos econômicos e financeiros.', isCorrect: false },
+      { label: 'É composta exclusivamente por gestores públicos e prestadores de serviço.', isCorrect: false },
+      { label: 'É convocada anualmente pelo Ministério Público.', isCorrect: false },
+      { label: 'Reúne-se a cada quatro anos, com representação dos vários segmentos sociais, para avaliar a situação de saúde e propor diretrizes para a formulação da política de saúde.', isCorrect: true },
     ],
     explanation: {
       trapName: 'Inversão Conferência vs Conselho de Saúde',
@@ -268,10 +295,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Administrativo • Correios & TJ-PE',
     difficulty: 'Alta',
     trapRate: '72.4% erram',
-    statement: 'A desconcentração administrativa cria uma nova pessoa jurídica de direito público ou privado, distinta da Administração Direta, vinculada apenas por controle finalístico.',
+    statement: 'Acerca da organização da Administração Pública, a desconcentração administrativa:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Cria nova pessoa jurídica, vinculada à Administração Direta apenas por controle finalístico.', isCorrect: false },
+      { label: 'Consiste na distribuição interna de competências mediante criação de órgãos sem personalidade jurídica própria, mantida a hierarquia.', isCorrect: true },
+      { label: 'Ocorre exclusivamente por meio de contrato de concessão de serviço público.', isCorrect: false },
+      { label: 'É sinônimo de descentralização por outorga legal.', isCorrect: false },
+      { label: 'Só é admitida no âmbito do Poder Executivo federal.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Troca Desconcentração vs Descentralização',
@@ -286,10 +316,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Penal • PC-GO & PM-DF',
     difficulty: 'Pegadinha Clássica',
     trapRate: '80.2% erram',
-    statement: 'O arrependimento posterior previsto no art. 16 do Código Penal aplica-se a qualquer crime, inclusive os praticados com grave ameaça, desde que o dano seja reparado antes da sentença.',
+    statement: 'Sobre o arrependimento posterior, previsto no art. 16 do Código Penal, assinale a alternativa correta.',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'Nos crimes cometidos sem violência ou grave ameaça à pessoa, reparado o dano ou restituída a coisa até o recebimento da denúncia ou da queixa, por ato voluntário do agente, a pena será reduzida de um a dois terços.', isCorrect: true },
+      { label: 'Aplica-se a qualquer crime, inclusive aos praticados com grave ameaça, desde que o dano seja reparado antes da sentença.', isCorrect: false },
+      { label: 'Extingue a punibilidade do agente que repara integralmente o dano.', isCorrect: false },
+      { label: 'Exige a reparação do dano até o trânsito em julgado da sentença condenatória.', isCorrect: false },
+      { label: 'Reduz a pena de um sexto a um terço, independentemente do momento da reparação.', isCorrect: false },
     ],
     explanation: {
       trapName: 'Dupla Armadilha (Violência + Momento)',
@@ -304,10 +337,13 @@ const TRAP_QUESTIONS: TrapQuestion[] = [
     discipline: 'Direito Constitucional • Polícia Penal',
     difficulty: 'Alta',
     trapRate: '74.5% erram',
-    statement: 'É admissível a impetração de Habeas Data para obter acesso a processos administrativos disciplinares de terceiros, quando negados pela autoridade pública.',
+    statement: 'Servidor público teve negado pela Administração o acesso aos autos de processo administrativo disciplinar instaurado contra um colega de repartição. Para obter judicialmente esse acesso, o instrumento constitucional adequado é:',
     options: [
-      { label: 'Certo', isCorrect: false },
-      { label: 'Errado', isCorrect: true },
+      { label: 'O habeas data, por se tratar de informação constante de registro de entidade pública.', isCorrect: false },
+      { label: 'O habeas corpus.', isCorrect: false },
+      { label: 'O mandado de injunção.', isCorrect: false },
+      { label: 'A ação popular.', isCorrect: false },
+      { label: 'O mandado de segurança, pois o habeas data protege apenas informações relativas à pessoa do próprio impetrante.', isCorrect: true },
     ],
     explanation: {
       trapName: 'Confusão Habeas Data vs Mandado de Segurança',
@@ -367,6 +403,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
   const bancaQuestions = TRAP_QUESTIONS.filter((q) => q.banca === activeBanca);
   const currentTrap = bancaQuestions[questionSlot] || TRAP_QUESTIONS[0];
+  // Cebraspe/Quadrix usam itens Certo/Errado; demais bancas usam múltipla escolha (A–E).
+  const isTrueFalseTrap = currentTrap.options.length === 2;
 
   const handleSelectOption = (idx: number) => {
     setSelectedAnswer(idx);
@@ -643,12 +681,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 {/* Enunciado Técnico da Questão (Tipografia e Área Ampliadas) */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
                   <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
-                    "{currentTrap.statement}"
+                    {isTrueFalseTrap ? `"${currentTrap.statement}"` : currentTrap.statement}
                   </p>
                 </div>
 
-                {/* Opções Interativas de Resposta: Certo ou Errado (Botões Ampliados) */}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {/* Opções Interativas de Resposta: Certo/Errado (Cebraspe/Quadrix) ou alternativas A–E (múltipla escolha) */}
+                <div className={isTrueFalseTrap ? 'grid grid-cols-2 gap-3 sm:gap-4' : 'flex flex-col gap-2.5'}>
                   {currentTrap.options.map((opt, idx) => {
                     const isSelected = selectedAnswer === idx;
                     const isCorrect = opt.isCorrect;
@@ -659,12 +697,38 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         buttonStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-300 ring-2 ring-emerald-500/30';
                       } else if (isSelected && !isCorrect) {
                         buttonStyle = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-300 ring-2 ring-rose-500/30';
+                      } else if (!isTrueFalseTrap) {
+                        buttonStyle = 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 opacity-60';
                       }
+                    }
+
+                    if (!isTrueFalseTrap) {
+                      const letter = String.fromCharCode(65 + idx);
+                      return (
+                        <button
+                          key={`${currentTrap.id}-${letter}`}
+                          type="button"
+                          onClick={() => handleSelectOption(idx)}
+                          disabled={isRevealed}
+                          className={`
+                            w-full min-h-[48px] p-3 sm:p-3.5 rounded-2xl border-2 text-left text-xs sm:text-sm font-semibold leading-relaxed transition-all flex items-start gap-3 cursor-pointer disabled:cursor-default
+                            ${buttonStyle}
+                          `}
+                        >
+                          <span className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                            {letter}
+                          </span>
+                          <span className="flex-1 pt-0.5">{opt.label}</span>
+                          {isRevealed && isCorrect && <Check className="w-5 h-5 mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                          {isRevealed && isSelected && !isCorrect && <X className="w-5 h-5 mt-0.5 text-rose-600 dark:text-rose-400 shrink-0" />}
+                        </button>
+                      );
                     }
 
                     return (
                       <button
-                        key={opt.label}
+                        key={`${currentTrap.id}-${opt.label}`}
+                        type="button"
                         onClick={() => handleSelectOption(idx)}
                         disabled={isRevealed}
                         className={`

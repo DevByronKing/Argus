@@ -186,6 +186,24 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     }
   }, [preferredBanca, selectedExam]);
 
+  useEffect(() => {
+    if (!isTastingVisitor) return;
+    if (tastingSession.lockedBanca.trim().toLowerCase() !== preferredBanca.trim().toLowerCase()) {
+      const freshSession: PersistedTastingSession = {
+        lockedBanca: preferredBanca,
+        records: [],
+      };
+      setTastingSession(freshSession);
+      setCurrentIndex(0);
+      setIsAnswered(false);
+      setSelectedOptionId(null);
+      setEliminatedOptionIds([]);
+      try {
+        localStorage.setItem(DIAGNOSTIC_TASTING_STORAGE_KEY, JSON.stringify(freshSession));
+      } catch {}
+    }
+  }, [isTastingVisitor, preferredBanca, tastingSession.lockedBanca]);
+
   const tastingBatteryResult = selectPersonalizedDiagnosticBattery(
     questions,
     studentProfile,

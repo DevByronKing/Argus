@@ -6,6 +6,7 @@ import { analytics } from '@/lib/analytics';
 const PAGE_TITLES: Record<string, string> = {
   landing: 'Argus — O Copiloto Cognitivo para Concursos, OAB e Carreiras Jurídicas',
   dashboard: 'Cockpit de Dados & Heatmap 365d | Argus',
+  progressao: 'Progressão Tática dos Guardiões (CP) | Argus',
   simulator: 'Arena de Combate (Simulador 60/40) | Argus',
   flashcards: 'SRS Flashcards 3D (Repetição Espaçada) | Argus',
   mistakes: 'Caderno de Erros Inteligente & Revanche | Argus',
