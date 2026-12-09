@@ -324,7 +324,7 @@ export async function POST(req: Request) {
 
     response.cookies.set('argus-session', mockToken, {
       httpOnly: true,
-      secure: false,
+      secure: (process.env.NODE_ENV as string) === 'production',
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7,
       path: '/',
@@ -332,8 +332,9 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err: any) {
+    console.error('Erro interno em POST /api/auth/register:', err);
     return NextResponse.json(
-      { success: false, error: err?.message || 'Erro ao registrar usuário.' },
+      { success: false, error: 'Erro ao registrar usuário.' },
       { status: 500 }
     );
   }

@@ -27,7 +27,7 @@ export async function GET(req: Request) {
         } = await client.auth.getUser(token);
         if (error || !user) {
           return NextResponse.json(
-            { authenticated: false, isAdmin: false, error: error?.message || 'Token inválido' },
+            { authenticated: false, isAdmin: false, error: 'Sessão inválida ou expirada.' },
             { status: 401 }
           );
         }
@@ -102,8 +102,9 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ authenticated: false, isAdmin: false }, { status: 401 });
   } catch (err: any) {
+    console.error('Erro interno em GET /api/auth/session:', err);
     return NextResponse.json(
-      { authenticated: false, isAdmin: false, error: err?.message },
+      { authenticated: false, isAdmin: false, error: 'Erro interno ao validar sessão.' },
       { status: 500 }
     );
   }

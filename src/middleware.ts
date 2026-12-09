@@ -3,7 +3,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getClientIp, checkRateLimitWithProfile, banIp, isIpBanned } from '@/lib/rateLimiter';
-import { detectSqlInjection, detectXss, detectPathTraversal, validateCsrfProtection } from '@/lib/securitySanitizer';
+import {
+  detectSqlInjection,
+  detectXss,
+  detectPathTraversal,
+  validateCsrfProtection,
+  sanitizeRelativeRedirectPath,
+} from '@/lib/securitySanitizer';
 import { siemEngine } from '@/lib/siemEngine';
 import {
   verifySignedAccessCookie,
@@ -270,6 +276,7 @@ export async function middleware(request: NextRequest) {
         path: '/',
         maxAge: 60 * 60 * 24 * 30, // 30 dias
         sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
       });
     }
     return applySecurityHeaders(res);
@@ -414,7 +421,7 @@ export async function middleware(request: NextRequest) {
       const paywallUrl = new URL('/', request.url);
       paywallUrl.searchParams.set('paywall', 'required');
       paywallUrl.searchParams.set('reason', 'subscription_or_trial_required');
-      paywallUrl.searchParams.set('redirect', pathname);
+      paywallUrl.searchParams.set('redirect', sanitizeRelativeRedirectPath(pathname, '/'));
       return applySecurityHeaders(NextResponse.redirect(paywallUrl));
     }
   }

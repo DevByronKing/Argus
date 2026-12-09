@@ -6,6 +6,7 @@ import { getSupabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { sanitizeRelativeRedirectPath } from '@/lib/securitySanitizer';
 
 function AuthCallbackContent() {
   const router = useRouter();
@@ -20,7 +21,7 @@ function AuthCallbackContent() {
       const code = searchParams.get('code');
       const tokenHash = searchParams.get('token_hash');
       const urlType = searchParams.get('type');
-      const nextParam = searchParams.get('next');
+      const nextParam = sanitizeRelativeRedirectPath(searchParams.get('next'), '/');
       const hashStr = typeof window !== 'undefined' ? window.location.hash : '';
       let isRecoveryFlow =
         urlType === 'recovery' ||
@@ -28,7 +29,10 @@ function AuthCallbackContent() {
         nextParam === '/reset-password' ||
         hashStr.includes('type=recovery');
 
-      const errorDescription = searchParams.get('error_description');
+      const rawErrorDescription = searchParams.get('error_description');
+      const errorDescription = rawErrorDescription
+        ? rawErrorDescription.replace(/[<>"'`\r\n]/g, '').trim().slice(0, 140)
+        : null;
 
       if (errorDescription) {
         if (isMounted) {

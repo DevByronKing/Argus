@@ -397,3 +397,22 @@ export function inspectSafeInput(input: any): {
 
   return { isSafe: true };
 }
+
+/**
+ * Sanitiza caminhos de redirecionamento para garantir apenas rotas relativas internas seguras.
+ */
+export function sanitizeRelativeRedirectPath(
+  input: string | null | undefined,
+  fallback = '/'
+): string {
+  if (!input || typeof input !== 'string') return fallback;
+  const trimmed = input.trim();
+  if (!trimmed || !trimmed.startsWith('/')) return fallback;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return fallback;
+  if (/[\r\n\0]/.test(trimmed)) return fallback;
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('://') || lower.includes('javascript:') || lower.includes('data:')) {
+    return fallback;
+  }
+  return trimmed.slice(0, 256);
+}

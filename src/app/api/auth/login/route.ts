@@ -92,7 +92,7 @@ export async function POST(req: Request) {
             details: { route: '/api/auth/login', attemptedEmail: cleanEmail },
           });
           return NextResponse.json(
-            { success: false, error: error?.message || 'Credenciais inválidas.' },
+            { success: false, error: 'E-mail ou senha inválidos.' },
             { status: 401 }
           );
         }
@@ -231,7 +231,7 @@ export async function POST(req: Request) {
 
     response.cookies.set('argus-session', mockToken, {
       httpOnly: true,
-      secure: false,
+      secure: (process.env.NODE_ENV as string) === 'production',
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7,
       path: '/',
@@ -239,8 +239,9 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err: any) {
+    console.error('Erro interno em POST /api/auth/login:', err);
     return NextResponse.json(
-      { success: false, error: err?.message || 'Erro interno no servidor de autenticação.' },
+      { success: false, error: 'Erro interno no servidor de autenticação.' },
       { status: 500 }
     );
   }

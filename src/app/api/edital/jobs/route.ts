@@ -3,6 +3,7 @@ import { AsyncJobManager } from '@/lib/queue/jobManager';
 import { assertServerAdmin } from '@/lib/adminAuth';
 import { resolveServerUserSession } from '@/lib/serverSession';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rateLimiter';
+import { scanUploadedFile } from '@/lib/malwareScanner';
 
 export async function POST(req: Request) {
   try {
@@ -42,6 +43,21 @@ export async function POST(req: Request) {
     const vacancies = Math.min(100000, Math.max(0, Number(body.vacancies) || 150));
     const editalText = String(body.editalText || '').slice(0, 50000);
     const pdfFileName = String(body.pdfFileName || 'Edital_Upload.pdf').slice(0, 160);
+    const filenameScan = scanUploadedFile({
+      fileName: pdfFileName,
+      claimedMimeType: 'application/pdf',
+      fileBuffer: new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]),
+    });
+    if (!pdfFileName.toLowerCase().endsWith('.pdf') || !filenameScan.isClean) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'INVALID_UPLOAD_FILE',
+          error: 'Nome ou tipo de arquivo inválido. Envie apenas documentos .pdf legítimos.',
+        },
+        { status: 400 }
+      );
+    }
 
     const job = AsyncJobManager.createJob({
       examTitle,

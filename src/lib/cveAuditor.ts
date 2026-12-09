@@ -42,6 +42,24 @@ export const KNOWN_SECURITY_ADVISORIES: KnownCveRecord[] = [
     title: 'Regular Expression Denial of Service (ReDoS) em comparações de versões',
     owaspCategory: 'A05:2021 - Security Misconfiguration',
   },
+  {
+    cveId: 'CVE-2024-21538',
+    affectedPackage: 'cross-spawn',
+    fixedInVersion: '7.0.5',
+    cvssScore: 7.7,
+    severity: 'HIGH',
+    title: 'Regular Expression Denial of Service (ReDoS) em cross-spawn',
+    owaspCategory: 'A06:2021 - Vulnerable and Outdated Components',
+  },
+  {
+    cveId: 'CVE-2025-22150',
+    affectedPackage: 'undici',
+    fixedInVersion: '7.30.1',
+    cvssScore: 7.5,
+    severity: 'HIGH',
+    title: 'Vulnerabilidades de DoS, SRI e isolamento de redirecionamento no undici',
+    owaspCategory: 'A06:2021 - Vulnerable and Outdated Components',
+  },
 ];
 
 export interface CveAuditReport {

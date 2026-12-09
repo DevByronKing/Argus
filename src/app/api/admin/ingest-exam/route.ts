@@ -269,7 +269,7 @@ Retorne ESTRITAMENTE um JSON Array válido com os itens:
   } catch (err: any) {
     console.error('Erro no pipeline de ingestão:', err);
     return NextResponse.json(
-      { success: false, error: err.message || 'Erro interno ao processar ingestão da prova' },
+      { success: false, error: 'Erro interno ao processar ingestão da prova.' },
       { status: 500 }
     );
   }

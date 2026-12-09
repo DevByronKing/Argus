@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { ExamNotice, ExamSubject } from '@/lib/types';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimiter';
+import { scanUploadedFile } from '@/lib/malwareScanner';
+import { resolveServerUserSession } from '@/lib/serverSession';
 import {
   getGeminiCandidateModels,
   extractGeminiTextFromResponse,
@@ -274,6 +276,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const session = await resolveServerUserSession(req, '/api/edital');
+    if (process.env.NODE_ENV === 'production' && !session.isPaid) {
+      return NextResponse.json(
+        { success: false, code: 'PAYMENT_REQUIRED', error: 'Envio de editais exige assinatura ativa.' },
+        { status: 402 }
+      );
+    }
+
     const body = await req.json();
     const { 
       examTitle = 'Edital Analisado por IA',
@@ -286,10 +296,42 @@ export async function POST(req: Request) {
       pdfFileName = 'Edital_Processado_Backend.pdf'
     } = body;
 
-    const cleanPdfBase64 =
-      typeof pdfBase64 === 'string' && pdfBase64.length <= 6_000_000
-        ? pdfBase64.replace(/^data:application\/pdf;base64,/, '').trim()
-        : '';
+    let cleanPdfBase64 = '';
+    if (typeof pdfBase64 === 'string' && pdfBase64.trim().length > 0) {
+      if (pdfBase64.length > 6_000_000) {
+        return NextResponse.json(
+          { success: false, code: 'FILE_TOO_LARGE', error: 'O PDF excede o limite máximo permitido (4,5 MB).' },
+          { status: 413 }
+        );
+      }
+
+      const safeFileName = String(pdfFileName || 'Edital_Upload.pdf').slice(0, 160);
+      if (!safeFileName.toLowerCase().endsWith('.pdf')) {
+        return NextResponse.json(
+          { success: false, code: 'INVALID_UPLOAD_FILE', error: 'Apenas arquivos .pdf são aceitos.' },
+          { status: 400 }
+        );
+      }
+
+      cleanPdfBase64 = pdfBase64.replace(/^data:application\/pdf;base64,/, '').trim();
+      const pdfBytes = Buffer.from(cleanPdfBase64, 'base64');
+      const scanResult = scanUploadedFile({
+        fileName: safeFileName,
+        claimedMimeType: 'application/pdf',
+        fileBuffer: pdfBytes,
+        maxSizeBytes: Math.floor(4.5 * 1024 * 1024),
+      });
+      if (!scanResult.isClean) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'INVALID_UPLOAD_FILE',
+            error: 'Arquivo rejeitado na inspeção de segurança. Envie um PDF íntegro.',
+          },
+          { status: 400 }
+        );
+      }
+    }
 
     let subjects: ExamSubject[] = [];
     const apiKey = process.env.GEMINI_API_KEY;

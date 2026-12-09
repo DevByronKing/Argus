@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   daily_hours_goal NUMERIC DEFAULT 3.0,
   streak_days INT DEFAULT 1,
   subscription_tier TEXT DEFAULT 'aspirante', -- 'aspirante', 'pro', 'elite', 'black', 'lancamento'
-  subscription_status TEXT DEFAULT 'active',
+  subscription_status TEXT DEFAULT 'inactive',
   avatar_animal TEXT DEFAULT 'coruja', -- 'coruja', 'lobo', 'gaviao', 'leao', 'raposa', 'onca', 'fenix'
   war_name TEXT DEFAULT 'Futuro Servidor',
   daily_ai_requests_count INT DEFAULT 0,
@@ -60,27 +60,33 @@ CREATE TRIGGER on_auth_user_created
 CREATE OR REPLACE FUNCTION public.protect_profile_subscription_fields()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY DEFINER SET search_path = public
 AS $$
 BEGIN
   -- Se a alteração não for executada pela service_role ou postgres
   IF (COALESCE(current_setting('request.jwt.claims', true)::json ->> 'role', '') != 'service_role')
      AND current_user NOT IN ('postgres', 'supabase_admin') THEN
-    -- Impede alteração fraudulenta de plano, status ou contadores de IA por usuários comuns
-    IF NEW.subscription_tier IS DISTINCT FROM OLD.subscription_tier THEN
-      RAISE EXCEPTION 'Apenas o backend de pagamentos autorizado pode alterar o plano de assinatura.';
-    END IF;
-    IF NEW.subscription_status IS DISTINCT FROM OLD.subscription_status THEN
-      RAISE EXCEPTION 'Apenas o backend de pagamentos autorizado pode alterar o status da assinatura.';
-    END IF;
-    IF NEW.daily_ai_requests_count IS DISTINCT FROM OLD.daily_ai_requests_count
-       AND NEW.daily_ai_requests_reset_at = OLD.daily_ai_requests_reset_at THEN
-      RAISE EXCEPTION 'Apenas o motor autorizado de IA pode alterar os contadores diários de consumo.';
-    END IF;
-    -- Blindagem adicional contra injeção de privilégio administrativo em perfis
-    IF (to_jsonb(NEW) ->> 'role') IS DISTINCT FROM (to_jsonb(OLD) ->> 'role')
-       OR (to_jsonb(NEW) ->> 'is_admin') IS DISTINCT FROM (to_jsonb(OLD) ->> 'is_admin') THEN
-      RAISE EXCEPTION 'Elevação de privilégio administrativo proibida pelo banco de dados.';
+    IF TG_OP = 'INSERT' THEN
+      NEW.subscription_tier := 'aspirante';
+      NEW.subscription_status := 'inactive';
+      NEW.daily_ai_requests_count := 0;
+    ELSE
+      -- Impede alteração fraudulenta de plano, status ou contadores de IA por usuários comuns
+      IF NEW.subscription_tier IS DISTINCT FROM OLD.subscription_tier THEN
+        RAISE EXCEPTION 'Apenas o backend de pagamentos autorizado pode alterar o plano de assinatura.';
+      END IF;
+      IF NEW.subscription_status IS DISTINCT FROM OLD.subscription_status THEN
+        RAISE EXCEPTION 'Apenas o backend de pagamentos autorizado pode alterar o status da assinatura.';
+      END IF;
+      IF NEW.daily_ai_requests_count IS DISTINCT FROM OLD.daily_ai_requests_count
+         AND NEW.daily_ai_requests_reset_at = OLD.daily_ai_requests_reset_at THEN
+        RAISE EXCEPTION 'Apenas o motor autorizado de IA pode alterar os contadores diários de consumo.';
+      END IF;
+      -- Blindagem adicional contra injeção de privilégio administrativo em perfis
+      IF (to_jsonb(NEW) ->> 'role') IS DISTINCT FROM (to_jsonb(OLD) ->> 'role')
+         OR (to_jsonb(NEW) ->> 'is_admin') IS DISTINCT FROM (to_jsonb(OLD) ->> 'is_admin') THEN
+        RAISE EXCEPTION 'Elevação de privilégio administrativo proibida pelo banco de dados.';
+      END IF;
     END IF;
   END IF;
   RETURN NEW;
@@ -89,7 +95,7 @@ $$;
 
 DROP TRIGGER IF EXISTS trg_protect_profile_subscription ON public.profiles;
 CREATE TRIGGER trg_protect_profile_subscription
-  BEFORE UPDATE ON public.profiles
+  BEFORE INSERT OR UPDATE ON public.profiles
   FOR EACH ROW
   EXECUTE FUNCTION public.protect_profile_subscription_fields();
 
@@ -357,8 +363,22 @@ ALTER TABLE public.rate_limit_counters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_diagnostic_cache ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Users can manage their own profile" ON public.profiles;
-CREATE POLICY "Users can manage their own profile" ON public.profiles
-  FOR ALL USING (auth.uid() = id);
+DROP POLICY IF EXISTS "Users can view their own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Users can insert their own profile" ON public.profiles;
+DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
+
+CREATE POLICY "Users can view their own profile" ON public.profiles
+  FOR SELECT TO authenticated
+  USING (auth.uid() = id);
+
+CREATE POLICY "Users can insert their own profile" ON public.profiles
+  FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Users can update their own profile" ON public.profiles
+  FOR UPDATE TO authenticated
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
 
 DROP POLICY IF EXISTS "Users can manage their own editais" ON public.exam_notices;
 CREATE POLICY "Users can manage their own editais" ON public.exam_notices
