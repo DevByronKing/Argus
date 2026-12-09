@@ -9,7 +9,11 @@
     "render": "remotion render ArgusManifesto out/argus-manifesto-1080x1920.mp4 --codec=h264 --crf=18",
     "render:60": "remotion render ArgusManifesto60fps out/argus-manifesto-1080x1920-60fps.mp4 --codec=h264 --crf=18",
     "still": "remotion still ArgusManifesto out/preview.png",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "pipeline:catalog": "node scripts/media-pipeline.mjs catalog",
+    "pipeline:doctor": "node scripts/media-pipeline.mjs doctor",
+    "pipeline:openverse": "node scripts/media-pipeline.mjs openverse",
+    "pipeline:skills": "node scripts/media-pipeline.mjs bootstrap-skills"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

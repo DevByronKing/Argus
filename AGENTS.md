@@ -26,6 +26,8 @@ All autonomous code generation, refactoring, and review must comply with the mod
      - `06` [`docs/blueprint/06-PLANO-DE-IMPLEMENTACAO.md`](./docs/blueprint/06-PLANO-DE-IMPLEMENTACAO.md) — 6 verifiable build stages, Definition of Done (DoD) & quality gates.
 5. **Scale, Load Testing & Latency SLA (`.agents/skills/scale-load-testing-sla/SKILL.md` & `.antigravity/skills/scale-load-testing-sla/SKILL.md`):**
    - Validate concurrency under real HTTP load (`scripts/load/k6-argus-1000-users.js`, 100 -> 1,000 VUs), prevent unindexed sequential scans (`%ilike%` without GIN), cache shared read payloads (`/api/questions`, `/edital/[slug]`, `ai_diagnostic_cache`), and trigger latency alerts whenever responses exceed `1,000 ms` (`1s`).
+6. **Argus 18-Tool Media Production Pipeline (`.agents/skills/argus-media-pipeline/SKILL.md` & `.antigravity/skills/argus-media-pipeline/SKILL.md`):**
+   - Produce Reels, explainers, 3D/VFX motion, and captions following `Recrie → Estilize → Anime → Sonorize → Publique` via [`remotion/MEDIA_PIPELINE.md`](./remotion/MEDIA_PIPELINE.md) and `node remotion/scripts/media-pipeline.mjs`.
 
 ---
 
