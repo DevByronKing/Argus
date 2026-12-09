@@ -51,13 +51,20 @@ export const LandingFooter: React.FC = () => {
               Suporte: argus.education.tech@gmail.com
             </a>
             <span className="text-slate-300 dark:text-slate-700">•</span>
-            <a 
-              href="https://instagram.com/argus_education" 
-              target="_blank" 
+            <Link
+              href="/startup"
+              className="hover:text-indigo-600 dark:hover:text-white transition-colors font-bold"
+            >
+              Institucional &amp; Startup
+            </Link>
+            <span className="text-slate-300 dark:text-slate-700">•</span>
+            <a
+              href="https://instagram.com/argus_edu"
+              target="_blank"
               rel="noreferrer"
               className="hover:text-pink-500 transition-colors font-bold text-pink-600 dark:text-pink-400"
             >
-              Instagram: @argus_education
+              Instagram: @argus_edu
             </a>
             <span className="text-slate-300 dark:text-slate-700">•</span>
             <a 

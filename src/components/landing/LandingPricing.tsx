@@ -53,25 +53,25 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 shadow-sm">
                 <Flame className="w-4 h-4 fill-current text-yellow-300" />
-                Lote 1 Exclusivo • Primeiros 200 Alunos
+                Lote Fundador • Condição de Lançamento
               </span>
               <span className="text-xs text-yellow-200 font-extrabold bg-black/30 px-3 py-1 rounded-full">
-                Restam apenas 38 vagas
+                Sem mensalidade • até 180 dias
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-3 py-0.5 rounded-md bg-white/20 text-yellow-200 text-[11px] font-black uppercase tracking-wider">
-                🎯 1 Concurso à Sua Escolha • Sem Mensalidade
+                🎯 1 Concurso à Sua Escolha • Pagamento Único
               </span>
             </div>
             <div className="flex items-start gap-3.5">
               <PlanIcon plan="lancamento" size="lg" className="mt-0.5" />
               <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                Passe Até a Prova: Acesso Total Sem Mensalidades
+                Passe Edital Único: Foco Cirúrgico Sem Mensalidades
               </h3>
             </div>
             <p className="text-orange-100 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Pague uma única vez <strong className="text-white">R$ 97</strong> e tenha preparação cirúrgica focada no concurso que você escolher até o dia do exame. Sem mensalidades, sem renovação surpresa e com todas as ferramentas de IA ativas.
+              Pague uma única vez <strong className="text-white">R$ 97</strong> e tenha preparação focada no concurso que você escolher até a data da prova (limite de até 180 dias). Sem mensalidades e sem renovação automática.
             </p>
             {/* Seletor Menu Suspenso do Edital-Alvo */}
             <div className="pt-2 space-y-2 max-w-xl">
@@ -126,14 +126,13 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               </div>
               <p className="text-[11px] text-orange-100/95 flex items-center gap-1.5 font-medium">
                 <Lock className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
-                <span>O Passe R$ 97 fica vinculado exclusivamente ao concurso escolhido acima. Para múltiplos concursos simultâneos, escolha o Plano PRO, VIP ou Vitalício.</span>
+                <span>O Passe R$ 97 fica vinculado exclusivamente ao concurso escolhido acima por até 180 dias. Para múltiplos concursos simultâneos, escolha o Plano PRO, ELITE ou BLACK Vitalício.</span>
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-bold pt-2 text-orange-200">
-              <div className="w-48 sm:w-60 bg-black/30 rounded-full h-3 overflow-hidden border border-white/20">
-                <div className="bg-yellow-300 h-full rounded-full transition-all duration-1000" style={{ width: '81%' }} />
-              </div>
-              <span>162 / 200 vagas preenchidas</span>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold pt-2 text-orange-100">
+              <span>✓ Acesso imediato via Pix ou Cartão</span>
+              <span>•</span>
+              <span>✓ Garantia incondicional de 7 dias (CDC)</span>
             </div>
           </div>
 
@@ -142,7 +141,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               <p className="text-xs font-bold text-orange-200">Taxa única sem mensalidade</p>
               <div className="flex items-baseline lg:justify-end gap-1">
                 <span className="text-5xl font-black text-white">R$ 97,00</span>
-                <span className="text-xs font-bold text-orange-200">/ dose única</span>
+                <span className="text-xs font-bold text-orange-200">/ até 180 dias</span>
               </div>
               <p className="text-xs text-orange-100 font-bold flex items-center lg:justify-end gap-2 mt-1">
                 <span className="inline-flex items-center gap-1 bg-black/25 px-2 py-0.5 rounded-md"><QrCode className="w-3 h-3 text-emerald-300" /> Pix Imediato</span>
@@ -173,21 +172,21 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
         {/* Glow de Fundo (Atrás dos cards) */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-blue-500/10 dark:bg-indigo-500/10 blur-[120px] rounded-full -z-10 pointer-events-none" />
 
-        {/* Card 1: Passe 30 Dias (Desafio 30 Dias / Edital Travado) */}
+        {/* Card 1: Passe Edital Único (1 Concurso • até 180 dias) */}
         <div className="group bg-white/80 dark:bg-slate-900/60 backdrop-blur-xl p-8 sm:p-10 rounded-[2rem] flex flex-col justify-between border border-slate-200/60 dark:border-white/5 hover:border-orange-400 dark:hover:border-orange-500/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-500/10">
           <div>
             <div className="flex items-center justify-between gap-2 mb-4">
               <PlanIcon plan="lancamento" size="lg" />
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-black uppercase tracking-wider">
                 <Zap className="w-3.5 h-3.5 fill-current" />
-                <span>Acesso Até a Prova</span>
+                <span>1 Concurso • Até 180d</span>
               </div>
             </div>
             <h3 className="text-2xl font-black text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-              Passe 30 Dias
+              Passe Edital Único
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">
-              Foco cirúrgico em 1 concurso específico até a prova
+              Foco cirúrgico em 1 concurso específico até a prova (limite de 180 dias)
             </p>
             
             <div className="mt-8 mb-8 flex items-baseline gap-2">
@@ -198,11 +197,11 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
             <ul className="space-y-4 text-sm font-medium text-slate-700 dark:text-slate-300 border-t border-slate-200/60 dark:border-white/5 pt-8">
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
-                <span><strong>1 Edital Travado</strong> de sua escolha até a prova</span>
+                <span><strong>1 Edital Travado</strong> por até 180 dias ou data da prova</span>
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
-                <span>Banco de 260+ Questões Oficiais com gabaritos</span>
+                <span>Banco de 260+ Questões Oficiais Auditadas (5 Bancas)</span>
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
@@ -214,7 +213,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
-                <span>Caderno de Erros com Repetição Espaçada SM-2</span>
+                <span>Caderno de Erros Automático + Repetição Espaçada SM-2</span>
               </li>
             </ul>
           </div>
@@ -340,11 +339,11 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
-                <span><strong className="text-slate-900 dark:text-white">Previsor Preditivo</strong> de nota de corte por microrregião</span>
+                <span><strong className="text-slate-900 dark:text-white">Psicometria TRI:</strong> Decodificação dos 8 arquétipos de distratores da banca</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
-                <span><strong className="text-slate-900 dark:text-white">Acesso Mobile VIP:</strong> Sincronização offline no app nativo</span>
+                <span><strong className="text-slate-900 dark:text-white">Acesso Web + Mobile:</strong> Progresso sincronizado na plataforma e no app</span>
               </li>
             </ul>
           </div>

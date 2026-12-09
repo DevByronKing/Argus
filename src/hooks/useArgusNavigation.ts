@@ -14,6 +14,7 @@ const PAGE_TITLES: Record<string, string> = {
   edital: 'Edital Verticalizado por IA | Argus',
   cycle: 'Ciclos de Estudo Adaptativos (Meirelles) | Argus',
   discursivas: 'Estúdio de Redação & Peças OAB | Argus',
+  'oral-exam': 'Simulador de Prova Oral (Carreiras Jurídicas & Estado) | Argus',
   summaries: 'Resumos Inteligentes 80/20 | Argus',
   resumos: 'Resumos Inteligentes 80/20 | Argus',
   psychometrics: 'Psicometria TRI da Banca | Argus',

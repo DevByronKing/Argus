@@ -16,6 +16,7 @@ import {
   CreditCard,
   Crown,
   HelpCircle,
+  Mic,
 } from 'lucide-react';
 
 export function buildNavTabs(pendingMistakesCount: number) {
@@ -107,6 +108,17 @@ export function buildNavTabs(pendingMistakesCount: number) {
       badgeColor: '',
       category: 'Conteúdo',
       hotkey: 'O',
+    },
+    {
+      id: 'oral-exam',
+      label: 'Simulador de Prova Oral',
+      shortLabel: 'Prova Oral',
+      icon: Mic,
+      desc: 'Arguição oral com voz e avaliação por banca para Magistratura, MP, DPE, Delegado, CACD e Cartórios',
+      badge: 'BETA',
+      badgeColor: 'bg-amber-500 text-slate-950',
+      category: 'Conteúdo',
+      hotkey: null,
     },
     {
       id: 'edital',
@@ -268,6 +280,13 @@ export function buildPillarsConfig(pendingMistakesCount: number) {
           label: 'Treino de Redação & Discursivas',
           desc: 'Escreva sua redação ou peça prática e receba correção na hora',
           icon: Feather,
+        },
+        {
+          id: 'oral-exam',
+          label: 'Simulador de Prova Oral (Beta)',
+          desc: 'Arguição por voz e espelho de banca para Magistratura, MP, DPE, Delegado, CACD e Cartórios',
+          icon: Mic,
+          badge: 'BETA',
         },
       ],
     },

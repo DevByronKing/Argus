@@ -118,8 +118,8 @@ export const PostPaymentWelcomeTab: React.FC<PostPaymentWelcomeTabProps> = ({
     {
       id: 'simulator',
       title: 'Arena de Combate 60/40',
-      badge: '25.000+ Questões Oficiais',
-      description: 'Baterias cirúrgicas com 25.000+ questões oficiais Cebraspe, FGV, Vunesp e FCC com diagnósticos comentados por IA.',
+      badge: '5 Bancas Oficiais + Inéditas IA',
+      description: 'Baterias cirúrgicas com 260+ questões oficiais auditadas de Cebraspe, FGV, FCC, Vunesp e Cesgranrio, além de questões inéditas geradas por IA.',
       action: 'Iniciar bateria rápida',
       icon: Swords,
       colorTheme: 'emerald',
@@ -411,12 +411,12 @@ export const PostPaymentWelcomeTab: React.FC<PostPaymentWelcomeTabProps> = ({
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
-                href="https://instagram.com/argus_education"
+                href="https://instagram.com/argus_edu"
                 target="_blank"
                 rel="noreferrer"
                 className="px-3.5 py-2 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20 font-bold text-xs flex items-center gap-1.5 hover:bg-pink-500/20 active:scale-95 transition-all"
               >
-                <span>Instagram: @argus_education</span>
+                <span>Instagram: @argus_edu</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
 

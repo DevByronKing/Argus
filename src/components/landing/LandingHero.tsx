@@ -571,7 +571,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     </span>
                   </div>
                   <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-lg">
-                    ⚡ 25.000+ Questões
+                    ⚡ 260+ Auditadas • 5 Bancas + IA
                   </span>
                 </div>
 

@@ -14,7 +14,7 @@ Composição 100% fiel às telas, componentes e dados reais do sistema Argus em 
 3. `8.6s – 15.8s`: **Simulador Real** — questão real PF 2024 Cebraspe com **Grifar** (`absoluta (juris et de jure)`), **Riscar** (`CERTO`), `CERTEZA ALTA`, desmonte da pegadinha e fundamento legal (`Art. 37, caput, CF/88`).
 4. `15.8s – 21.4s`: **Modo Revanche + Flashcards SM-2 (0-Clique)** — captura automática de erro/chute + giro 3D do flashcard revelando o verso da lei seca.
 5. `21.4s – 25.8s`: **Psicometria TRI + Guardião Cognitivo** — alternância `Cebraspe` → `FGV` (`94.8%`), 4 arquétipos de distratores com antídoto real e **Coruja Atena**.
-6. `25.8s – 30.0s`: **Encerramento Oficial** — `ARGUS • Sistema de Preparação para Concursos e OAB` + card oficial do Instagram **`@argus_education`**.
+6. `25.8s – 30.0s`: **Encerramento Oficial** — `ARGUS • Sistema de Preparação para Concursos e OAB` + card oficial do Instagram **`@argus_edu`**.
 
 ## Roteiro & Comandos
 

@@ -150,7 +150,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           headers,
           body: JSON.stringify({ 
             planId: selectedPlanToBuy, 
-            billingCycle: selectedPlanToBuy === 'lancamento' || selectedPlanToBuy === 'black' ? 'vitalicio' : billingCycle,
+            billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : selectedPlanToBuy === 'lancamento' ? 'annual' : billingCycle,
             paymentMethod,
             couponCode: selectedPlanToBuy === 'lancamento' ? undefined : appliedCoupon?.code,
             targetExam: selectedPlanToBuy === 'lancamento' ? targetExamForLaunch : undefined
@@ -273,7 +273,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
         const invoiceEntry = {
           id: `INV-${100000 + (randBuf[0] % 900000)}`,
           planId: selectedPlanToBuy,
-          billingCycle: selectedPlanToBuy === 'lancamento' || selectedPlanToBuy === 'black' ? 'vitalicio' : (billingCycle === 'annual' ? 'anual' : 'mensal'),
+          billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : (selectedPlanToBuy === 'lancamento' ? 'anual' : (billingCycle === 'annual' ? 'anual' : 'mensal')),
           amount: finalAmount,
           status: 'paga' as const,
           paidAt: new Date().toLocaleDateString('pt-BR'),
@@ -285,9 +285,9 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           planId: selectedPlanToBuy,
           status: 'ativa',
           isPayingOrCommitted: true,
-          currentPeriodEnd: selectedPlanToBuy === 'black' ? 'Vitalício (Até a Posse)' : selectedPlanToBuy === 'lancamento' ? `Até a prova (${matchedExamObj.title})` : new Date(Date.now() + (billingCycle === 'annual' ? 365 : 30) * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR'),
+          currentPeriodEnd: selectedPlanToBuy === 'black' ? 'Vitalício (Até a Posse)' : selectedPlanToBuy === 'lancamento' ? `Até a prova ou 180 dias (${matchedExamObj.title})` : new Date(Date.now() + (billingCycle === 'annual' ? 365 : 30) * 24 * 60 * 60 * 1000).toLocaleDateString('pt-BR'),
           autoRenew: selectedPlanToBuy !== 'lancamento' && selectedPlanToBuy !== 'black',
-          billingCycle: selectedPlanToBuy === 'lancamento' || selectedPlanToBuy === 'black' ? 'vitalicio' : (billingCycle === 'annual' ? 'anual' : 'mensal'),
+          billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : (selectedPlanToBuy === 'lancamento' ? 'anual' : (billingCycle === 'annual' ? 'anual' : 'mensal')),
           paymentMethodDesc: paymentMethod === 'pix' ? 'Pix Imediato (Banco Central)' : `Cartão de Crédito •••• ${cardNumber.replace(/\D/g, '').slice(-4) || '8821'}`,
           lockedExamTitle: selectedPlanToBuy === 'lancamento' ? matchedExamObj.title : undefined,
           lockedExamId: selectedPlanToBuy === 'lancamento' ? matchedExamObj.id : undefined,
@@ -330,13 +330,13 @@ export const PricingModal: React.FC<PricingModalProps> = ({
       name: 'VISITANTE (SEM ASSINATURA ATIVA)',
       price: formatPrice(0),
       period: 'pré-assinatura',
-      annualTotal: 'Grátis apenas Calculadora 80/20, Desafio 3 Pegadinhas e Passaporte da Anamnese'
+      annualTotal: 'Bateria diagnóstica personalizada de 7 questões na sua banca escolhida'
     },
     lancamento: {
-      name: 'PASSE ATÉ A PROVA (1 CONCURSO)',
+      name: 'PASSE EDITAL ÚNICO (1 CONCURSO • ATÉ 180 DIAS)',
       price: formatPrice(97),
-      period: 'dose única',
-      annualTotal: `Pagamento único de R$ 97,00 • Vinculado a 1 Concurso (${targetExamForLaunch})`
+      period: 'taxa única',
+      annualTotal: `Pagamento único de R$ 97,00 • 1 Concurso (${targetExamForLaunch}) válido até a prova ou 180 dias`
     },
     pro: {
       name: 'ASSINATURA PRO (ILIMITADO)',
@@ -446,10 +446,10 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                     <PlanIcon plan="lancamento" size="lg" className="mt-0.5" />
                     <div className="min-w-0 space-y-1.5">
                       <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-tight">
-                        Passe Até a Prova: Acesso Completo ao Seu Concurso por R$ 97,00
+                        Passe Edital Único: Acesso Completo ao Seu Concurso por R$ 97,00
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
-                        Pague uma única vez <strong className="text-orange-600 dark:text-orange-400 font-extrabold">R$ 97,00</strong> (no Pix ou Cartão) e tenha Copiloto Cognitivo, Arena 60/40, Smart Vade Mecum, Flashcards SRS e Diagnóstico Psicométrico liberados exclusivamente para o concurso selecionado abaixo até o dia da prova.
+                        Pague uma única vez <strong className="text-orange-600 dark:text-orange-400 font-extrabold">R$ 97,00</strong> (no Pix ou Cartão) e tenha Copiloto Cognitivo, Arena 60/40, Smart Vade Mecum, Flashcards SRS e Diagnóstico Psicométrico liberados exclusivamente para o concurso selecionado abaixo até a data da prova (limite de até 180 dias).
                       </p>
                     </div>
                   </div>
@@ -720,11 +720,15 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span><strong>Simulador de Prova Oral</strong> (Voz + Banca IA)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
                       <span><strong>Animal Guardião:</strong> Fênix Dourada Mítica 🔥</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                      <span><strong>Suporte 1-a-1 VIP</strong> com Gerente no WhatsApp</span>
+                      <span><strong>Suporte Prioritário VIP</strong> no WhatsApp</span>
                     </li>
                   </ul>
                 </div>

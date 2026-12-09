@@ -343,7 +343,7 @@ function buildStoryHtml({
   <div class="top-header">
     <div class="brand-pill">
       <span class="brand-dot"></span>
-      <span>@argus_education • ARGUS AI</span>
+      <span>@argus_edu • ARGUS AI</span>
     </div>
     <div class="step-pill">${stepLabel}</div>
   </div>

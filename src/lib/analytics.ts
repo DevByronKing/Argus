@@ -187,6 +187,14 @@ class AnalyticsService {
       window.gtag('event', event, props);
     }
 
+    // Google Tag Manager (dataLayer)
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({
+        event: `argus_${event}`,
+        ...props,
+      });
+    }
+
     // Meta Pixel (fbq)
     if (window.fbq) {
       if (event === 'pageview') {

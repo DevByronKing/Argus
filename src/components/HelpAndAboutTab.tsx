@@ -598,7 +598,7 @@ export const HelpAndAboutTab: React.FC<HelpAndAboutTabProps> = ({
               
               {/* Instagram */}
               <a
-                href="https://instagram.com/argus_education"
+                href="https://instagram.com/argus_edu"
                 target="_blank"
                 rel="noreferrer"
                 className="p-5 rounded-2xl bg-gradient-to-br from-pink-500/10 via-purple-500/5 to-transparent border border-pink-500/20 hover:border-pink-500/50 transition-all space-y-3 group"
@@ -611,7 +611,7 @@ export const HelpAndAboutTab: React.FC<HelpAndAboutTabProps> = ({
                   Dicas de pegadinhas, alertas de editais e bastidores da IA.
                 </p>
                 <span className="text-xs font-bold text-pink-600 dark:text-pink-400 inline-flex items-center gap-1">
-                  <span>@argus_education</span>
+                  <span>@argus_edu</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </span>
               </a>

@@ -104,6 +104,8 @@ Todas as **13 tabelas** possuem `ENABLE ROW LEVEL SECURITY` ativo no `supabase/s
 | `/api/diagnosis` | `POST` | Diagnóstico cognitivo de erro (Quota -> Cache L1/L2 -> Gemini -> Fallback). |
 | `/api/copilot` | `POST` | Chat contextual do Tutor IA. |
 | `/api/discursive` | `POST` | Avaliação estruturada de redações e peças OAB por critérios e linha-a-linha. |
+| `/api/oral-exam` | `POST` | Avaliação estruturada de sustentação oral por banca (Magistratura, MP, DPE, Delegado, CACD, Cartórios) com Gemini Free-Tier + fallback determinístico. |
+| `/api/generate-question` | `POST` | Geração de questões inéditas calibradas por banca e disciplina via Gemini Free-Tier com fallback local. |
 | `/api/checkout` | `POST`, `GET` | Criação de cobrança Pix Asaas / transação e polling de status. |
 | `/api/webhooks/payment` | `POST` | Processamento idempotente (`eventId`) Asaas (`asaas-access-token`) e Stripe (`stripe-signature`). |
 | `/api/leads` | `POST`, `GET` | Captação e consulta de leads de landing pages. |

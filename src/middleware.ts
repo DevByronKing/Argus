@@ -61,10 +61,10 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self)');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(self)');
   response.headers.set(
     'Content-Security-Policy',
-    `default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.googleapis.com https://*.google.com https://*.gstatic.com https://connect.facebook.net https://*.facebook.net https://*.facebook.com https://www.googletagmanager.com${livePreviewHost}; style-src 'self' 'unsafe-inline'${isProd ? '' : ' https://vercel.live'}; font-src 'self' data: https://assets.vercel.com${isProd ? '' : ' https://vercel.live'}; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https://challenges.cloudflare.com${isProd ? '' : ' https://vercel.live'}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;`
+    `default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.googleapis.com https://*.google.com https://*.gstatic.com https://connect.facebook.net https://*.facebook.net https://*.facebook.com https://www.googletagmanager.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com https://us.i.posthog.com https://eu.i.posthog.com${livePreviewHost}; style-src 'self' 'unsafe-inline'${isProd ? '' : ' https://vercel.live'}; font-src 'self' data: https://assets.vercel.com${isProd ? '' : ' https://vercel.live'}; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com${isProd ? '' : ' https://vercel.live'}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;`
   );
   return response;
 }
@@ -194,7 +194,12 @@ export async function middleware(request: NextRequest) {
     else if (pathname.startsWith('/api/auth')) profile = 'auth';
     else if (pathname.startsWith('/api/checkout')) profile = 'checkout';
     else if (pathname.startsWith('/api/admin')) profile = 'admin';
-    else if (pathname.startsWith('/api/copilot') || pathname.startsWith('/api/discursive')) profile = 'ai';
+    else if (
+      pathname.startsWith('/api/copilot') ||
+      pathname.startsWith('/api/discursive') ||
+      pathname.startsWith('/api/oral-exam') ||
+      pathname.startsWith('/api/generate-question')
+    ) profile = 'ai';
 
     const rateResult = checkRateLimitWithProfile(clientIp, profile);
     if (!rateResult.allowed) {
@@ -215,6 +220,7 @@ export async function middleware(request: NextRequest) {
   // Rotas públicas que não necessitam de verificação de paywall
   const isPublicRoute = 
     pathname === '/' ||
+    pathname.startsWith('/startup') ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/redefinir-senha') ||
     pathname.startsWith('/reset-password') ||

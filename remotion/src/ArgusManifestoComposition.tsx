@@ -36,7 +36,7 @@ export const ArgusManifestoComposition: React.FC<ArgusManifestoProps> = ({
   // 3. [8.6s – 15.8s] Simulador Real: Grifar + Riscar + Certeza Alta + Pegadinha Desmontada (7.2s)
   // 4. [15.8s – 21.4s] Automação Zero-Clique: Modo Revanche + Flashcard 3D SM-2 (5.6s)
   // 5. [21.4s – 25.8s] Psicometria TRI das Bancas + Guardião Cognitivo Real (4.4s)
-  // 6. [25.8s – 30.0s] Encerramento Oficial + @argus_education (4.2s)
+  // 6. [25.8s – 30.0s] Encerramento Oficial + @argus_edu (4.2s)
   const s1Start = 0;
   const s1Dur = Math.round(2.8 * fps);
   const s2Start = s1Start + s1Dur;
@@ -75,7 +75,7 @@ export const ArgusManifestoComposition: React.FC<ArgusManifestoProps> = ({
         <Scene5RealPsychometrics />
       </Sequence>
 
-      <Sequence from={s6Start} durationInFrames={s6Dur} name="06_Encerramento_argus_education_25.8s-30s">
+      <Sequence from={s6Start} durationInFrames={s6Dur} name="06_Encerramento_argus_edu_25.8s-30s">
         <Scene6OfficialClosing />
       </Sequence>
     </AbsoluteFill>

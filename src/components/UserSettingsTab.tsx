@@ -527,9 +527,9 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   )}
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-                  R$ 59,90 <span className="text-xs font-normal text-slate-400">/mês</span>
+                  R$ 99,00 <span className="text-xs font-normal text-slate-400">/mês</span>
                 </h3>
-                <p className="text-xs text-blue-500 dark:text-blue-400 font-semibold mt-0.5">ou R$ 39,90/mês no plano anual</p>
+                <p className="text-xs text-blue-500 dark:text-blue-400 font-semibold mt-0.5">ou R$ 49,00/mês no plano anual</p>
                 <p className="text-xs text-slate-400 mt-1 mb-6">Para concurseiros em ritmo acelerado</p>
 
                 <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
@@ -539,15 +539,15 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Até 4 Editais Simultâneos</span>
+                    <span>Editais Simultâneos Ilimitados</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Banco Ilimitado (25k+ questões)</span>
+                    <span>Banco Oficial Auditado (5 Bancas + Expansão)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Caderno de Erros SM-2 Completo</span>
+                    <span>Caderno de Erros SM-2 Automático</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -555,7 +555,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Vade Mecum (Artigos Quentes)</span>
+                    <span>Vade Mecum (Artigos Quentes + Áudio)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -563,7 +563,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2 text-slate-400">
                     <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span className="line-through">Correções Discursivas & OAB</span>
+                    <span className="line-through">Correções Discursivas &amp; OAB</span>
                   </li>
                 </ul>
               </div>
@@ -591,7 +591,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                 : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
             }`}>
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-[10px] font-black uppercase tracking-wider shadow">
-                Alta Performance & OAB
+                Alta Performance &amp; OAB
               </div>
 
               <div>
@@ -606,9 +606,9 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   )}
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-                  R$ 129,90 <span className="text-xs font-normal text-slate-400">/mês</span>
+                  R$ 189,00 <span className="text-xs font-normal text-slate-400">/mês</span>
                 </h3>
-                <p className="text-xs text-indigo-500 dark:text-indigo-400 font-semibold mt-0.5">ou R$ 89,90/mês no plano anual</p>
+                <p className="text-xs text-indigo-500 dark:text-indigo-400 font-semibold mt-0.5">ou R$ 89,00/mês no plano anual</p>
                 <p className="text-xs text-slate-400 mt-1 mb-6">Para quem busca os primeiros lugares e OAB</p>
 
                 <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
@@ -622,7 +622,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Banco Ilimitado + Filtros TRI</span>
+                    <span>Banco Auditado + Filtros TRI</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -630,11 +630,11 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Radar com Histórico de Cortes</span>
+                    <span>Radar com Histórico de Editais</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Vade Mecum + Súmulas & Jurisprudência</span>
+                    <span>Vade Mecum + Leitura em Áudio</span>
                   </li>
                   <li className="flex items-center gap-2 font-bold text-indigo-600 dark:text-indigo-400">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -701,23 +701,23 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Editais Ilimitados + Importação Custom</span>
+                    <span>Editais Ilimitados + Importação Custom PDF</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Banco + Questões Inéditas com IA</span>
+                    <span>Banco Oficial + Questões Inéditas com IA</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Caderno com Previsão de Retenção</span>
+                    <span>Painel de Retenção SM-2 &amp; Heatmap</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Radar + Análise de Concorrência</span>
+                    <span>Radar de Editais &amp; Psicometria TRI</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Vade Mecum + Áudio-Artigos IA</span>
+                    <span>Vade Mecum + Leitura em Áudio</span>
                   </li>
                   <li className="flex items-center gap-2 font-bold text-amber-300">
                     <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
@@ -725,7 +725,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2 font-bold text-amber-300">
                     <Flame className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Simulador Cognitivo de Prova Oral IA</span>
+                    <span>Simulador de Prova Oral (Voz + IA)</span>
                   </li>
                   <li className="flex items-center gap-2 font-bold text-amber-300">
                     <Award className="w-4 h-4 text-amber-400 shrink-0" />
@@ -733,7 +733,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
                   </li>
                   <li className="flex items-center gap-2 text-emerald-400 font-bold">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Gerente de Sucesso / Suporte 1-a-1</span>
+                    <span>WhatsApp VIP &amp; Suporte Direto</span>
                   </li>
                 </ul>
               </div>

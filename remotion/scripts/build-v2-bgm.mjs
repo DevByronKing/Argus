@@ -124,7 +124,7 @@ addTick(19.6, 1860, 0.045);    // Avaliação "Bom • 7 dias"
 addWhoosh(21.35, 0.25, 0.048); // Entrada Cena 5 (Psicometria TRI)
 addTick(23.0, 1680, 0.042);    // Troca Cebraspe -> FGV
 addWhoosh(25.75, 0.28, 0.052); // Entrada Cena 6 (Encerramento)
-addSubBloom(26.4, 0.072);      // Card @argus_education surge
+addSubBloom(26.4, 0.072);      // Card @argus_edu surge
 
 const pcmBytes = TOTAL_FRAMES * 4;
 const header = Buffer.alloc(44);

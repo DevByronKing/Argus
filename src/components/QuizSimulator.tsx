@@ -530,16 +530,32 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
     Object.keys(wordMarkups).length > 0 ||
     Object.values(optionWordMarkups).some((m) => Object.keys(m).length > 0);
 
-  const handleGenerateQuestion = () => {
+  const handleGenerateQuestion = async () => {
     setIsGeneratingAI(true);
     setGeneratedQuestion(null);
     setAiSelectedOptionId(null);
     setAiIsAnswered(false);
 
-    setTimeout(() => {
-      setGeneratedQuestion(buildGeneratedAIQuestion(aiBanca, aiSubject));
-      setIsGeneratingAI(false);
-    }, 900);
+    try {
+      const res = await fetch('/api/generate-question', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          banca: aiBanca,
+          subject: aiSubject,
+          difficulty: aiDifficulty,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data?.question) {
+        setGeneratedQuestion(data.question);
+        setIsGeneratingAI(false);
+        return;
+      }
+    } catch {}
+
+    setGeneratedQuestion(buildGeneratedAIQuestion(aiBanca, aiSubject));
+    setIsGeneratingAI(false);
   };
 
   const handleConfirmAIAnswer = () => {

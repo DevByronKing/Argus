@@ -117,5 +117,5 @@ export const BRAND_MANIFESTO = {
   positioningQuote: extractManifestoQuote(manifestoMdRaw),
   systemTitle: 'Sistema de Preparação para Concursos e OAB',
   closingTagline: 'Estude sem ruído. Passe com clareza.',
-  instagramHandle: '@argus_education',
+  instagramHandle: '@argus_edu',
 } as const;

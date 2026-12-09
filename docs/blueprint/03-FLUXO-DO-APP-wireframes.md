@@ -11,6 +11,7 @@
 | Rota | Arquivo | Tipo / Acesso | Função |
 | :--- | :--- | :--- | :--- |
 | `/` | `src/app/page.tsx` | Pública (SPA Shell) | Carrega `ArgusApp` (Landing + Workspace completo controlado por `activeTab`). |
+| `/startup` | `src/app/startup/page.tsx` | Institucional / Pública | Site institucional da startup Argus Tecnologia Educacional para programas de aceleração, créditos cloud e parcerias. |
 | `/edital/[slug]` | `src/app/edital/[slug]/page.tsx` | Pública (SEO Programático) | Página específica por concurso/edital para captação orgânica e formulário de leads (`POST /api/leads`). |
 | `/auth/callback` | `src/app/auth/callback/page.tsx` | Pública (Auth Callback) | Recebe retorno do Supabase Auth (Google OAuth / Magic Link OTP) e conclui sessão. |
 | `/obrigado` | `src/app/obrigado/page.tsx` | Pós-Checkout | Página de confirmação pós-pagamento e direcionamento ao onboarding/plataforma. |
@@ -81,6 +82,7 @@ Baseado em `specs/PRD-02-onboarding-activation.md` e nas **7 Leis de UX**:
 | `questions` | `QuestionBank` | Filtros combinados (`banca`, `subject`, `topic`, `year`, `difficulty`, `status`) consultam `GET /api/questions` e permitem resolver direto ou abrir no simulador. |
 | `summaries` / `resumos` | `SmartSubjectSummaries` | Exibe resumos estruturados 80/20 por disciplina/tópico do edital ativo. |
 | `discursivas` | `DiscursiveStudio` | Escolha do tema/peça OAB -> editor com contador de linhas -> **Enviar para Correção** (`POST /api/discursive`) -> exibe nota `0–100`, espelho por critério, erros linha-a-linha (`lineErrors`) e versão melhorada. |
+| `oral-exam` | `OralExamSimulator` | Seleção de 6 carreiras com fase oral (Magistratura, MP, Defensoria, Delegado, CACD, Cartórios) -> leitura por voz + réplica -> gravação via `SpeechRecognition` ou texto -> **Submeter Arguição** (`POST /api/oral-exam`) -> nota `0–100` em 4 critérios + dicas de oratória. |
 | `radar` | `ConcursosRadarTab` | Lista concursos abertos/previstos com `BrazilInteractiveMap`, prazos e salários; clique em concurso permite adotá-lo como alvo no estudo. |
 
 ### 4.3. Monetização, Conta & Overlays Globais

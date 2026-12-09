@@ -50,10 +50,10 @@
 | Plano (`SubscriptionPlan`) | Modelo | Proposta de Valor Principal |
 | :--- | :--- | :--- |
 | `aspirante` | Gratuito / Entrada | Degustação inicial, onboarding completo e quotas diárias reduzidas (`PLAN_LIMITS`). |
-| `lancamento` | **Passe 30 Dias** (Pagamento único) | Acesso focado até a prova para 1 concurso travado com Banco de Questões, Edital 80/20, Caderno de Erros SM-2 e Vade Mecum. |
-| `pro` | **Plano PRO** (Mensal / Anual) | Editais ilimitados, banco completo de questões, diagnósticos ilimitados, cronograma e Radar de Concursos. |
-| `elite` | **ELITE VIP** (Mensal / Anual) | Inclui tudo do PRO + módulo de Psicometria TRI, correções de peças OAB/discursivas e suporte VIP. |
-| `black` | **BLACK VITALÍCIO** (Vitalício / Anual) | Acesso perpétuo até a posse, correções ilimitadas de discursivas/OAB, importação custom de editais, Animal Guardião Fênix Dourada. |
+| `lancamento` | **Passe Edital Único** (Pagamento único • até 180 dias) | Acesso focado em 1 concurso travado (até a data da prova ou 180 dias) com Banco Auditado, Edital 80/20, Caderno de Erros SM-2 e Vade Mecum. |
+| `pro` | **Plano PRO** (Mensal / Anual) | Editais ilimitados, banco oficial auditado (5 bancas + expansão contínua), diagnósticos ilimitados, cronograma e Radar de Concursos. |
+| `elite` | **ELITE VIP** (Mensal / Anual) | Inclui tudo do PRO + módulo de Psicometria TRI, 10 correções/mês de peças OAB/discursivas e suporte VIP. |
+| `black` | **BLACK VITALÍCIO** (Vitalício / Mensal) | Acesso perpétuo até a posse, correções ilimitadas de discursivas/OAB, Simulador de Prova Oral (Voz + IA), Questões Inéditas IA, importação custom de editais e Animal Guardião Fênix Dourada. |
 
 ---
 

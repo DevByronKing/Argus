@@ -1,4 +1,4 @@
-# Roteiro Oficial v2 (30s) — Argus Sistema de Preparação (`@argus_education`)
+# Roteiro Oficial v2 (30s) — Argus Sistema de Preparação (`@argus_edu`)
 
 > **Direção de Voz (ElevenLabs):** Ritmo firme, direto, confiante, sem exagero de locutor comercial. Pausas naturais entre os blocos (~0.3s). Duração alvo: **28 a 30 segundos**.
 
@@ -16,7 +16,7 @@ Errou com certeza alta ou acertou no chute? O sistema manda sozinho pro Modo Rev
 
 Cebraspe, FGV, FCC e Vunesp decodificadas no seu perfil cognitivo.
 
-Argus. Estude sem ruído, passe com clareza. Siga @argus_education.
+Argus. Estude sem ruído, passe com clareza. Siga @argus_edu.
 
 ---
 
@@ -29,4 +29,4 @@ Argus. Estude sem ruído, passe com clareza. Siga @argus_education.
 | **03** | `8.6s – 15.8s` | **Simulador** (`PF 2024 • Cebraspe`): **Grifar** `absoluta (juris et de jure)`, **Riscar** `CERTO`, `CERTEZA ALTA`, desmonte da pegadinha + `Art. 37, caput, CF/88` | *"No simulador, você grifa a palavra-chave, risca a alternativa falsa, marca seu nível de certeza e vê a armadilha da banca desmontada com a lei seca na hora."* |
 | **04** | `15.8s – 21.4s` | **Modo Revanche + Flashcards SM-2**: fila zero-clique + giro 3D revelando o verso da lei seca | *"Errou com certeza alta ou acertou no chute? O sistema manda sozinho pro Modo Revanche e cria o Flashcard de repetição espaçada — sem você clicar em nada."* |
 | **05** | `21.4s – 25.8s` | **Psicometria TRI** (`Cebraspe` → `FGV 94.8%`, 4 distratores reais) + **Coruja Atena** | *"Cebraspe, FGV, FCC e Vunesp decodificadas no seu perfil cognitivo."* |
-| **06** | `25.8s – 30.0s` | **Encerramento Oficial** (`ARGUS • Sistema de Preparação para Concursos e OAB` + card **`@argus_education`**) | *"Argus. Estude sem ruído, passe com clareza. Siga @argus_education."* |
+| **06** | `25.8s – 30.0s` | **Encerramento Oficial** (`ARGUS • Sistema de Preparação para Concursos e OAB` + card **`@argus_edu`**) | *"Argus. Estude sem ruído, passe com clareza. Siga @argus_edu."* |

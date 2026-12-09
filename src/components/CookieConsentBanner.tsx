@@ -61,6 +61,9 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
       localStorage.setItem('argus_lgpd_consent', 'true');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('argus-consent-updated', { detail: preferences }));
+      }
     } catch {}
     setIsVisible(false);
     onConsentGiven?.();

@@ -101,7 +101,7 @@ export const Scene6OfficialClosing: React.FC = () => {
           {BRAND_MANIFESTO.closingTagline}
         </div>
 
-        {/* Card Oficial do Instagram @argus_education em Alto Destaque */}
+        {/* Card Oficial do Instagram @argus_edu em Alto Destaque */}
         <div
           style={{
             marginTop: 56,

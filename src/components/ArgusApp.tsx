@@ -51,6 +51,10 @@ const DiscursiveStudio = dynamic(
   () => import('@/components/DiscursiveStudio').then((m) => m.DiscursiveStudio),
   { loading: () => <TabLoadingSkeleton />, ssr: false }
 );
+const OralExamSimulator = dynamic(
+  () => import('@/components/OralExamSimulator').then((m) => m.OralExamSimulator),
+  { loading: () => <TabLoadingSkeleton />, ssr: false }
+);
 const MistakesNotebook = dynamic(
   () => import('@/components/MistakesNotebook').then((m) => m.MistakesNotebook),
   { loading: () => <TabLoadingSkeleton />, ssr: false }
@@ -1160,6 +1164,18 @@ export function ArgusApp() {
             onRecordSubmission={(sub) => {
               showToast(`Redação avaliada! Nota: ${sub.evaluation.finalScore.toFixed(1)} pts`);
             }}
+          />
+        )}
+
+        {activeTab === 'oral-exam' && (
+          <OralExamSimulator
+            selectedExam={selectedExam}
+            studentProfile={studentProfile}
+            userPlan={plan}
+            onOpenPricing={handleOpenPricing}
+            onSelectPlan={handleSelectPlanForPaywall}
+            onGoHome={handleGoHome}
+            showToast={showToast}
           />
         )}
 

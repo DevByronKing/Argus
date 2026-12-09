@@ -53,25 +53,25 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
   const plans = [
     {
       id: 'lancamento' as SubscriptionPlan,
-      name: 'Passe 30 Dias',
-      badge: 'Até a Prova',
+      name: 'Passe Edital Único',
+      badge: '1 Concurso • Até 180 dias',
       badgeColor: 'bg-orange-500/20 text-orange-600 dark:text-orange-300 border-orange-500/30',
       priceMonthly: 97.00,
       priceAnnualPerMonth: 97.00,
-      description: 'Acesso único e focado até o dia da prova para 1 concurso à sua escolha.',
+      description: 'Pagamento único focado em 1 concurso à sua escolha (válido até a prova ou por até 180 dias).',
       features: [
-        '1 Concurso Exclusivo com Edital Travado',
-        'Banco de 260+ Questões Oficiais com gabaritos',
+        '1 Concurso Exclusivo com Edital Travado (até 180 dias)',
+        'Banco de 260+ Questões Oficiais Auditadas (5 Bancas)',
         'Diagnósticos de Pegadinhas com IA',
         'Edital Verticalizado 80/20 & Rota de Horas',
-        'Caderno de Erros com Algoritmo SM-2',
-        'Vade Mecum com Artigos Quentes da Banca',
-        'Sem mensalidade ou renovação surpresa'
+        'Caderno de Erros Automático com Algoritmo SM-2',
+        'Vade Mecum com Artigos Quentes & Leitura em Áudio',
+        'Sem mensalidade ou renovação automática'
       ],
       notIncluded: [
         'Troca ilimitada de editais',
         'Correção de Peças OAB & Discursivas com espelho',
-        'Simulador de Prova Oral com IA'
+        'Simulador de Prova Oral (Voz + IA)'
       ],
       ctaText: 'Garantir Passe por R$ 97',
       isPopular: false
@@ -87,18 +87,18 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       features: [
         'Diagnósticos Cognitivos Ilimitados (Flash)',
         'Editais Ilimitados em todo o Brasil simultaneamente',
-        'Banco Completo com 25.000+ Questões',
-        'Caderno de Erros com Algoritmo SM-2',
+        'Banco Oficial Auditado (5 Bancas + Expansão Contínua)',
+        'Caderno de Erros Automático com Algoritmo SM-2',
         'Exportação de Cronogramas em PDF',
         'Radar Completo com Alertas de Bancas',
-        'Vade Mecum Completo (Artigos Quentes)',
+        'Vade Mecum Completo com Leitura em Áudio',
         'Suporte Prioritário por E-mail'
       ],
       notIncluded: [
         'Psicometria Reversa TRI de Distratores',
         'Correção Regular de Peças OAB',
-        'Simulador de Prova Oral com IA',
-        'Suporte VIP via WhatsApp'
+        'Simulador de Prova Oral (Voz + IA)',
+        'Suporte Prioritário via WhatsApp'
       ],
       ctaText: 'Assinar Plano PRO',
       isPopular: true
@@ -116,13 +116,13 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
         'Módulo Exclusivo de Psicometria TRI',
         '10 Correções de Peças OAB & Redações / mês',
         'Editais Simultâneos Ilimitados',
-        'Banco com Filtros Psicométricos TRI',
-        'Vade Mecum com Súmulas & Jurisprudência',
+        'Banco Auditado + Filtros Psicométricos TRI',
+        'Vade Mecum com Artigos Quentes & Leitura em Áudio',
         'Argus Neural Engine (Google Gemini 4 Hydrogen)',
         'Suporte Prioritário VIP no WhatsApp'
       ],
       notIncluded: [
-        'Simulador de Prova Oral com IA',
+        'Simulador de Prova Oral (Voz + IA)',
         'Acesso Perpétuo Vitalício'
       ],
       ctaText: 'Assinar Plano ELITE',
@@ -139,13 +139,13 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       features: [
         'Acesso Perpétuo Vitalício (Sem mensalidades)',
         'Correções ILIMITADAS de Peças OAB & Redações',
-        'Simulador Cognitivo de Prova Oral com IA',
+        'Simulador Cognitivo de Prova Oral (Voz + IA)',
         'Questões Inéditas geradas por IA da Banca',
         'Importação Custom de Qualquer PDF de Edital',
-        'Vade Mecum com Áudio-Artigos IA',
-        'Previsão Neuroestatística de Retenção e Corte',
+        'Vade Mecum com Leitura em Áudio (Artigos Quentes)',
+        'Painel de Retenção SM-2, Heatmap & Psicometria TRI',
         'Animal Guardião Mítico: Fênix Dourada 🔥',
-        'Gerente de Sucesso & Suporte 1-a-1 Dedicado'
+        'Canal Prioritário VIP no WhatsApp & Suporte Direto'
       ],
       notIncluded: [],
       ctaText: 'Garantir Acesso Vitalício Black',
@@ -161,34 +161,34 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       items: [
         { name: 'Diagnósticos Cognitivos de Erros', aspirante: '7 na sua banca', pro: 'Ilimitado (Flash 3.8)', elite: 'Ilimitado (4 Hydrogen)', black: 'Ilimitado Prioritário' },
         { name: 'Classificação de Tipo de Erro (4 tipos)', aspirante: 'Automática', pro: 'Completa', elite: 'Avançada + TRI', black: 'Deep Thinking' },
-        { name: 'Motor de IA Cognitivo', aspirante: 'Argus Cache Engine', pro: 'Argus Flash • Gemini 3.8 Flash', elite: 'Argus Neural • Gemini 4 Hydrogen', black: 'Argus Neural • Gemini 4 Hydrogen + Live' },
+        { name: 'Motor de IA Cognitivo', aspirante: 'Argus Cache Engine', pro: 'Argus Flash • Gemini 3.8 Flash', elite: 'Argus Neural • Gemini 4 Hydrogen', black: 'Argus Neural • Gemini 4 Hydrogen' },
         { name: 'Blindagem Automática (Revanche + SM-2)', aspirante: true, pro: true, elite: true, black: true },
-        { name: 'Simulador Cognitivo de Prova Oral', aspirante: false, pro: false, elite: false, black: true }
+        { name: 'Simulador de Prova Oral (Voz + IA)', aspirante: false, pro: false, elite: false, black: true }
       ]
     },
     {
       category: 'Editais & Planejamento de Estudos',
       items: [
-        { name: 'Editais Verticalizados Simultâneos', aspirante: '1 Edital', pro: 'Até 4 Editais', elite: 'Ilimitados', black: 'Ilimitados + Custom' },
+        { name: 'Editais Verticalizados Simultâneos', aspirante: '1 Edital', pro: 'Ilimitados', elite: 'Ilimitados', black: 'Ilimitados + Custom PDF' },
         { name: 'Matriz de Relevância e Pesos da Banca', aspirante: true, pro: true, elite: true, black: true },
-        { name: 'Ciclo de Estudos Adaptativo Meirelles', aspirante: 'Básico', pro: 'Dinâmico', elite: 'Personalizado', black: 'IA Auto-Calibrada' },
+        { name: 'Ciclo de Estudos Adaptativo Meirelles', aspirante: 'Básico', pro: 'Dinâmico', elite: 'Personalizado', black: 'Personalizado + Meta' },
         { name: 'Exportação de Cronograma em PDF', aspirante: false, pro: true, elite: true, black: true }
       ]
     },
     {
       category: 'Questões & Caderno de Erros',
       items: [
-        { name: 'Acesso ao Banco Oficial de Questões', aspirante: '20 / dia', pro: '25.000+ questões', elite: 'Completo + TRI', black: 'Completo + Inéditas IA' },
-        { name: 'Caderno de Erros com Algoritmo SM-2', aspirante: 'Leitura apenas', pro: 'Completo Ativo', elite: 'Completo + Distratores', black: 'Completo + Previsão' },
+        { name: 'Acesso ao Banco Oficial de Questões', aspirante: '7 na banca', pro: 'Completo (5 Bancas + Expansão)', elite: 'Completo + TRI', black: 'Completo + Inéditas IA' },
+        { name: 'Caderno de Erros com Algoritmo SM-2', aspirante: 'Degustação', pro: 'Completo Ativo', elite: 'Completo + Distratores', black: 'Completo + Heatmap' },
         { name: 'Filtros por Banca, Disciplina e Ano', aspirante: true, pro: true, elite: true, black: true },
-        { name: 'Vade Mecum com Incidência Real de Artigos', aspirante: '3 consultas/dia', pro: 'Completo', elite: 'Súmulas & Jurisprudência', black: 'Áudio-Artigos IA' }
+        { name: 'Vade Mecum com Incidência Real de Artigos', aspirante: '3 consultas/dia', pro: 'Completo + Áudio', elite: 'Completo + Áudio', black: 'Completo + Leitura Áudio' }
       ]
     },
     {
       category: 'Discursivas, OAB & Psicometria TRI',
       items: [
         { name: 'Psicometria Reversa de Distratores (TRI)', aspirante: false, pro: false, elite: true, black: true },
-        { name: 'Correção de Peças OAB & Redações', aspirante: '1 teste', pro: false, elite: '10 correções / mês', black: 'Ilimitadas (Até a Posse)' },
+        { name: 'Correção de Peças OAB & Redações', aspirante: false, pro: false, elite: '10 correções / mês', black: 'Ilimitadas (Até a Posse)' },
         { name: 'Espelho Oficial de Critérios da Banca', aspirante: false, pro: false, elite: true, black: true }
       ]
     },
@@ -196,9 +196,9 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       category: 'Suporte & Benefícios Exclusivos',
       items: [
         { name: 'Garantia Incondicional de 7 Dias (CDC)', aspirante: '-', pro: true, elite: true, black: true },
-        { name: 'Canal de Atendimento ao Aluno', aspirante: 'FAQ / Plataforma', pro: 'E-mail Prioritário', elite: 'WhatsApp VIP', black: 'Gerente 1-a-1 Dedicado' },
-        { name: 'Animal Guardião Exclusivo', aspirante: 'Padrão', pro: 'Todos os 6', elite: 'Todos os 6 + Evolução', black: 'Fênix Dourada Mítica 🔥' },
-        { name: 'Vigência do Acesso', aspirante: 'Até a Prova (Dose Única)', pro: 'Mensal / Anual', elite: 'Mensal / Anual', black: 'Vitalício (Até a Posse)' }
+        { name: 'Canal de Atendimento ao Aluno', aspirante: 'FAQ / Plataforma', pro: 'E-mail Prioritário', elite: 'WhatsApp VIP', black: 'WhatsApp VIP + Suporte Direto' },
+        { name: 'Animal Guardião Exclusivo', aspirante: '6 Guardiões', pro: 'Todos os 6', elite: 'Todos os 6', black: 'Fênix Dourada Mítica 🔥' },
+        { name: 'Vigência do Acesso', aspirante: 'Bateria 7 questões', pro: 'Mensal / Anual', elite: 'Mensal / Anual', black: 'Vitalício (Até a Posse)' }
       ]
     }
   ];
@@ -293,17 +293,17 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
               <PlanIcon plan="lancamento" size="lg" className="mt-0.5" />
               <div className="min-w-0 space-y-2">
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                  Oferta Fechada de Lançamento: Passe Até a Prova
+                  Oferta de Lançamento: Passe Edital Único
                 </h2>
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-md bg-white/20 text-yellow-200 text-[10px] font-black uppercase tracking-wider">
-                    🎯 1 Edital à Sua Escolha • Sem Mensalidade
+                    🎯 1 Edital à Sua Escolha • Até 180 dias • Sem Mensalidade
                   </span>
                 </div>
               </div>
             </div>
             <p className="text-orange-100 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              Pague uma única vez <strong className="text-white">R$ 97,00</strong> e tenha preparação cirúrgica focada no concurso que você escolher até o dia da prova. Elimine erros por pegadinha com Vade Mecum Radar, IAs Especialistas e Caderno SM-2 sem pagar mensalidade.
+              Pague uma única vez <strong className="text-white">R$ 97,00</strong> e tenha preparação cirúrgica focada no concurso que você escolher até a data da prova (limite de até 180 dias). Sem mensalidade e sem renovação automática.
             </p>
             {/* Seletor Menu Suspenso de Concurso */}
             <div className="pt-1 space-y-1.5 max-w-xl">
