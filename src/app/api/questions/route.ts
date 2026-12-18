@@ -19,10 +19,10 @@ export async function GET(req: NextRequest) {
       const { searchParams } = new URL(req.url);
       const banca = searchParams.get('banca');
       const subject = searchParams.get('subject');
-      const parsedLimit = Number.parseInt(searchParams.get('limit') || '1500', 10);
+      const parsedLimit = Number.parseInt(searchParams.get('limit') || '5000', 10);
       const limit = Number.isFinite(parsedLimit)
-        ? Math.min(1500, Math.max(1, parsedLimit))
-        : 1500;
+        ? Math.min(5000, Math.max(1, parsedLimit))
+        : 5000;
 
       const cacheKey = buildQuestionsCacheKey(banca, subject, limit);
       const cached = getCachedQuestionsCatalog(cacheKey);

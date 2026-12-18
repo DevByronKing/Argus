@@ -44,6 +44,7 @@ import { GoogleIcon } from './GoogleSignInButton';
 import { useAuthStore } from '@/store/useAuthStore';
 import { PlanIcon } from './pricing/PlanIcon';
 import { buildNavTabs, buildPillarsConfig } from './navbar/navbarConfig';
+import { QuickSearchModal } from './navbar/QuickSearchModal';
 
 interface NavbarProps {
   activeTab: string;
@@ -105,6 +106,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   const pillarMenuRef = useRef<HTMLDivElement>(null);
   const mobilePillarMenuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const closePillarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openPillarWithIntent = (key: string) => {
+    if (closePillarTimerRef.current) {
+      clearTimeout(closePillarTimerRef.current);
+      closePillarTimerRef.current = null;
+    }
+    setOpenPillar(key);
+  };
+
+  const scheduleClosePillar = () => {
+    if (closePillarTimerRef.current) clearTimeout(closePillarTimerRef.current);
+    closePillarTimerRef.current = setTimeout(() => {
+      setOpenPillar(null);
+    }, 150);
+  };
 
   const currentGuardian = GUARDIAN_ANIMALS.find((a) => a.id === studentProfile?.guardianAnimalId) || GUARDIAN_ANIMALS[0];
 
@@ -255,31 +272,32 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            {/* Centro: Navegação Completa dos 4 Pilares da Aprovação (Desktop lg+) */}
-            <div className="hidden lg:flex items-center gap-1 shrink-0" ref={pillarMenuRef}>
-              
-              {/* Os 4 Pilares da Aprovação - Seletor Segmentado Polido e de Alto Contraste */}
-              <nav className="flex items-center gap-1 bg-slate-200/90 dark:bg-slate-900/90 p-1.5 rounded-2xl border-2 border-slate-300/80 dark:border-white/15 shadow-sm backdrop-blur-md" aria-label="Navegação Principal dos Pilares da Aprovação">
-                
-                {/* Botão Início Integrado ao Seletor Segmentado */}
+            {/* Centro: Seletor de Abas Segmentado (Trilho Leve rounded-full + Hover Intent 150ms) */}
+            <div className="hidden lg:flex items-center gap-1.5 shrink-0" ref={pillarMenuRef}>
+              <nav
+                className={`flex items-center gap-0.5 p-1 rounded-full border transition-colors ${
+                  isLight
+                    ? 'bg-slate-100/95 border-slate-200/90 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]'
+                    : 'bg-slate-900/90 border-white/10 shadow-inner'
+                }`}
+                aria-label="Navegação Principal dos Pilares da Aprovação"
+              >
                 <button
                   type="button"
                   onClick={() => handleTabClick('landing')}
-                  className={`relative flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer select-none whitespace-nowrap ${
+                  className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
                     activeTab === 'landing'
-                      ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/35 ring-1 ring-blue-500 font-black'
+                      ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm shadow-indigo-600/25'
                       : isLight
-                        ? 'text-slate-800 hover:text-slate-950 hover:bg-white hover:shadow-2xs'
-                        : 'text-slate-200 hover:text-white hover:bg-white/10'
+                      ? 'text-slate-600 hover:text-slate-950 hover:bg-white/90'
+                      : 'text-slate-300 hover:text-white hover:bg-white/10'
                   }`}
                   title="Página Inicial"
                   aria-label="Ir para Página Inicial"
                 >
-                  <Compass className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'landing' ? 'text-white' : isLight ? 'text-slate-700' : 'text-slate-300'}`} />
+                  <Compass className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'landing' ? 'text-white' : isLight ? 'text-slate-500' : 'text-slate-400'}`} />
                   <span>Início</span>
                 </button>
-
-                <div className="w-px h-4 bg-slate-300 dark:bg-white/15 mx-0.5" />
 
                 {PILLARS_CONFIG.map((pillar) => {
                   const isPillarActive = currentPillar?.key === pillar.key;
@@ -288,70 +306,95 @@ export const Navbar: React.FC<NavbarProps> = ({
                   const hasPendingErrors = pillar.key.toLowerCase() === 'praticar' && pendingMistakesCount > 0;
 
                   return (
-                    <div 
-                      key={pillar.key} 
+                    <div
+                      key={pillar.key}
                       className="relative"
-                      onMouseEnter={() => setOpenPillar(pillar.key)}
-                      onMouseLeave={() => setOpenPillar(null)}
+                      onMouseEnter={() => openPillarWithIntent(pillar.key)}
+                      onMouseLeave={scheduleClosePillar}
                     >
                       <button
                         type="button"
                         onClick={() => {
-                          handleTabClick(pillar.items[0].id);
-                          setOpenPillar(null);
+                          if (closePillarTimerRef.current) clearTimeout(closePillarTimerRef.current);
+                          setOpenPillar((prev) => (prev === pillar.key ? null : pillar.key));
                         }}
-                        className={`relative flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer select-none whitespace-nowrap ${
+                        className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
                           isPillarActive
-                            ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/35 ring-1 ring-blue-500 font-black'
+                            ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm shadow-indigo-600/25'
                             : isDropdownOpen
-                              ? isLight 
-                                ? 'bg-white text-blue-700 shadow-2xs font-extrabold border border-slate-300' 
-                                : 'bg-slate-800 text-cyan-300 font-extrabold border border-slate-700'
-                              : isLight
-                                ? 'text-slate-800 hover:text-slate-950 hover:bg-white hover:shadow-2xs'
-                                : 'text-slate-200 hover:text-white hover:bg-white/10'
+                            ? isLight
+                              ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-slate-200'
+                              : 'bg-slate-800 text-cyan-300 ring-1 ring-white/15'
+                            : isLight
+                            ? 'text-slate-600 hover:text-slate-950 hover:bg-white/90'
+                            : 'text-slate-300 hover:text-white hover:bg-white/10'
                         }`}
                         aria-expanded={isDropdownOpen}
                         aria-label={`Menu do pilar ${pillar.name}`}
                       >
-                        <PillarIcon className={`w-3.5 h-3.5 shrink-0 ${isPillarActive ? 'text-white' : isLight ? 'text-slate-700' : 'text-slate-300'}`} />
-                        <span className="tracking-tight">{pillar.name}</span>
-                        
-                        {/* Dot indicador de pendências (ex: Caderno de Erros) */}
-                        {hasPendingErrors && (
-                          <span className="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" title={`${pendingMistakesCount} erros para revisar`} />
+                        <PillarIcon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isPillarActive
+                              ? 'text-white'
+                              : isDropdownOpen
+                              ? 'text-indigo-600 dark:text-cyan-300'
+                              : isLight
+                              ? 'text-slate-500'
+                              : 'text-slate-400'
+                          }`}
+                        />
+                        <span>{pillar.name}</span>
+
+                        {isPillarActive && activeTabInfo && (
+                          <span className="hidden xl:inline-block text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-white/20 text-white">
+                            {activeTabInfo.shortLabel}
+                          </span>
                         )}
 
-                        <ChevronDown className={`w-3 h-3 transition-transform duration-200 shrink-0 ${
-                          isPillarActive ? 'text-white/90' : isLight ? 'text-slate-600' : 'text-slate-400'
-                        } ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                        {hasPendingErrors && (
+                          <span
+                            className="min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center leading-none"
+                            title={`${pendingMistakesCount} erros para revisar`}
+                          >
+                            {pendingMistakesCount}
+                          </span>
+                        )}
+
+                        <ChevronDown
+                          className={`w-3 h-3 transition-transform duration-200 shrink-0 ${
+                            isPillarActive ? 'text-white/85' : isLight ? 'text-slate-400' : 'text-slate-500'
+                          } ${isDropdownOpen ? 'rotate-180' : ''}`}
+                        />
                       </button>
 
-                      {/* Dropdown Menu do Pilar (Card Sólido 100% Opaco, Alto Contraste) */}
                       {isDropdownOpen && (
-                        <div className="absolute left-0 top-full pt-2 z-50 animate-fadeIn">
+                        <div
+                          className="absolute left-0 top-full pt-2 z-50 animate-fadeIn"
+                          onMouseEnter={() => openPillarWithIntent(pillar.key)}
+                          onMouseLeave={scheduleClosePillar}
+                        >
                           <div
-                            className={`w-72 sm:w-80 rounded-2xl border-2 shadow-2xl p-3 z-50 ${
+                            className={`w-80 rounded-2xl border p-2.5 z-50 ${
                               isLight
-                                ? 'bg-white border-slate-300 text-slate-900 shadow-2xl shadow-slate-400/50'
-                                : 'bg-[#0c1322] border-slate-700 text-white shadow-2xl shadow-black/95'
+                                ? 'bg-white border-slate-200/90 text-slate-900 shadow-xl shadow-slate-300/60'
+                                : 'bg-[#0c1322] border-slate-700/90 text-white shadow-2xl shadow-black/90'
                             }`}
                           >
-                            <div className="px-2.5 py-2 border-b border-slate-200 dark:border-white/10 mb-2">
+                            <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-white/10 mb-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-black text-blue-600 dark:text-cyan-400 uppercase tracking-wider">
+                                <span className="text-[11px] font-extrabold text-indigo-600 dark:text-cyan-400 uppercase tracking-wider">
                                   {pillar.name}
                                 </span>
-                                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-bold">
-                                  {pillar.items.length} módulos
+                                <span className="text-[10px] text-slate-400 font-semibold">
+                                  {pillar.items.length} abas
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-700 dark:text-slate-300 leading-snug mt-1 font-semibold">
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                                 {pillar.tagline}
                               </p>
                             </div>
 
-                            <div className="space-y-1">
+                            <div className="space-y-0.5">
                               {pillar.items.map((subItem) => {
                                 const SubIcon = subItem.icon;
                                 const isItemActive = activeTab === subItem.id;
@@ -363,33 +406,32 @@ export const Navbar: React.FC<NavbarProps> = ({
                                       setOpenPillar(null);
                                       handleTabClick(subItem.id);
                                     }}
-                                    className={`w-full flex items-start gap-2.5 p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                                    className={`w-full flex items-start gap-2.5 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                                       isItemActive
                                         ? isLight
-                                          ? 'bg-blue-50 text-blue-900 border-2 border-blue-400 font-black shadow-xs'
-                                          : 'bg-blue-600/30 text-white border-2 border-blue-400 font-black'
+                                          ? 'bg-indigo-50/90 text-indigo-950 ring-1 ring-indigo-200'
+                                          : 'bg-indigo-500/20 text-white ring-1 ring-indigo-400/40'
                                         : isLight
-                                          ? 'hover:bg-slate-100 text-slate-800 hover:text-slate-950 border border-transparent hover:border-slate-200'
-                                          : 'hover:bg-white/10 text-slate-200 hover:text-white border border-transparent hover:border-white/10'
+                                        ? 'hover:bg-slate-50 text-slate-800'
+                                        : 'hover:bg-white/5 text-slate-200'
                                     }`}
                                   >
-                                    <div className={`p-2 rounded-lg shrink-0 mt-0.5 ${
-                                      isItemActive
-                                        ? 'bg-blue-600 text-white shadow-xs'
-                                        : isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/10 text-slate-300'
-                                    }`}>
+                                    <div className={`p-2 rounded-xl shrink-0 mt-0.5 ${isItemActive ? 'bg-indigo-600 text-white' : isLight ? 'bg-slate-100 text-slate-600' : 'bg-white/10 text-slate-300'}`}>
                                       <SubIcon className="w-4 h-4" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="text-xs font-black truncate">{subItem.label}</span>
-                                        {subItem.badge && (
-                                          <span className="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-rose-500 text-white shadow-2xs">
-                                            {subItem.badge}
-                                          </span>
-                                        )}
+                                      <div className="flex items-center justify-between gap-1.5">
+                                        <span className="text-xs font-bold truncate">{subItem.label}</span>
+                                        <div className="flex items-center gap-1 shrink-0">
+                                          {subItem.badge && (
+                                            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-rose-500 text-white">
+                                              {subItem.badge}
+                                            </span>
+                                          )}
+                                          {isItemActive && <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-cyan-400" />}
+                                        </div>
                                       </div>
-                                      <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-1 leading-snug mt-0.5 font-medium">
+                                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-snug mt-0.5">
                                         {subItem.desc}
                                       </p>
                                     </div>
@@ -403,132 +445,154 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   );
                 })}
+
+                <div className="w-px h-4 bg-slate-200 dark:bg-white/10 mx-1" />
+
+                <button
+                  type="button"
+                  onClick={() => setIsMegaMenuOpen(true)}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                    isLight
+                      ? 'text-slate-500 hover:text-slate-900 hover:bg-white/90'
+                      : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  }`}
+                  title="Buscar qualquer aba ou ferramenta (Ctrl + K)"
+                  aria-label="Buscar aba ou ferramenta"
+                >
+                  <Search className="w-3.5 h-3.5 shrink-0" />
+                </button>
               </nav>
             </div>
 
-            {/* Lado Direito: Status e Ações Globais (Compactos e 100% Responsivos) */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              
-
-              {/* Alternador de Tema (Modo Claro / Modo Escuro - Visível em Mobile e Desktop para gravações rápidas) */}
-              {onToggleTheme && (
-                <button
-                  onClick={onToggleTheme}
-                  className={`flex p-1.5 sm:p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 rounded-xl border transition-all items-center justify-center shrink-0 cursor-pointer active:scale-95 ${
-                    isLight 
-                      ? 'bg-slate-100 hover:bg-slate-200 text-amber-600 border-slate-200 shadow-xs' 
-                      : 'bg-white/5 hover:bg-white/10 text-amber-400 border-white/10'
-                  }`}
-                  title={isLight ? 'Alternar para Modo Escuro' : 'Alternar para Modo Claro'}
-                  aria-label="Alternar tema de cores"
-                >
-                  {isLight ? (
-                    <Moon className="w-4 h-4 text-blue-600 transition-transform rotate-0 hover:-rotate-12" />
-                  ) : (
-                    <Sun className="w-4 h-4 text-amber-400 transition-transform rotate-0 hover:rotate-45" />
-                  )}
-                </button>
-              )}
-
-              {/* Botão Rápido: Escolher Focos de Estudo & Modo Foco (Ícone compacto em xl, texto completo em 2xl+) */}
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('open-focus-selector'))}
-                className={`hidden xl:inline-flex items-center gap-1.5 px-2 2xl:px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 active:scale-95 whitespace-nowrap ${
+            {/* Lado Direito: Cápsula Unificada de Utilitários + Conta + CTA */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div
+                className={`flex items-center gap-0.5 p-1 rounded-full border ${
                   isLight
-                    ? 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700 shadow-2xs'
-                    : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/35 text-rose-300'
+                    ? 'bg-slate-100/90 border-slate-200/90'
+                    : 'bg-slate-900/85 border-white/10'
                 }`}
-                title="Escolher suas matérias em foco (uma ou mais) e ativar Modo Foco a qualquer hora"
-                aria-label="Escolher Meus Focos de Estudo"
               >
-                <Crosshair className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span className="hidden 2xl:inline">Meus Focos</span>
-              </button>
+                {onOpenCopilot && (
+                  <button
+                    type="button"
+                    onClick={onOpenCopilot}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      isLight
+                        ? 'text-indigo-700 hover:bg-white hover:shadow-2xs'
+                        : 'text-cyan-300 hover:bg-white/10'
+                    }`}
+                    title="Abrir Tutor IA / Copiloto para tirar dúvidas de qualquer matéria"
+                    aria-label="Abrir Tutor IA"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden xl:inline whitespace-nowrap">Tutor IA</span>
+                  </button>
+                )}
 
-              {/* Tutor IA (Tire Dúvidas - Visível também no mobile de forma compacta) */}
-              {onOpenCopilot && (
-                <button
-                  onClick={onOpenCopilot}
-                  className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 ${
-                    isLight 
-                      ? 'bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700' 
-                      : 'bg-gradient-to-r from-blue-500/15 via-cyan-500/10 to-blue-500/15 border-blue-400/35 text-blue-200 hover:border-blue-400 hover:bg-blue-500/25'
-                  }`}
-                  title="Abrir Tutor IA para tirar dúvidas de qualquer matéria"
-                  aria-label="Abrir Tutor IA"
-                >
-                  <Sparkles className={`w-3.5 h-3.5 ${isLight ? 'text-blue-600' : 'text-cyan-400'} animate-pulse`} />
-                  <span className="hidden xl:inline whitespace-nowrap">
-                    Tutor IA
-                  </span>
-                  <span className="inline xl:hidden whitespace-nowrap text-[11px] font-black">
-                    IA
-                  </span>
-                </button>
-              )}
-
-              {/* Fogo de Ofensiva (Streak Diário - Visível em xl+ ou mobile/tablet md sem nav desktop) */}
-              <div 
-                className={`hidden sm:flex lg:hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold shrink-0 select-none ${
-                  isLight 
-                    ? 'bg-amber-50 border-amber-200 text-amber-800' 
-                    : 'bg-amber-500/10 border-amber-500/25 text-amber-400'
-                }`}
-                title="Sequência de dias consecutivos de estudo"
-                aria-label={`Sequência de estudo: ${streakDays} dias`}
-              >
-                <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500/30 animate-bounce" />
-                <span className="whitespace-nowrap">{streakDays}d</span>
-              </div>
-
-              {/* Botão Direto de Login (Quando não autenticado) */}
-              {!isGoogleConnected && (!user || user.id === 'usr_default_demo') && (
                 <button
                   type="button"
-                  onClick={() => {
-                    if (onOpenAuth) onOpenAuth();
-                    else window.dispatchEvent(new CustomEvent('open-auth-modal'));
-                  }}
-                  className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 ${
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-focus-selector'))}
+                  className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     isLight
-                      ? 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-700 shadow-2xs'
-                      : 'bg-indigo-500/15 hover:bg-indigo-500/25 border-indigo-400/35 text-indigo-200'
+                      ? 'text-slate-600 hover:text-slate-950 hover:bg-white hover:shadow-2xs'
+                      : 'text-slate-300 hover:text-white hover:bg-white/10'
                   }`}
-                  title="Entrar na sua conta ou cadastrar-se"
+                  title="Escolher suas matérias em foco e ativar Modo Foco"
+                  aria-label="Escolher Meus Focos de Estudo"
                 >
-                  <span>Entrar</span>
+                  <Crosshair className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  <span className="hidden 2xl:inline">Focos</span>
                 </button>
-              )}
 
-              {/* Menu da Conta & Perfil do Estudante (Mobile e Desktop) */}
-              <div className="relative" ref={userMenuRef}>
-                <button
-                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className={`flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 rounded-xl border text-xs font-bold transition-all shadow-xs group shrink-0 cursor-pointer ${
-                    isLight
-                      ? 'bg-white hover:bg-slate-50 border-slate-300/80 text-slate-900 shadow-xs'
-                      : 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
+                <div
+                  className={`hidden sm:flex lg:hidden xl:flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold select-none ${
+                    streakDays > 0
+                      ? isLight
+                        ? 'text-amber-700 bg-amber-100/70'
+                        : 'text-amber-300 bg-amber-500/15'
+                      : isLight
+                      ? 'text-slate-400'
+                      : 'text-slate-500'
                   }`}
-                  title={`Conta de ${studentProfile?.warName || studentProfile?.name || 'Estudante'}`}
-                  aria-label="Abrir menu da conta e configurações"
-                  aria-expanded={isUserMenuOpen}
+                  title={`Sequência de dias consecutivos de estudo: ${streakDays} dia(s)`}
+                  aria-label={`Sequência de estudo: ${streakDays} dias`}
                 >
-                  <img
-                    src={currentGuardian.avatar3dUrl}
-                    alt={currentGuardian.name}
-                    className="w-6 h-6 rounded-full object-cover border border-indigo-500/40 shrink-0 transition-transform group-hover:scale-105"
-                  />
-                  <div className="hidden 2xl:flex flex-col text-left leading-tight">
-                    <span className="text-xs font-black truncate max-w-[95px] text-slate-900 dark:text-white">
-                      {studentProfile?.warName || studentProfile?.name || 'Futuro Servidor'}
-                    </span>
-                    <span className="text-[10px] text-blue-600 dark:text-cyan-400 font-bold truncate max-w-[95px]">
-                      {currentGuardian.archetype}
-                    </span>
-                  </div>
-                  <ChevronDown className={`hidden sm:block w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180 text-blue-600 dark:text-cyan-400' : ''}`} />
-                </button>
+                  <Flame className={`w-3.5 h-3.5 shrink-0 ${streakDays > 0 ? 'text-amber-500 fill-amber-500/30' : 'text-slate-400'}`} />
+                  <span className="whitespace-nowrap">{streakDays}d</span>
+                </div>
+
+                {onToggleTheme && (
+                  <button
+                    type="button"
+                    onClick={onToggleTheme}
+                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer ${
+                      isLight
+                        ? 'text-slate-600 hover:text-slate-950 hover:bg-white hover:shadow-2xs'
+                        : 'text-amber-300 hover:bg-white/10'
+                    }`}
+                    title={isLight ? 'Alternar para Modo Escuro' : 'Alternar para Modo Claro'}
+                    aria-label="Alternar tema de cores"
+                  >
+                    {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                  </button>
+                )}
+              </div>
+
+              {/* Controle Unificado de Conta & Login (Sem duplicar [Entrar] + [Futuro Servidor] lado a lado) */}
+              <div className="relative" ref={userMenuRef}>
+                <div
+                  className={`flex items-center rounded-full border p-0.5 transition-all ${
+                    isLight
+                      ? 'bg-white border-slate-200/90 shadow-2xs'
+                      : 'bg-slate-900/85 border-white/10'
+                  }`}
+                >
+                  {!isGoogleConnected && (!user || user.id === 'usr_default_demo') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onOpenAuth) onOpenAuth();
+                        else window.dispatchEvent(new CustomEvent('open-auth-modal'));
+                      }}
+                      className={`hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        isLight
+                          ? 'text-indigo-700 hover:bg-indigo-50'
+                          : 'text-indigo-300 hover:bg-white/10'
+                      }`}
+                      title="Entrar na sua conta ou cadastrar-se"
+                    >
+                      Entrar
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    className={`flex items-center gap-1.5 px-1.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      isLight ? 'hover:bg-slate-100 text-slate-900' : 'hover:bg-white/10 text-white'
+                    }`}
+                    title={`Conta e Guardião (${studentProfile?.warName || studentProfile?.name || 'Estudante'})`}
+                    aria-label="Abrir menu da conta e configurações"
+                    aria-expanded={isUserMenuOpen}
+                  >
+                    <img
+                      src={currentGuardian.avatar3dUrl}
+                      alt={currentGuardian.name}
+                      className="w-6 h-6 rounded-full object-cover border border-indigo-500/40 shrink-0"
+                    />
+                    {(isGoogleConnected || (user && user.id !== 'usr_default_demo')) && (
+                      <span className="hidden 2xl:inline text-xs font-bold truncate max-w-[96px]">
+                        {studentProfile?.warName || studentProfile?.name || user?.name || 'Minha Conta'}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 mr-0.5 ${
+                        isUserMenuOpen ? 'rotate-180 text-indigo-600 dark:text-cyan-400' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
 
                 {/* Dropdown Menu da Conta */}
                 {isUserMenuOpen && (
@@ -714,25 +778,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
-              {/* Botão de Assinatura */}
+              {/* Botão de Assinatura (Único CTA de Alto Destaque Quente) */}
               {plan === 'aspirante' ? (
                 <button
+                  type="button"
                   onClick={onOpenPricing}
-                  className="flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-[11px] sm:text-xs font-black tracking-wide transition-all shadow-md shadow-amber-500/20 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-[11px] sm:text-xs font-black tracking-tight transition-all shadow-sm shadow-orange-500/25 whitespace-nowrap shrink-0 cursor-pointer"
                   title="Conhecer Planos e Preços"
                   aria-label="Conhecer Planos e Assinar Pro"
                 >
-                  <Crown className="w-3.5 h-3.5 fill-black shrink-0" />
-                  <span className="hidden sm:inline">ASSINAR PRO</span>
-                  <span className="inline sm:hidden">PRO</span>
+                  <Crown className="w-3.5 h-3.5 fill-slate-950 shrink-0" />
+                  <span className="hidden sm:inline">Assinar Pro</span>
+                  <span className="inline sm:hidden">Pro</span>
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={onOpenPricing}
-                  className={`flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${planMeta.badgeClass}`}
+                  className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer ${planMeta.badgeClass}`}
                   aria-label={`Plano ativo: ${planMeta.shortLabel}`}
                 >
-                  <PlanIcon plan={plan} size="xs" variant="badge" decorative className="!w-5 !h-5 !rounded-md" />
+                  <PlanIcon plan={plan} size="xs" variant="badge" decorative className="!w-5 !h-5 !rounded-full" />
                   <span>{planMeta.shortLabel}</span>
                 </button>
               )}
@@ -740,6 +806,64 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
           </div>
+
+          {/* Sub-Barra Contextual de Abas Irmãs em 1 Clique (Exibida no Desktop quando dentro de um Pilar) */}
+          {currentPillar && activeTab !== 'landing' && (
+            <div
+              className={`hidden lg:flex items-center justify-between gap-3 py-1.5 border-t text-xs ${
+                isLight ? 'border-slate-100' : 'border-white/5'
+              }`}
+            >
+              <div className="flex items-center gap-1 overflow-x-auto">
+                <span
+                  className={`text-[10px] font-extrabold uppercase tracking-wider pr-2 ${
+                    isLight ? 'text-slate-400' : 'text-slate-500'
+                  }`}
+                >
+                  {currentPillar.name}:
+                </span>
+                {currentPillar.items.map((item) => {
+                  const ItemIcon = item.icon;
+                  const isCurrent = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleTabClick(item.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                        isCurrent
+                          ? isLight
+                            ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200'
+                            : 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/35'
+                          : isLight
+                          ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                          : 'text-slate-400 hover:text-white hover:bg-white/5'
+                      }`}
+                    >
+                      <ItemIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsMegaMenuOpen(true)}
+                className={`inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer shrink-0 ${
+                  isLight ? 'text-slate-400 hover:text-indigo-600' : 'text-slate-500 hover:text-cyan-400'
+                }`}
+              >
+                <Search className="w-3 h-3" />
+                <span>Todas as abas (Ctrl+K)</span>
+              </button>
+            </div>
+          )}
 
           {/* Barra Unificada Mobile & Tablet dos 4 Pilares (Única navegação abaixo de lg:, 100% encaixada) */}
           <div
@@ -821,6 +945,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
       </header>
+
+      <QuickSearchModal
+        isOpen={isMegaMenuOpen}
+        isLight={isLight}
+        activeTab={activeTab}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        tabs={navTabs}
+        onSelectTab={(id) => handleTabClick(id)}
+        onClose={() => setIsMegaMenuOpen(false)}
+      />
     </>
   );
 };

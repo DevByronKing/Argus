@@ -149,6 +149,57 @@ class JobManagerService {
     banca: string,
     rawText: string
   ): ExamSubject[] {
+    // Se o usuário enviou texto real do edital, extrai disciplinas e tópicos reais antes do fallback heurístico
+    const cleanedLines = (rawText || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length >= 4 && l.length <= 180);
+
+    if (cleanedLines.length >= 3) {
+      const parsedSubjects: ExamSubject[] = [];
+      cleanedLines.slice(0, 10).forEach((line, idx) => {
+        const [rawSubject, rawTopics] = line.includes(':') ? line.split(/:(.+)/) : [line, ''];
+        const subjectTitle = rawSubject.replace(/^[-•\d.)\s]+/, '').trim();
+        if (subjectTitle.length < 3) return;
+        const topicParts = (rawTopics || '')
+          .split(/[;•|]/)
+          .map((t) => t.trim())
+          .filter((t) => t.length >= 3)
+          .slice(0, 6);
+        const topics =
+          topicParts.length > 0
+            ? topicParts.map((tName, tIdx) => ({
+                id: `t-parsed-${idx}-${tIdx}`,
+                name: tName,
+                frequencyInBanca: (tIdx < 2 ? 'Alta' : 'Média') as 'Alta' | 'Média',
+                accuracyRate: 50,
+                status: 'Não Estudado' as const,
+              }))
+            : [
+                {
+                  id: `t-parsed-${idx}-0`,
+                  name: `Tópicos Essenciais de ${subjectTitle} (${banca})`,
+                  frequencyInBanca: 'Alta' as const,
+                  accuracyRate: 50,
+                  status: 'Não Estudado' as const,
+                },
+              ];
+
+        parsedSubjects.push({
+          id: `sub-parsed-${Date.now()}-${idx}`,
+          name: subjectTitle,
+          weight: idx < 3 ? 3 : 2,
+          relevancePercentage: Math.max(8, Math.round(100 / Math.min(cleanedLines.length, 8))),
+          totalTopics: topics.length,
+          topics,
+        });
+      });
+
+      if (parsedSubjects.length >= 2) {
+        return parsedSubjects;
+      }
+    }
+
     const combined = `${title} ${role} ${rawText}`.toLowerCase();
 
     if (combined.includes('polic') || combined.includes('prf') || combined.includes('pf')) {

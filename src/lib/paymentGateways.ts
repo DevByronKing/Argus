@@ -10,6 +10,7 @@ export interface PixPaymentResult {
   transactionId: string;
   pixCopyPaste: string;
   qrCodeUrl: string;
+  checkoutUrl?: string;
   expiresAt: string;
   amount: number;
   provider: 'asaas' | 'stripe' | 'simulated';
@@ -208,5 +209,115 @@ export class PaymentGateway {
     } catch {
       return 'pending_payment';
     }
+  }
+
+  /**
+   * Gera cobrança oficial de Cartão de Crédito via Checkout Hospedado Asaas (PCI-DSS Nível 1, sem trafegar PAN/CVV no servidor próprio).
+   */
+  static async createCardCheckoutCharge(params: {
+    planId: string;
+    amount: number;
+    installments?: number;
+    userEmail: string;
+    userName: string;
+    description: string;
+    cpfCnpj?: string;
+  }): Promise<PixPaymentResult> {
+    const asaasApiKey = getAsaasApiKey();
+    const isAsaasProduction =
+      process.env.ASAAS_ENVIRONMENT === 'production' || asaasApiKey.includes('_prod_');
+    const asaasBaseUrl = isAsaasProduction
+      ? 'https://api.asaas.com/v3'
+      : 'https://sandbox.asaas.com/api/v3';
+    const safeInstallments = Math.min(12, Math.max(1, Number(params.installments) || 1));
+
+    if (asaasApiKey && !asaasApiKey.includes('sua-chave')) {
+      try {
+        const rawCpf = params.cpfCnpj ? params.cpfCnpj.replace(/\D/g, '') : '';
+        const hasValidDoc = rawCpf.length === 11 || rawCpf.length === 14;
+        if (isAsaasProduction && !hasValidDoc) {
+          throw new Error('Informe um CPF (11 dígitos) ou CNPJ válido para gerar o link seguro de pagamento por cartão.');
+        }
+        const cleanCpf = hasValidDoc ? rawCpf : '11144477735';
+        const chargeValue = isAsaasProduction ? Math.max(params.amount, 5.0) : params.amount;
+
+        const customerRes = await fetch(`${asaasBaseUrl}/customers`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            access_token: asaasApiKey,
+          },
+          body: JSON.stringify({
+            name: params.userName || 'Aluno Argus',
+            email: params.userEmail || 'aluno@argus.app.br',
+            notificationDisabled: true,
+            cpfCnpj: cleanCpf,
+          }),
+        });
+        const customerData = await customerRes.json();
+        const customerId = customerData?.id;
+
+        if (customerId) {
+          const dueDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+          const paymentPayload: Record<string, any> = {
+            customer: customerId,
+            billingType: 'CREDIT_CARD',
+            value: chargeValue,
+            dueDate,
+            description: params.description,
+            postalService: false,
+          };
+          if (safeInstallments > 1 && chargeValue >= 30) {
+            paymentPayload.installmentCount = safeInstallments;
+            paymentPayload.totalValue = chargeValue;
+          }
+
+          const paymentRes = await fetch(`${asaasBaseUrl}/payments`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              access_token: asaasApiKey,
+            },
+            body: JSON.stringify(paymentPayload),
+          });
+          const paymentData = await paymentRes.json();
+          if (paymentData?.id && paymentData?.invoiceUrl) {
+            return {
+              transactionId: paymentData.id,
+              pixCopyPaste: '',
+              qrCodeUrl: '',
+              checkoutUrl: paymentData.invoiceUrl,
+              expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+              amount: chargeValue,
+              provider: 'asaas',
+            };
+          }
+        }
+      } catch (err: any) {
+        if (process.env.NODE_ENV === 'production' && isAsaasProduction) {
+          throw new Error(
+            err?.message?.includes('CPF')
+              ? err.message
+              : 'Não foi possível gerar o link seguro de cartão no Asaas. Verifique os dados ou pague via Pix.'
+          );
+        }
+      }
+    }
+
+    if (process.env.NODE_ENV === 'production' && isAsaasProduction) {
+      throw new Error('Não foi possível emitir a fatura de cartão no Asaas. Verifique o CPF informado.');
+    }
+
+    const txId = `tx_card_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    return {
+      transactionId: txId,
+      pixCopyPaste: '',
+      qrCodeUrl: '',
+      checkoutUrl: `/obrigado?txId=${encodeURIComponent(txId)}&simulated=1`,
+      expiresAt,
+      amount: params.amount,
+      provider: 'simulated',
+    };
   }
 }

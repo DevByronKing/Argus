@@ -220,80 +220,17 @@ export const CheckoutPaymentSection: React.FC<CheckoutPaymentSectionProps> = ({
         </div>
       )}
 
-      {/* OPÇÃO CARTÃO DE CRÉDITO */}
+      {/* OPÇÃO CARTÃO DE CRÉDITO (CHECKOUT CRIPTOGRAFADO ASAAS) */}
       {paymentMethod === 'cartao' && (
         <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-              Número do Cartão
-            </label>
-            <input
-              type="text"
-              maxLength={19}
-              value={cardNumber}
-              onChange={(e) => setCardNumber(e.target.value)}
-              placeholder="0000 0000 0000 0000"
-              data-clarity-mask="true"
-              data-mask="true"
-              data-private="true"
-              autoComplete="cc-number"
-              className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-mono focus:outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-              Nome Impresso no Cartão
-            </label>
-            <input
-              type="text"
-              value={cardHolder}
-              onChange={(e) => setCardHolder(e.target.value)}
-              placeholder="Ex: CARLOS E SOUZA"
-              data-clarity-mask="true"
-              data-mask="true"
-              data-private="true"
-              autoComplete="cc-name"
-              className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm uppercase focus:outline-none focus:border-blue-500 font-bold"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                Validade
-              </label>
-              <input
-                type="text"
-                maxLength={5}
-                value={cardExpiry}
-                onChange={(e) => setCardExpiry(e.target.value)}
-                placeholder="MM/AA"
-                data-clarity-mask="true"
-                data-mask="true"
-                data-private="true"
-                autoComplete="cc-exp"
-                className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-mono focus:outline-none focus:border-blue-500"
-              />
+          <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+              <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>Pagamento em Ambiente Bancário Criptografado (Asaas S.A.)</span>
             </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                Código CVV
-              </label>
-              <input
-                type="password"
-                maxLength={4}
-                value={cardCvv}
-                onChange={(e) => setCardCvv(e.target.value)}
-                placeholder="123"
-                data-clarity-mask="true"
-                data-mask="true"
-                data-private="true"
-                autoComplete="cc-csc"
-                className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-mono focus:outline-none focus:border-blue-500"
-              />
-            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Para máxima segurança, os dados do cartão são inseridos diretamente na página oficial criptografada da instituição autorizada pelo Banco Central.
+            </p>
           </div>
 
           <div>
@@ -311,7 +248,7 @@ export const CheckoutPaymentSection: React.FC<CheckoutPaymentSectionProps> = ({
                   <option value={3}>3x de R$ {(finalPrice / 3).toFixed(2)} (sem juros)</option>
                   <option value={6}>6x de R$ {(finalPrice / 6).toFixed(2)} (sem juros)</option>
                   <option value={10}>10x de R$ {(finalPrice / 10).toFixed(2)} (sem juros)</option>
-                  <option value={12}>12x de R$ 149,70 (sem juros • Até a Posse)</option>
+                  <option value={12}>12x de R$ {(finalPrice / 12).toFixed(2)} (sem juros • Vitalício)</option>
                 </>
               ) : (
                 <>
@@ -359,7 +296,7 @@ export const CheckoutPaymentSection: React.FC<CheckoutPaymentSectionProps> = ({
             <p className="leading-relaxed">
               <strong>Preço &amp; Periodicidade:</strong>{' '}
               {selectedPlan === 'black' && billingCycle === 'vitalicio'
-                ? 'R$ 1.497 à vista ou até 12x de R$ 149,70 (pagamento único sem renovação).'
+                ? 'R$ 1.497,00 à vista ou em até 12x de R$ 124,75 sem juros (pagamento único sem renovação).'
                 : billingCycle === 'mensal'
                 ? `R$ ${finalPrice.toFixed(2)}/mês com renovação mensal recorrente.`
                 : `12x de R$ ${(finalPrice / 12).toFixed(2)} (Total de R$ ${finalPrice.toFixed(2)}/ano) com renovação anual.`}

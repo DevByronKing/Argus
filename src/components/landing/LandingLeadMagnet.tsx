@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Zap, ArrowRight, Clock, Calendar, ShieldAlert, CheckCircle2 } from 'lucide-react';
-import { INITIAL_EXAMS } from '@/lib/mockData';
+import { INITIAL_EXAMS } from '@/lib/examsCatalog';
 
 interface LandingLeadMagnetProps {
   onStartEdital: () => void;

@@ -1,0 +1,68 @@
+import { StatutoryRuleSeed } from './matrixConstAdm';
+
+export const MATRIX_ADVANCED_CONCURSOS: StatutoryRuleSeed[] = [
+  {
+    key: 'educ-ldb-lei9394-diretrizes',
+    subjectName: 'Legislação Educacional',
+    topicName: 'Educação Básica Obrigatória na CF/88 e LDB',
+    citation: 'Arts. 208 e 212 da CF/88 e Arts. 4º e 24 da Lei 9.394/1996 (LDB)',
+    trueRule: 'A educação básica é obrigatória e gratuita dos 4 aos 17 anos de idade (pré-escola, fundamental e médio), com mínimo anual de 800 horas e 200 dias letivos (excluídos exames finais), aplicando a União ao menos 18% e Estados/DF/Municípios 25% dos impostos.',
+    falseRule: 'A obrigatoriedade da educação básica inicia-se aos zero anos na creche, e a União deve aplicar no mínimo 25% da receita de impostos em ensino.',
+    distractors: [
+      'Inicia-se a educação básica obrigatória aos zero anos na creche e encerra-se aos catorze anos.',
+      'Obriga o artigo 212 da Constituição a União a aplicar no mínimo vinte e cinco por cento em ensino.',
+      'Computam-se os dias reservados aos exames finais dentro do mínimo de duzentos dias letivos da LDB.',
+      'Integra a educação superior a estrutura da educação básica definida no artigo 21 da LDB.',
+    ],
+    trap: 'Incluir creche (0-3a) na obrigatoriedade dos 4-17a, contar exames finais nos 200 dias ou trocar os 18% da União por 25%.',
+    explanation: 'Art. 208, I, CF: obrigatória dos 4 aos 17 anos. LDB (art. 24, I): mínimo 800h e 200 dias letivos (excluídos exames finais). Art. 212, CF: União >= 18%; Estados/DF/Municípios >= 25%.',
+  },
+  {
+    key: 'admgeral-pdca-arquivologia-idades',
+    subjectName: 'Administração Geral e Pública',
+    topicName: 'Ciclo PDCA, BSC e Três Idades Documentais',
+    citation: 'Gestão da Qualidade e Lei 8.159/1991 (Arquivos)',
+    trueRule: 'No Ciclo PDCA planejam-se metas e métodos (Plan), executa-se (Do), verificam-se resultados (Check) e age-se corretivamente (Act); e na Lei nº 8.159/1991 documentos de arquivo permanente são inalienáveis e imprescritíveis, jamais podendo ser eliminados.',
+    falseRule: 'Documentos de arquivo permanente que perderam valor administrativo imediato podem ser descartados após dez anos mediante autorização do protocolo.',
+    distractors: [
+      'Permite-se eliminar documentos recolhidos ao arquivo permanente após vinte anos de guarda histórica.',
+      'Denomina-se recolhimento a passagem do arquivo corrente ao intermediário, e transferência a ida ao permanente.',
+      'Limita-se o Balanced Scorecard (BSC) exclusivamente a indicadores financeiros contábeis.',
+      'Ocorre a definição inicial das metas estratégicas somente na última etapa (Act) do Ciclo PDCA.',
+    ],
+    trap: 'Inverter Transferência (intermediário) com Recolhimento (permanente) ou permitir eliminação de arquivo permanente.',
+    explanation: 'Transferência leva ao intermediário; Recolhimento leva ao permanente (inalienável e imprescritível, nunca eliminado: art. 10 da Lei 8.159/91).',
+  },
+  {
+    key: 'dh-tratados-art5-par3-stf',
+    subjectName: 'Direitos Humanos',
+    topicName: 'Hierarquia dos Tratados Internacionais de Direitos Humanos',
+    citation: 'Art. 5º, § 3º, CF/88 e RE 466.343/STF',
+    trueRule: 'Tratados internacionais de direitos humanos aprovados em cada Casa do Congresso, em dois turnos, por três quintos dos votos equivalem às emendas constitucionais; se aprovados pelo rito ordinário, possuem status supralegal (abaixo da CF e acima das leis).',
+    falseRule: 'Todos os tratados internacionais de direitos humanos ratificados pelo Brasil ingressam automaticamente com hierarquia de lei ordinária federal.',
+    distractors: [
+      'Ingressam todos os tratados de direitos humanos não votados por três quintos com mero status de lei ordinária.',
+      'Adquire qualquer tratado comercial ou tributário status de emenda constitucional se tratar de finanças.',
+      'Exige o art. 5º, § 3º, aprovação em turno único por maioria simples para equivalência a emenda constitucional.',
+      'Permite o Pacto de São José da Costa Rica a prisão civil do depositário infiel no direito brasileiro atual.',
+    ],
+    trap: 'Dar status de lei ordinária a tratado de DH sem quórum qualificado (tem status SUPRALEGAL!) ou permitir prisão do depositário infiel (SV 25/STF).',
+    explanation: 'Tratado de DH com rito de PEC (2 turnos, 3/5) = Emenda Constitucional; Tratado de DH com rito comum = Supralegal (SV 25); tratados comuns = Lei Ordinária.',
+  },
+  {
+    key: 'amb-resp-triplice-art225',
+    subjectName: 'Direito Ambiental',
+    topicName: 'Tríplice Responsabilidade Ambiental e Imprescritibilidade',
+    citation: 'Art. 225, § 3º, CF/88, Súmula 623/STJ e Tema 999/STF',
+    trueRule: 'A responsabilidade civil por dano ambiental é objetiva (risco integral, sem excludente de força maior), solidária e propter rem (Súmula 623/STJ), sendo imprescritível a pretensão de reparação civil ambiental (Tema 999/STF), admitida a responsabilidade penal da pessoa jurídica.',
+    falseRule: 'A reparação civil por dano ambiental prescreve em cinco anos, exige prova de culpa do poluidor e exclui a pessoa jurídica de responsabilidade penal.',
+    distractors: [
+      'Prescreve em cinco anos a pretensão de reparação civil de dano ambiental coletivo.',
+      'Afasta-se a responsabilidade civil ambiental pela ocorrência de força maior ou cláusula de não indenizar.',
+      'Exige o STF a dupla imputação obrigatória (pessoa jurídica e pessoa física juntas) para ação penal ambiental.',
+      'Fica o novo adquirente do imóvel rural isento de recompor reserva legal degradada pelo antigo dono.',
+    ],
+    trap: 'Exigir dupla imputação penal obrigatória (superada!) ou esquecer a imprescritibilidade civil ambiental (Tema 999/STF) e obrigação propter rem (Súmula 623/STJ).',
+    explanation: 'Civil ambiental = objetiva pelo risco integral, propter rem (Súmula 623/STJ) e imprescritível (Tema 999/STF); penal = admite PJ sem dupla imputação obrigatória.',
+  },
+];

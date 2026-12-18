@@ -219,53 +219,66 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Gerar Cobrança Pix via Asaas ou EmvCo (sem bypass em produção quando gateway falhar)
-      const pixData = await PaymentGateway.createPixCharge({
-        planId,
-        amount,
-        userEmail: effectiveEmail,
-        userName: String(userName || 'Concurseiro').slice(0, 120),
-        cpfCnpj: cpfCnpj || customerCpf,
-        description: `Argus - Assinatura ${planConfig.name} (${billingCycle === 'annual' || billingCycle === 'anual' ? 'Anual' : 'Mensal'})`,
-      });
+      const isCardPayment = paymentMethod === 'card' || paymentMethod === 'cartao';
+      const chargeData = isCardPayment
+        ? await PaymentGateway.createCardCheckoutCharge({
+            planId,
+            amount,
+            installments: Number(body.installments) || 1,
+            userEmail: effectiveEmail,
+            userName: String(userName || 'Concurseiro').slice(0, 120),
+            cpfCnpj: cpfCnpj || customerCpf,
+            description: `Argus - Assinatura ${planConfig.name} (${billingCycle === 'annual' || billingCycle === 'anual' ? 'Anual' : billingCycle === 'vitalicio' ? 'Vitalício' : 'Mensal'})`,
+          })
+        : await PaymentGateway.createPixCharge({
+            planId,
+            amount,
+            userEmail: effectiveEmail,
+            userName: String(userName || 'Concurseiro').slice(0, 120),
+            cpfCnpj: cpfCnpj || customerCpf,
+            description: `Argus - Assinatura ${planConfig.name} (${billingCycle === 'annual' || billingCycle === 'anual' ? 'Anual' : 'Mensal'})`,
+          });
 
       const normalizedBillingCycle: 'monthly' | 'annual' =
         billingCycle === 'monthly' || billingCycle === 'mensal' ? 'monthly' : 'annual';
 
       await TransactionManager.createAsync({
-        id: pixData.transactionId,
+        id: chargeData.transactionId,
         userId: verifiedUser?.id,
         planId: planId as SubscriptionPlan,
         billingCycle: normalizedBillingCycle,
         amount,
-        paymentMethod: paymentMethod === 'card' ? 'card' : 'pix',
+        paymentMethod: isCardPayment ? 'card' : 'pix',
         status: 'pending_payment',
-        pixCode: pixData.pixCopyPaste,
-        qrCodeUrl: pixData.qrCodeUrl,
-        provider: pixData.provider,
+        pixCode: chargeData.pixCopyPaste,
+        qrCodeUrl: chargeData.qrCodeUrl,
+        provider: chargeData.provider,
         userEmail: effectiveEmail,
         userName: String(userName || 'Concurseiro').slice(0, 120),
         createdAt: new Date().toISOString(),
-        expiresAt: pixData.expiresAt,
+        expiresAt: chargeData.expiresAt,
       });
 
       const response = NextResponse.json({
         success: true,
-        transactionId: pixData.transactionId,
+        transactionId: chargeData.transactionId,
         planName: planConfig.name,
         amount,
         billingCycle,
-        paymentMethod,
-        provider: pixData.provider,
-        pix: {
-          copyPasteCode: pixData.pixCopyPaste,
-          qrCodeUrl: pixData.qrCodeUrl,
-          expiresAt: pixData.expiresAt,
-        },
+        paymentMethod: isCardPayment ? 'card' : 'pix',
+        provider: chargeData.provider,
+        checkoutUrl: chargeData.checkoutUrl || null,
+        pix: isCardPayment
+          ? null
+          : {
+              copyPasteCode: chargeData.pixCopyPaste,
+              qrCodeUrl: chargeData.qrCodeUrl,
+              expiresAt: chargeData.expiresAt,
+            },
         status: 'pending_payment',
       });
 
-      const signedPoll = await signPollingToken(pixData.transactionId);
+      const signedPoll = await signPollingToken(chargeData.transactionId);
       response.cookies.set('argus_checkout_tx', signedPoll, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',

@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         '/api/*',
         '/admin/*',
-        '/_next/*',
+        '/carrosseis',
         '/.well-known/*',
         '/wp-admin',
         '/wp-login.php',

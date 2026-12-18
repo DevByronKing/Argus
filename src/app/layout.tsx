@@ -18,11 +18,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(APP_BASE_URL),
   applicationName: 'Argus',
   title: {
-    default: 'Argus — O Copiloto Cognitivo para Concursos, OAB e Carreiras Jurídicas',
+    default: 'Argus — Preparação Inteligente para Concursos Públicos e OAB',
     template: '%s | Argus',
   },
-  description: 'Desarme a banca examinadora antes da prova com a visão onisciente do Argus: diagnóstico de pegadinhas para Concursos Públicos e Exame de Ordem (OAB), psicometria TRI, repetição espaçada SM-2 e inteligência artificial.',
-  keywords: ['Argus', 'concursos públicos', 'Exame de Ordem', 'OAB', 'primeira fase OAB', 'peças práticas OAB', 'edital verticalizado', 'inteligência artificial concursos', 'simulador de questões', 'diagnóstico de erros', 'Cebraspe', 'FGV', 'Vunesp', 'FCC'],
+  description: 'Organize seu edital por ordem de importância, resolva questões comentadas das 8 maiores bancas, entenda cada pegadinha na hora e revise automaticamente antes de esquecer.',
+  keywords: ['Argus', 'concursos públicos', 'Exame de Ordem', 'OAB', 'primeira fase OAB', 'peças práticas OAB', 'edital verticalizado', 'questões comentadas concursos', 'simulador de questões', 'caderno de erros', 'Cebraspe', 'FGV', 'Vunesp', 'FCC'],
   authors: [{ name: 'Argus Team', url: APP_BASE_URL }],
   manifest: '/manifest.webmanifest',
   verification: {
@@ -51,22 +51,13 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     url: APP_BASE_URL,
     siteName: 'Argus',
-    title: 'Argus — Desarme a banca examinadora antes da prova',
-    description: 'Diagnóstico cognitivo de pegadinhas para Concursos Públicos e Exame da OAB, ciclo adaptativo e simuladores inéditos com a visão onisciente do Argus.',
-    images: [
-      {
-        url: '/logo-512.png?v=argus_logo10',
-        width: 512,
-        height: 512,
-        alt: 'Argus — Plataforma Cognitiva para Concursos',
-      },
-    ],
+    title: 'Argus — Pare de errar na prova matérias que você já estudou',
+    description: 'Edital organizado por peso, 2.400+ questões comentadas das 8 maiores bancas, caderno de erros e revisão automática para Concursos e OAB.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Argus — O Copiloto Cognitivo para Concursos',
-    description: 'Inteligência Artificial que expõe os distratores da banca examinadora.',
-    images: ['/logo-512.png?v=argus2026'],
+    title: 'Argus — Preparação Inteligente para Concursos e OAB',
+    description: 'Treine nas questões e artigos mais cobrados pela sua banca examinadora.',
   },
   appleWebApp: {
     capable: true,
@@ -160,31 +151,6 @@ export default function RootLayout({
             `,
           }}
         />
-        {process.env.NEXT_PUBLIC_META_PIXEL_ID && (
-          <>
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                  !function(f,b,e,v,n,t,s)
-                  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                  n.queue=[];t=b.createElement(e);t.async=!0;
-                  t.src=v;s=b.getElementsByTagName(e)[0];
-                  s.parentNode.insertBefore(t,s)}(window, document,'script',
-                  'https://connect.facebook.net/en_US/fbevents.js');
-                  fbq('init', '${process.env.NEXT_PUBLIC_META_PIXEL_ID}');
-                  fbq('track', 'PageView');
-                `,
-              }}
-            />
-            <noscript
-              dangerouslySetInnerHTML={{
-                __html: `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${process.env.NEXT_PUBLIC_META_PIXEL_ID}&ev=PageView&noscript=1" alt="" />`,
-              }}
-            />
-          </>
-        )}
       </head>
       <body className="min-h-screen antialiased selection:bg-blue-500/20 selection:text-blue-800 dark:selection:bg-blue-500/30 dark:selection:text-blue-200 font-sans" suppressHydrationWarning>
         <TrackingScripts />

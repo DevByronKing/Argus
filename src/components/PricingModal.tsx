@@ -25,7 +25,7 @@ import { trackConversion } from '@/components/TrackingScripts';
 import { analytics } from '@/lib/analytics';
 import { isFreemiumAllowed } from '@/lib/abTesting';
 import { useCurrency } from '@/lib/currency';
-import { INITIAL_EXAMS } from '@/lib/mockData';
+import { INITIAL_EXAMS } from '@/lib/examsCatalog';
 import { AVAILABLE_COUPONS } from '@/lib/concursosData';
 import { useAuthStore } from '@/store/useAuthStore';
 import { PricingCheckoutView } from './pricing/PricingCheckoutView';
@@ -133,14 +133,16 @@ export const PricingModal: React.FC<PricingModalProps> = ({
     }
   };
 
-  // Buscar / Criar cobrança apenas quando na aba checkout
+  // Buscar / Criar cobrança apenas quando na aba checkout (com CPF e dados reais)
   useEffect(() => {
-    if (!isOpen || activeTab !== 'checkout') return;
+    if (!isOpen || activeTab !== 'checkout' || paymentMethod !== 'pix') return;
+    const cpfDigits = cardCpf.replace(/\D/g, '');
 
     let isMounted = true;
     const loadCheckout = async () => {
       try {
-        const token = useAuthStore.getState().token;
+        const authState = useAuthStore.getState();
+        const token = authState.token;
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (token && !token.startsWith('jwt_mock_')) {
           headers.Authorization = `Bearer ${token}`;
@@ -148,13 +150,16 @@ export const PricingModal: React.FC<PricingModalProps> = ({
         const res = await fetch('/api/checkout', {
           method: 'POST',
           headers,
-          body: JSON.stringify({ 
-            planId: selectedPlanToBuy, 
+          body: JSON.stringify({
+            planId: selectedPlanToBuy,
             billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : selectedPlanToBuy === 'lancamento' ? 'annual' : billingCycle,
-            paymentMethod,
+            paymentMethod: 'pix',
+            userEmail: authState.user?.email || 'aluno@argus.app.br',
+            userName: cardHolder.trim() || authState.user?.name || 'Concurseiro',
+            cpfCnpj: cpfDigits.length >= 11 ? cpfDigits : undefined,
             couponCode: selectedPlanToBuy === 'lancamento' ? undefined : appliedCoupon?.code,
-            targetExam: selectedPlanToBuy === 'lancamento' ? targetExamForLaunch : undefined
-          })
+            targetExam: selectedPlanToBuy === 'lancamento' ? targetExamForLaunch : undefined,
+          }),
         });
         const data = await res.json();
         if (isMounted && data.success) {
@@ -165,15 +170,20 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             setPixCode(data.pix.copyPasteCode);
             setQrCodeImg(data.pix.qrCodeUrl);
           }
+        } else if (isMounted && !data.success && data.error) {
+          setCardError(data.error);
         }
       } catch (err) {
         console.warn('Erro ao inicializar checkout:', err);
       }
     };
 
-    loadCheckout();
-    return () => { isMounted = false; };
-  }, [isOpen, activeTab, selectedPlanToBuy, billingCycle, paymentMethod, appliedCoupon, targetExamForLaunch, finalAmount]);
+    const timer = setTimeout(loadCheckout, 450);
+    return () => {
+      isMounted = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, activeTab, selectedPlanToBuy, billingCycle, paymentMethod, appliedCoupon, targetExamForLaunch, finalAmount, cardCpf, cardHolder]);
 
   // Polling automático da confirmação do webhook a cada 3 segundos
   useEffect(() => {
@@ -217,21 +227,61 @@ export const PricingModal: React.FC<PricingModalProps> = ({
     setActiveTab('checkout');
   };
 
-  // Confirmação de Pagamento (Pix ou Cartão) com Verificação Estrita no Servidor / Asaas
+  // Confirmação de Pagamento (Pix ou Cartão via Checkout Seguro Asaas)
   const handleConfirmPayment = async () => {
     setCardError(null);
+    const cpfDigits = cardCpf.replace(/\D/g, '');
 
     if (paymentMethod === 'card') {
-      const digitsOnly = cardNumber.replace(/\D/g, '');
-      const cpfDigits = cardCpf.replace(/\D/g, '');
-      if (digitsOnly.length < 13 || !cardHolder.trim() || cardExpiry.trim().length < 4 || cardCvv.trim().length < 3 || cpfDigits.length < 11) {
-        setCardError('Preencha todos os dados do cartão e o CPF do titular (11 dígitos) para processar o pagamento.');
+      if (!cardHolder.trim() || cpfDigits.length < 11) {
+        setCardError('Informe seu nome completo e o CPF (11 dígitos) acima para abrir o pagamento seguro por cartão.');
         return;
       }
+      setIsProcessing(true);
+      try {
+        const authState = useAuthStore.getState();
+        const token = authState.token;
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (token && !token.startsWith('jwt_mock_')) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+        const createRes = await fetch('/api/checkout', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            planId: selectedPlanToBuy,
+            billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : selectedPlanToBuy === 'lancamento' ? 'annual' : billingCycle,
+            paymentMethod: 'card',
+            installments: Number(cardInstallments) || 1,
+            userEmail: authState.user?.email || 'aluno@argus.app.br',
+            userName: cardHolder.trim(),
+            cpfCnpj: cpfDigits,
+            couponCode: selectedPlanToBuy === 'lancamento' ? undefined : appliedCoupon?.code,
+            targetExam: selectedPlanToBuy === 'lancamento' ? targetExamForLaunch : undefined,
+          }),
+        });
+        const createData = await createRes.json().catch(() => null);
+        setIsProcessing(false);
+        if (!createRes.ok || !createData?.success) {
+          setCardError(createData?.error || 'Faça login rápido na plataforma para gerar a fatura segura por cartão.');
+          return;
+        }
+        if (createData.transactionId) {
+          setTransactionId(createData.transactionId);
+        }
+        if (createData.checkoutUrl && typeof window !== 'undefined' && createData.checkoutUrl.startsWith('http')) {
+          window.open(createData.checkoutUrl, '_blank', 'noopener,noreferrer');
+        }
+        setCardError('Fatura criptografada aberta em nova guia. Assim que o cartão for aprovado, seu plano será liberado automaticamente.');
+      } catch {
+        setIsProcessing(false);
+        setCardError('Não foi possível abrir o checkout de cartão agora. Tente novamente ou pague via Pix imediato.');
+      }
+      return;
     }
 
     if (!transactionId) {
-      setCardError('Aguarde a geração da cobrança oficial antes de verificar o pagamento.');
+      setCardError('Informe seu nome e CPF (11 dígitos) acima para emitir o QR Code Pix oficial.');
       return;
     }
 

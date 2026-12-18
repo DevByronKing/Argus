@@ -4,29 +4,50 @@ import { useState, useEffect, useCallback } from 'react';
 import { analytics } from '@/lib/analytics';
 
 const PAGE_TITLES: Record<string, string> = {
-  landing: 'Argus — O Copiloto Cognitivo para Concursos, OAB e Carreiras Jurídicas',
-  dashboard: 'Cockpit de Dados & Heatmap 365d | Argus',
-  progressao: 'Progressão Tática dos Guardiões (CP) | Argus',
-  simulator: 'Arena de Combate (Simulador 60/40) | Argus',
-  flashcards: 'SRS Flashcards 3D (Repetição Espaçada) | Argus',
-  mistakes: 'Caderno de Erros Inteligente & Revanche | Argus',
-  vademecum: 'Smart Vade Mecum & Lei Seca | Argus',
-  questions: 'Banco de Questões Comentadas | Argus',
-  edital: 'Edital Verticalizado por IA | Argus',
-  cycle: 'Ciclos de Estudo Adaptativos (Meirelles) | Argus',
-  discursivas: 'Estúdio de Redação & Peças OAB | Argus',
-  'oral-exam': 'Simulador de Prova Oral (Carreiras Jurídicas & Estado) | Argus',
-  summaries: 'Resumos Inteligentes 80/20 | Argus',
-  resumos: 'Resumos Inteligentes 80/20 | Argus',
-  psychometrics: 'Psicometria TRI da Banca | Argus',
-  radar: 'Radar de Concursos 2026 | Argus',
-  'pricing-plans': 'Planos & Assinaturas | Argus',
-  settings: 'Configurações do Aluno | Argus',
-  checkout: 'Checkout Seguro | Argus',
-  'welcome-success': 'Bem-vindo(a) ao Argus! Matrícula Confirmada',
-  subscription: 'Gerenciar Assinatura | Argus',
-  help: 'Ajuda & Suporte | Argus',
+  landing: 'Argus — Preparação Inteligente para Concursos Públicos e OAB',
+  dashboard: 'Meu Desempenho e Evolução | Argus',
+  progressao: 'Progressão dos Guardiões (Créditos de Precisão) | Argus',
+  simulator: 'Simulador de Questões Comentadas | Argus',
+  flashcards: 'Cartões de Memorização e Revisão | Argus',
+  mistakes: 'Caderno de Erros e Modo Revanche | Argus',
+  vademecum: 'Leis e Artigos Mais Cobrados | Argus',
+  questions: 'Banco de Questões Comentadas por Banca | Argus',
+  edital: 'Meu Edital Organizado por Importância | Argus',
+  cycle: 'Plano de Estudos Diário | Argus',
+  discursivas: 'Treino de Redação e Peças da OAB | Argus',
+  'oral-exam': 'Simulador de Prova Oral | Argus',
+  summaries: 'Resumos Direto ao Ponto | Argus',
+  resumos: 'Resumos Direto ao Ponto | Argus',
+  psychometrics: 'Padrões de Pegadinhas da Banca | Argus',
+  radar: 'Concursos Abertos e Previstos 2026 | Argus',
+  'pricing-plans': 'Planos e Preços | Argus',
+  settings: 'Configurações da Conta | Argus',
+  checkout: 'Pagamento Seguro | Argus',
+  'welcome-success': 'Acesso Liberado | Argus',
+  subscription: 'Minha Assinatura | Argus',
+  help: 'Ajuda e Suporte | Argus',
 };
+
+function syncTabUrl(tab: string, replace = false) {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (!tab || tab === 'landing') {
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.set('tab', tab);
+    }
+    const nextHref = `${url.pathname}${url.search}${url.hash}`;
+    const currentHref = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextHref !== currentHref) {
+      if (replace) {
+        window.history.replaceState({ argusTab: tab }, '', nextHref);
+      } else {
+        window.history.pushState({ argusTab: tab }, '', nextHref);
+      }
+    }
+  } catch {}
+}
 
 export function useArgusNavigation(initialTab = 'landing') {
   const [activeTab, setActiveTab] = useState<string>(initialTab);
@@ -37,6 +58,7 @@ export function useArgusNavigation(initialTab = 'landing') {
       if (nextTab !== activeTab) {
         setTabHistory((prev) => [...prev.slice(-15), activeTab]);
         setActiveTab(nextTab);
+        syncTabUrl(nextTab, false);
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -50,17 +72,33 @@ export function useArgusNavigation(initialTab = 'landing') {
       const prev = tabHistory[tabHistory.length - 1];
       setTabHistory((h) => h.slice(0, -1));
       setActiveTab(prev);
+      syncTabUrl(prev, true);
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else {
       setActiveTab('landing');
+      syncTabUrl('landing', true);
     }
   }, [tabHistory]);
 
   const handleGoHome = useCallback(() => {
     handleNavigateWithHistory('landing');
   }, [handleNavigateWithHistory]);
+
+  // Suporte ao botão Voltar/Avançar nativo do navegador e celular
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tabFromUrl = params.get('tab') || 'landing';
+        setActiveTab(tabFromUrl);
+      } catch {}
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Transição de abas: Rolagem suave automática para o topo e atualização dinâmica do título da página
   useEffect(() => {
@@ -70,7 +108,7 @@ export function useArgusNavigation(initialTab = 'landing') {
           window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
         });
       }
-      const pageTitle = PAGE_TITLES[activeTab] || 'Argus — Copiloto Cognitivo';
+      const pageTitle = PAGE_TITLES[activeTab] || 'Argus — Preparação para Concursos e OAB';
       document.title = pageTitle;
       analytics.track('pageview', {
         tab: activeTab,

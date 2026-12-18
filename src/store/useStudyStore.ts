@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { MistakeEntry, UserMetrics, Flashcard } from '@/lib/types';
-import { INITIAL_MISTAKES, INITIAL_METRICS } from '@/lib/mockData';
+import { INITIAL_METRICS } from '@/lib/examsCatalog';
 
 interface StudyState {
   // Caderno de Erros

@@ -103,8 +103,8 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     },
     {
       id: 'psychometrics',
-      label: 'Psicometria TRI',
-      shortLabel: 'Psico',
+      label: 'Pegadinhas da Banca',
+      shortLabel: 'Pegadinhas',
       icon: Microscope,
       badge: 'IA',
       badgeColor: 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'

@@ -349,6 +349,37 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
             </div>
           </div>
 
+          {/* Identificação Fiscal Obrigatória (Asaas / Banco Central — Pix e Cartão) */}
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                  Nome Completo:
+                </label>
+                <input
+                  type="text"
+                  value={cardHolder}
+                  onChange={(e) => setCardHolder(e.target.value)}
+                  placeholder="Seu nome completo"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                  CPF do Titular (11 dígitos):
+                </label>
+                <input
+                  type="text"
+                  value={cardCpf}
+                  onChange={(e) => setCardCpf(e.target.value)}
+                  placeholder="000.000.000-00"
+                  maxLength={14}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* PIX FLOW */}
           {paymentMethod === 'pix' && (
             <div className="space-y-4 animate-fadeIn">
@@ -445,91 +476,29 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
                 </div>
               )}
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
+                <div className="p-3 rounded-xl bg-white dark:bg-dark-surface border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Por segurança bancária, os números do cartão são digitados diretamente na página criptografada oficial do Asaas S.A. após clicar no botão abaixo.
+                </div>
+
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                    Número do Cartão de Crédito:
+                    Parcelamento no Cartão:
                   </label>
-                  <input
-                    type="text"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
-                    placeholder="0000 0000 0000 0000"
-                    maxLength={19}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                      Nome Impresso no Cartão:
-                    </label>
-                    <input
-                      type="text"
-                      value={cardHolder}
-                      onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
-                      placeholder="NOME COMPLETO DO TITULAR"
-                      className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white uppercase"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                      CPF do Titular (Antifraude):
-                    </label>
-                    <input
-                      type="text"
-                      value={cardCpf}
-                      onChange={(e) => setCardCpf(e.target.value)}
-                      placeholder="000.000.000-00"
-                      maxLength={14}
-                      className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                      Validade:
-                    </label>
-                    <input
-                      type="text"
-                      value={cardExpiry}
-                      onChange={(e) => setCardExpiry(e.target.value)}
-                      placeholder="MM/AA"
-                      maxLength={5}
-                      className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                      CVV:
-                    </label>
-                    <input
-                      type="text"
-                      value={cardCvv}
-                      onChange={(e) => setCardCvv(e.target.value)}
-                      placeholder="123"
-                      maxLength={4}
-                      className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-                      Parcelas:
-                    </label>
-                    <select
-                      value={cardInstallments}
-                      onChange={(e) => setCardInstallments(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white"
-                    >
-                      <option value="1">1x de {formatPrice(finalAmount)} sem juros</option>
-                      <option value="3">3x de {formatPrice(finalAmount / 3)} sem juros</option>
-                      <option value="6">6x de {formatPrice(finalAmount / 6)} sem juros</option>
-                      <option value="12">12x de {formatPrice(finalAmount / 12)}</option>
-                    </select>
-                  </div>
+                  <select
+                    value={cardInstallments}
+                    onChange={(e) => setCardInstallments(e.target.value)}
+                    className="w-full p-2.5 rounded-xl bg-white dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white cursor-pointer"
+                  >
+                    <option value="1">1x de {formatPrice(finalAmount)} sem juros</option>
+                    {finalAmount >= 90 && (
+                      <>
+                        <option value="3">3x de {formatPrice(finalAmount / 3)} sem juros</option>
+                        <option value="6">6x de {formatPrice(finalAmount / 6)} sem juros</option>
+                        <option value="12">12x de {formatPrice(finalAmount / 12)} sem juros</option>
+                      </>
+                    )}
+                  </select>
                 </div>
               </div>
 

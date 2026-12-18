@@ -19,7 +19,7 @@ import {
   QrCode
 } from 'lucide-react';
 import { SubscriptionPlan } from '@/lib/types';
-import { INITIAL_EXAMS } from '@/lib/mockData';
+import { INITIAL_EXAMS } from '@/lib/examsCatalog';
 import { PlanIcon } from './pricing/PlanIcon';
 
 interface PricingPlansTabProps {
@@ -60,12 +60,12 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       priceAnnualPerMonth: 97.00,
       description: 'Pagamento único focado em 1 concurso à sua escolha (válido até a prova ou por até 180 dias).',
       features: [
-        '1 Concurso Exclusivo com Edital Travado (até 180 dias)',
-        'Banco de 1.100+ Questões Oficiais Auditadas (8 Bancas)',
-        'Diagnósticos de Pegadinhas com IA',
-        'Edital Verticalizado 80/20 & Rota de Horas',
-        'Caderno de Erros Automático com Algoritmo SM-2',
-        'Vade Mecum com Artigos Quentes & Leitura em Áudio',
+        '1 Concurso Exclusivo com Edital Focado (até 180 dias)',
+        '2.400+ Questões Selecionadas de Alta Cobrança (8 Bancas)',
+        'Explicação na Hora do Motivo do Erro com Base na Lei',
+        'Edital Organizado por Peso & Divisão de Horas',
+        'Caderno de Erros & Cartões de Revisão Automáticos',
+        'Leis e Artigos Mais Cobrados com Leitura em Áudio',
         'Sem mensalidade ou renovação automática'
       ],
       notIncluded: [
@@ -83,20 +83,20 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       badgeColor: 'bg-blue-500/20 text-blue-600 dark:text-blue-300 border-blue-500/30',
       priceMonthly: 99.00,
       priceAnnualPerMonth: 49.00,
-      description: 'Para o concurseiro que quer consistência, velocidade e diagnósticos ilimitados.',
+      description: 'Para o concurseiro que quer consistência, vários editais e revisões ilimitadas.',
       features: [
-        'Diagnósticos Cognitivos Ilimitados (Flash)',
+        'Explicações de Erros Ilimitadas em Todas as Matérias',
         'Editais Ilimitados em todo o Brasil simultaneamente',
-        'Banco Oficial Auditado (1.100+ Questões • 8 Bancas)',
-        'Caderno de Erros Automático com Algoritmo SM-2',
+        '2.400+ Questões Selecionadas de Alta Cobrança (8 Bancas)',
+        'Caderno de Erros & Cartões de Revisão Automáticos',
         'Exportação de Cronogramas em PDF',
-        'Radar Completo com Alertas de Bancas',
-        'Vade Mecum Completo com Leitura em Áudio',
+        'Radar Completo de Concursos Abertos e Previstos',
+        'Leis e Artigos Mais Cobrados com Leitura em Áudio',
         'Suporte Prioritário por E-mail'
       ],
       notIncluded: [
-        'Psicometria Reversa TRI de Distratores',
-        'Correção Regular de Peças OAB',
+        'Mapa Completo dos 8 Tipos de Pegadinhas da Banca',
+        'Correção Regular de Peças OAB e Redações',
         'Simulador de Prova Oral (Voz + IA)',
         'Suporte Prioritário via WhatsApp'
       ],
@@ -110,15 +110,15 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       badgeColor: 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30',
       priceMonthly: 189.00,
       priceAnnualPerMonth: 89.00,
-      description: 'Para quem busca os primeiros lugares em carreiras fiscais, policiais, tribunais e OAB.',
+      description: 'Para quem busca aprovação em carreiras fiscais, policiais, tribunais e OAB (1ª e 2ª Fase).',
       features: [
         'Tudo do Plano PRO liberado sem restrições',
-        'Módulo Exclusivo de Psicometria TRI',
+        'Mapa Completo de Pegadinhas por Banca Examinadora',
         '10 Correções de Peças OAB & Redações / mês',
         'Editais Simultâneos Ilimitados',
-        'Banco Auditado + Filtros Psicométricos TRI',
-        'Vade Mecum com Artigos Quentes & Leitura em Áudio',
-        'Argus Neural Engine (Google Gemini 4 Hydrogen)',
+        '2.400+ Questões Selecionadas + Filtros por Tipo de Armadilha',
+        'Leis e Artigos Quentes com Leitura em Áudio',
+        'Análise Profunda Linha a Linha nas Discursivas',
         'Suporte Prioritário VIP no WhatsApp'
       ],
       notIncluded: [
@@ -176,18 +176,18 @@ export const PricingPlansTab: React.FC<PricingPlansTabProps> = ({
       ]
     },
     {
-      category: 'Questões & Caderno de Erros',
+      category: 'Questões & Revisão de Erros',
       items: [
-        { name: 'Acesso ao Banco Oficial de Questões', aspirante: '7 na banca', pro: '1.100+ (8 Bancas + Expansão)', elite: '1.100+ (8 Bancas) + TRI', black: '1.100+ + Inéditas IA' },
-        { name: 'Caderno de Erros com Algoritmo SM-2', aspirante: 'Degustação', pro: 'Completo Ativo', elite: 'Completo + Distratores', black: 'Completo + Heatmap' },
+        { name: 'Acervo Selecionado de Alta Cobrança', aspirante: '7 na sua banca', pro: '2.400+ (8 Bancas + Expansão)', elite: '2.400+ + Filtro de Pegadinhas', black: '2.400+ + Gerador Ilimitado' },
+        { name: 'Caderno de Erros e Revisão Programada', aspirante: 'Degustação', pro: 'Completo Ativo', elite: 'Completo + Armadilhas', black: 'Completo + Evolução Anual' },
         { name: 'Filtros por Banca, Disciplina e Ano', aspirante: true, pro: true, elite: true, black: true },
-        { name: 'Vade Mecum com Incidência Real de Artigos', aspirante: '3 consultas/dia', pro: 'Completo + Áudio', elite: 'Completo + Áudio', black: 'Completo + Leitura Áudio' }
+        { name: 'Leis e Artigos Mais Cobrados', aspirante: '3 consultas/dia', pro: 'Completo + Áudio', elite: 'Completo + Áudio', black: 'Completo + Leitura Áudio' }
       ]
     },
     {
-      category: 'Discursivas, OAB & Psicometria TRI',
+      category: 'Discursivas, OAB & Padrões da Banca',
       items: [
-        { name: 'Psicometria Reversa de Distratores (TRI)', aspirante: false, pro: false, elite: true, black: true },
+        { name: 'Mapa dos 8 Tipos de Pegadinhas da Banca', aspirante: false, pro: false, elite: true, black: true },
         { name: 'Correção de Peças OAB & Redações', aspirante: false, pro: false, elite: '10 correções / mês', black: 'Ilimitadas (Até a Posse)' },
         { name: 'Espelho Oficial de Critérios da Banca', aspirante: false, pro: false, elite: true, black: true }
       ]

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Crown, CheckCircle2, XCircle, Flame, Sparkles, ArrowRight, ShieldCheck, Target, ChevronDown, QrCode, CreditCard, Lock, Zap } from 'lucide-react';
 import { SubscriptionPlan } from '@/lib/types';
-import { INITIAL_EXAMS } from '@/lib/mockData';
+import { INITIAL_EXAMS } from '@/lib/examsCatalog';
 import { GoogleAIEngineBadge } from '@/components/GoogleAIEngineBadge';
 import { PlanIcon } from '@/components/pricing/PlanIcon';
 
@@ -201,7 +201,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
-                <span>Banco de 1.100+ Questões Oficiais Auditadas (8 Bancas)</span>
+                <span>Banco de 2.600+ Questões Oficiais Auditadas (8 Bancas)</span>
               </li>
               <li className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-orange-500 shrink-0" />
@@ -382,7 +382,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({
 
           <div className="text-left lg:text-right shrink-0 space-y-3">
             <div>
-              <p className="text-xs font-bold text-amber-400">12x de R$ 149,70 sem juros</p>
+              <p className="text-xs font-bold text-amber-400">12x de R$ 124,75 sem juros</p>
               <div className="flex items-baseline lg:justify-end gap-1">
                 <span className="text-4xl font-black text-white">R$ 1.497</span>
                 <span className="text-xs font-bold text-amber-400">/ único</span>

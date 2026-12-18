@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { Navbar } from '@/components/Navbar';
 import { LandingPage } from '@/components/LandingPage';
@@ -112,6 +112,7 @@ const PostPaymentWelcomeTab = dynamic(
 
 import { 
   ExamNotice, 
+  Question,
   QuestionAttempt, 
   UserMetrics, 
   Flashcard, 
@@ -122,15 +123,8 @@ import {
 } from '@/lib/types';
 import { GUARDIAN_ANIMALS, DEFAULT_STUDENT_PROFILE } from '@/lib/guardianAnimals';
 import { SupabaseService } from '@/lib/supabaseService';
-import { isSupabaseConfigured, getSupabase } from '@/lib/supabase';
-import { 
-  INITIAL_EXAMS, 
-  INITIAL_METRICS, 
-  INITIAL_FLASHCARDS,
-  INITIAL_MISTAKES, 
-  MOCK_QUESTIONS 
-} from '@/lib/mockData';
-import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { INITIAL_EXAMS, INITIAL_METRICS } from '@/lib/examsCatalog';
 import { evaluateAttemptAutomation } from '@/lib/autoCognitivePipeline';
 
 export function ArgusApp() {
@@ -208,9 +202,9 @@ export function ArgusApp() {
     isReferralModalOpen
   );
 
-  // Sequência de entrada ordenada e sem poluição: 1) Splash Screen -> 2) LGPD -> 3) Anamnese Cognitiva -> 4) App liberado
   const [isSplashDone, setIsSplashDone] = useState(false);
   const [hasLgpdConsent, setHasLgpdConsent] = useState(false);
+  const lazyQuestionsRef = useRef<Question[] | null>(null);
 
   useEffect(() => {
     try {
@@ -219,13 +213,60 @@ export function ArgusApp() {
     } catch {}
   }, []);
 
+  // Carrega o catálogo pesado de questões em background apenas quando o aluno sai da Landing Page ou abre desafios
+  useEffect(() => {
+    if ((activeTab !== 'landing' || isFlashChallengeOpen) && !lazyQuestionsRef.current) {
+      import('@/lib/questions')
+        .then((mod) => {
+          lazyQuestionsRef.current = mod.ALL_OFFICIAL_QUESTIONS;
+        })
+        .catch(() => {});
+    }
+  }, [activeTab, isFlashChallengeOpen]);
+
+  // Hidratação bidirecional: recupera progresso salvo no Supabase ao detectar sessão autenticada real
+  useEffect(() => {
+    const syncId = getSyncUserId();
+    if (!syncId || syncId === 'user-demo') return;
+    let active = true;
+    SupabaseService.fetchUserStudyData(syncId).then((remote) => {
+      if (!active || !remote) return;
+      if (remote.flashcards && remote.flashcards.length > 0) {
+        setFlashcards((prev) => {
+          const map = new Map<string, Flashcard>();
+          [...remote.flashcards!, ...prev].forEach((c) => map.set(c.id, c));
+          const merged = Array.from(map.values());
+          try {
+            localStorage.setItem('argus_flashcards', JSON.stringify(merged));
+          } catch {}
+          return merged;
+        });
+      }
+      if (typeof remote.streakDays === 'number' && remote.streakDays > 0) {
+        setMetrics((prev) => ({
+          ...prev,
+          streakDays: Math.max(prev.streakDays, remote.streakDays!),
+        }));
+      }
+      if (remote.profilePatch && Object.keys(remote.profilePatch).length > 0) {
+        setStudentProfile((prev) => ({ ...prev, ...remote.profilePatch }));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [plan]);
+
   const checkAndTriggerOnboarding = () => {
-    const tabQuery = typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('tab')?.toLowerCase()
-      : undefined;
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    // Só abre automaticamente se solicitado explicitamente via URL (?onboarding=1), nunca atropelando a leitura da Landing Page ou o ?desafio=1
+    if (params.get('onboarding') !== '1') return;
+
+    const tabQuery = params.get('tab')?.toLowerCase();
     if (tabQuery && ['progressao', 'guardiao', 'patentes'].includes(tabQuery)) return;
 
-    const isTestEnv = typeof window !== 'undefined' && Boolean(
+    const isTestEnv = Boolean(
       window.navigator.webdriver ||
       window.location.search.includes('test=1') ||
       (window as any).__E2E__
@@ -246,24 +287,18 @@ export function ArgusApp() {
 
   const handleSplashFinish = () => {
     setIsSplashDone(true);
-    // Passo 2: Verifica se LGPD já foi aceito. Se sim, passa diretamente para o Passo 3 (Anamnese)
     const consent = typeof window !== 'undefined'
       ? (localStorage.getItem('argus_cookie_consent') || localStorage.getItem('argus_lgpd_consent'))
       : null;
     if (consent) {
       setHasLgpdConsent(true);
-      setTimeout(() => {
-        checkAndTriggerOnboarding();
-      }, 350);
+      checkAndTriggerOnboarding();
     }
   };
 
   const handleLgpdConsentGiven = () => {
     setHasLgpdConsent(true);
-    // Passo 3: Imediatamente após aceitar LGPD, abre a Anamnese se ainda pendente
-    setTimeout(() => {
-      checkAndTriggerOnboarding();
-    }, 400);
+    checkAndTriggerOnboarding();
   };
 
   // Load from LocalStorage if available
@@ -810,9 +845,9 @@ export function ArgusApp() {
       return next;
     });
 
-    const fullCatalog = [...ALL_OFFICIAL_QUESTIONS, ...MOCK_QUESTIONS];
+    const loadedCatalog = lazyQuestionsRef.current || [];
     const resolvedQuestion =
-      fullCatalog.find((q) => q.id === attempt.questionId) || {
+      loadedCatalog.find((q) => q.id === attempt.questionId) || {
         id: attempt.questionId,
         subjectId: 'sub-geral',
         subjectName: 'Conhecimentos Específicos',
@@ -901,31 +936,56 @@ export function ArgusApp() {
       });
     }
 
-    // Also update the topic accuracy in the current exam
+    // Atualiza a taxa de acerto apenas da disciplina/tópico correspondente à questão respondida
     if (selectedExam) {
+      const qSubjLower = (resolvedQuestion.subjectName || '').toLowerCase();
+      const qTopicLower = (resolvedQuestion.topicName || '').toLowerCase();
       setExams((prevExams) =>
         prevExams.map((exam) => {
           if (exam.id !== selectedExam.id) return exam;
           return {
             ...exam,
-            subjects: exam.subjects.map((sub) => ({
-              ...sub,
-              topics: sub.topics.map((top) => {
-                if (attempt.isCorrect) {
+            subjects: exam.subjects.map((sub) => {
+              const subjectMatches =
+                sub.id === resolvedQuestion.subjectId ||
+                (qSubjLower.length >= 4 &&
+                  (sub.name.toLowerCase().includes(qSubjLower) ||
+                    qSubjLower.includes(sub.name.toLowerCase())));
+              if (!subjectMatches) return sub;
+
+              const hasSpecificTopicMatch = sub.topics.some(
+                (t) =>
+                  t.id === resolvedQuestion.topicId ||
+                  (qTopicLower.length >= 4 &&
+                    (t.name.toLowerCase().includes(qTopicLower) ||
+                      qTopicLower.includes(t.name.toLowerCase())))
+              );
+
+              return {
+                ...sub,
+                topics: sub.topics.map((top, idx) => {
+                  const topicMatches = hasSpecificTopicMatch
+                    ? top.id === resolvedQuestion.topicId ||
+                      (qTopicLower.length >= 4 &&
+                        (top.name.toLowerCase().includes(qTopicLower) ||
+                          qTopicLower.includes(top.name.toLowerCase())))
+                    : idx === 0;
+                  if (!topicMatches) return top;
+
+                  const baseRate = top.accuracyRate ?? 50;
+                  const nextRate = attempt.isCorrect
+                    ? Math.min(100, baseRate + 5)
+                    : Math.max(10, baseRate - 8);
+                  const nextStatus =
+                    nextRate >= 75 ? 'Dominado' : nextRate < 50 ? 'Ponto Cego' : 'Instável';
                   return {
                     ...top,
-                    accuracyRate: Math.min(100, (top.accuracyRate || 50) + 5),
-                    status: (top.accuracyRate || 50) + 5 >= 75 ? 'Dominado' : 'Instável'
+                    accuracyRate: nextRate,
+                    status: nextStatus,
                   };
-                } else {
-                  return {
-                    ...top,
-                    accuracyRate: Math.max(10, (top.accuracyRate || 50) - 8),
-                    status: (top.accuracyRate || 50) - 8 < 50 ? 'Ponto Cego' : 'Instável'
-                  };
-                }
-              })
-            }))
+                }),
+              };
+            }),
           };
         })
       );
@@ -933,20 +993,51 @@ export function ArgusApp() {
   };
 
   const handleReviewFlashcard = (flashcardId: string, rating: 'facil' | 'bom' | 'dificil' | 'errei') => {
-    setFlashcards((prev) =>
-      prev.map((fc) => {
+    const syncId = getSyncUserId() || 'user-demo';
+    setFlashcards((prev) => {
+      const updated = prev.map((fc) => {
         if (fc.id !== flashcardId) return fc;
-        const multiplier = rating === 'facil' ? 2.5 : rating === 'bom' ? 1.8 : 1.2;
-        const newInterval = Math.max(1, Math.round(fc.intervalDays * multiplier));
+        const currentEase = fc.easeFactor || 2.5;
+        if (rating === 'errei') {
+          return {
+            ...fc,
+            intervalDays: 1,
+            repetitions: 0,
+            easeFactor: Math.max(1.3, +(currentEase - 0.2).toFixed(2)),
+            nextReviewDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+          };
+        }
+        const quality = rating === 'facil' ? 5 : rating === 'bom' ? 4 : 3;
+        const nextReps = fc.repetitions + 1;
+        const nextInterval =
+          fc.repetitions === 0
+            ? 1
+            : fc.repetitions === 1
+            ? rating === 'dificil' ? 3 : 6
+            : Math.max(1, Math.round(fc.intervalDays * currentEase * (rating === 'facil' ? 1.15 : rating === 'dificil' ? 0.8 : 1)));
+        const nextEase = Math.max(
+          1.3,
+          +(currentEase + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2)
+        );
         return {
           ...fc,
-          intervalDays: newInterval,
-          repetitions: fc.repetitions + 1,
-          nextReviewDate: new Date(Date.now() + newInterval * 86400000).toISOString().split('T')[0]
+          intervalDays: nextInterval,
+          repetitions: nextReps,
+          easeFactor: nextEase,
+          nextReviewDate: new Date(Date.now() + nextInterval * 86400000).toISOString().split('T')[0],
         };
-      })
+      });
+      try {
+        localStorage.setItem('argus_flashcards', JSON.stringify(updated));
+      } catch {}
+      SupabaseService.syncFlashcards(syncId, updated);
+      return updated;
+    });
+    showToast(
+      rating === 'errei'
+        ? 'Cartão reagendado para revisão amanhã para reforçar a memória.'
+        : 'Cartão revisado! Próxima data de revisão ajustada.'
     );
-    showToast(`Flashcard revisado! Próxima revisão em dias calibrados.`);
   };
 
   const handleUpgradePlan = (newPlan: SubscriptionPlan, openWelcome: boolean = true) => {

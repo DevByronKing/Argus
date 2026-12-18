@@ -223,11 +223,11 @@ export const SRSFlashcardPlayer: React.FC<SRSFlashcardPlayerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-300 dark:border-white/10">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-bold flex items-center gap-1">
+            <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-xs font-bold flex items-center gap-1">
               <BrainCircuit className="w-3.5 h-3.5" />
-              Revisão Ativa SRS & Algoritmo SM-2
+              Revisão Inteligente Programada
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">Repetição Espaçada de Ebbinghaus</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Cartões agendados antes de você esquecer</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
             Deck de Flashcards & Memorização de Longo Prazo

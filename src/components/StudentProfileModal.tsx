@@ -25,7 +25,7 @@ import {
   SubscriptionPlan,
   UserMetrics,
 } from '@/lib/types';
-import { INITIAL_METRICS } from '@/lib/mockData';
+import { INITIAL_METRICS } from '@/lib/examsCatalog';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
 import {
   GuardianCinematicStage,

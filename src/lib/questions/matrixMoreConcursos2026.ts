@@ -1,0 +1,68 @@
+import { StatutoryRuleSeed } from './matrixConstAdm';
+
+export const MATRIX_MORE_CONCURSOS: StatutoryRuleSeed[] = [
+  {
+    key: 'pen-abuso-autoridade-lei13869',
+    subjectName: 'Legislação Penal Especial',
+    topicName: 'Lei de Abuso de Autoridade (Lei 13.869/2019)',
+    citation: 'Arts. 1º, 3º e 4º da Lei 13.869/2019',
+    trueRule: 'Os crimes de abuso de autoridade são de ação penal pública incondicionada e exigem finalidade específica (prejudicar outrem, beneficiar a si ou terceiro, ou capricho), não configurando crime a divergência na interpretação de lei, e a perda do cargo exige reincidência específica.',
+    falseRule: 'Os crimes de abuso de autoridade dependem de representação da vítima e geram perda automática do cargo já na primeira condenação.',
+    distractors: [
+      'Dependem os crimes da Lei nº 13.869/2019 de representação formal da vítima em seis meses.',
+      'Configura crime de abuso de autoridade a divergência na interpretação da lei pelo magistrado.',
+      'É efeito automático de qualquer primeira condenação por abuso de autoridade a perda do cargo público.',
+      'Exclui-se do conceito de agente público da Lei 13.869/2019 quem exerce função sem remuneração.',
+    ],
+    trap: 'Achar que perda do cargo na Lei 13.869/19 é automática (exige REINCIDÊNCIA específica e motivação: art. 4º, parágrafo único!).',
+    explanation: 'Na Lei 13.869/2019: ação pública incondicionada (art. 3º), exige dolo específico (art. 1º, § 1º), hermenêutica não é crime (§ 2º), e a perda do cargo exige reincidência específica.',
+  },
+  {
+    key: 'pen-tortura-lei9455-extraterritorial',
+    subjectName: 'Legislação Penal Especial',
+    topicName: 'Lei de Tortura (Lei 9.455/1997)',
+    citation: 'Arts. 1º e 2º da Lei 9.455/1997',
+    trueRule: 'Na Lei de Tortura, a condenação acarreta a perda do cargo ou função pública como efeito automático e a interdição pelo dobro do prazo da pena aplicada; o crime é em regra comum e a lei aplica-se mesmo fora do território nacional se a vítima for brasileira.',
+    falseRule: 'O crime de tortura é próprio de funcionário público em todas as suas modalidades e a perda do cargo depende de reincidência específica.',
+    distractors: [
+      'Constitui toda modalidade de tortura crime próprio exclusivo de agentes policiais ou públicos.',
+      'Depende a perda do cargo público na condenação por tortura de reincidência específica.',
+      'É o crime de tortura inafiançável e imprescritível segundo o texto expresso da Constituição.',
+      'Veda-se em absoluto qualquer progressão de regime prisional aos condenados por crime de tortura.',
+    ],
+    trap: 'Confundir efeito da condenação na Tortura (perda do cargo é AUTOMÁTICA!) com Código Penal/Abuso de Autoridade (não automática).',
+    explanation: 'Na Lei 9.455/97: tortura é em regra crime comum; condenação gera perda AUTOMÁTICA do cargo + interdição pelo dobro da pena (art. 1º, § 5º); admite progressão de regime e prescreve.',
+  },
+  {
+    key: 'eca-lei8069-idades-medidas',
+    subjectName: 'Direitos Humanos',
+    topicName: 'Estatuto da Criança e do Adolescente (Lei 8.069/1990)',
+    citation: 'Arts. 2º, 105, 112 e 121 da Lei 8.069/1990 (ECA)',
+    trueRule: 'Pelo ECA, considera-se criança a pessoa até 12 anos incompletos e adolescente aquela entre 12 e 18 anos; crianças recebem apenas medidas protetivas (nunca socioeducativas), e a internação de adolescente não excede 3 anos, com liberação compulsória aos 21 anos.',
+    falseRule: 'Considera-se criança a pessoa até 12 anos completos, podendo-se aplicar medida socioeducativa de liberdade assistida a criança de 11 anos.',
+    distractors: [
+      'Define o ECA como criança a pessoa até doze anos completos e adolescente dos treze aos dezoito.',
+      'Aplicam-se medidas socioeducativas de prestação de serviços à comunidade a crianças de onze anos.',
+      'Pode a medida socioeducativa de internação ultrapassar cinco anos contínuos até os vinte e quatro anos.',
+      'Basta a confissão do adolescente para dispensar a defesa técnica e aplicar internação direta.',
+    ],
+    trap: 'Trocar "12 anos INCOMPLETOS" por completos ou aplicar medida socioeducativa a criança (criança só recebe medida protetiva!).',
+    explanation: 'No ECA: criança = até 12 incompletos (só medida protetiva); adolescente = 12 a 18 anos. Internação: máx. 3 anos, reavaliação a cada 6 meses, liberação compulsória aos 21 anos.',
+  },
+  {
+    key: 'redacao-oficial-manual-presidencia',
+    subjectName: 'Língua Portuguesa',
+    topicName: 'Redação Oficial — Padrão Ofício e Tratamento',
+    citation: 'Manual de Redação da Presidência da República (3ª Edição)',
+    trueRule: 'Na 3ª edição do Manual de Redação da Presidência, aviso, ofício e memorando foram unificados no Padrão Ofício; "Vossa Excelência" exige concordância sempre na 3ª pessoa ("nomeou seus assessores") e os fechos resumem-se a "Respeitosamente," (superiores) e "Atenciosamente," (mesma hierarquia ou inferiores).',
+    falseRule: 'No Manual vigente, o memorando segue exclusivo para comunicações internas e "Vossa Excelência" exige concordância na segunda pessoa ("nomeastes vossos").',
+    distractors: [
+      'Mantém a 3ª edição do Manual o uso separado de memorando interno, aviso ministerial e ofício externo.',
+      'Concordam os verbos referentes a "Vossa Excelência" na segunda pessoa do plural ("solicitastes vossa pasta").',
+      'Emprega-se obrigatoriamente "Digníssimo e Ilustríssimo Senhor" antes do cargo de Ministros nos ofícios.',
+      'Utilizam-se quatro fechos oficiais, incluindo "Saudações cordiais" e "Com elevada estima".',
+    ],
+    trap: 'Manter memorando/aviso (unificados em Padrão Ofício!), usar "vosso" com Vossa Excelência (usa-se "seu"!) ou manter "Digníssimo/Ilustríssimo".',
+    explanation: 'A 3ª ed. do MRPR unificou Aviso, Ofício e Memorando no Padrão Ofício, aboliu "Digníssimo/Ilustríssimo", fixou dois fechos ("Respeitosamente," e "Atenciosamente,") e concordância em 3ª pessoa.',
+  },
+];

@@ -27,12 +27,13 @@ import {
 } from 'lucide-react';
 import { SubscriptionPlan } from '@/lib/types';
 import { AVAILABLE_COUPONS } from '@/lib/concursosData';
-import { INITIAL_EXAMS } from '@/lib/mockData';
+import { INITIAL_EXAMS } from '@/lib/examsCatalog';
 import { trackConversion } from '@/components/TrackingScripts';
 import { useAuthStore } from '@/store/useAuthStore';
 import { GoogleIcon } from './GoogleSignInButton';
 import { CheckoutPaymentSection } from './checkout/CheckoutPaymentSection';
 import { CheckoutOrderSummary } from './checkout/CheckoutOrderSummary';
+import { TurnstileWidget } from './checkout/TurnstileWidget';
 import { PlanIcon } from './pricing/PlanIcon';
 
 interface CheckoutCartTabProps {
@@ -91,6 +92,8 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
   const [customerCpf, setCustomerCpf] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerError, setCustomerError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [cardCheckoutUrl, setCardCheckoutUrl] = useState<string | null>(null);
 
   const formatCpf = (val: string) => {
     return val
@@ -209,6 +212,7 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
             userEmail: emailClean,
             userName: customerName || 'Aluno Argus',
             cpfCnpj: cpfDigits,
+            turnstileToken: turnstileToken || undefined,
           }),
         });
         const data = await res.json();
@@ -230,11 +234,11 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
       isMounted = false;
       clearTimeout(debounceTimer);
     };
-  }, [paymentMethod, selectedPlan, billingCycle, appliedCoupon, customerEmail, customerName, customerCpf]);
+  }, [paymentMethod, selectedPlan, billingCycle, appliedCoupon, customerEmail, customerName, customerCpf, turnstileToken]);
 
-  // Polling automático a cada 4 segundos para liberar o plano assim que o Pix for pago no Asaas
+  // Polling automático a cada 4 segundos para liberar o plano assim que o Pix ou Cartão for confirmado no Asaas
   useEffect(() => {
-    if (paymentMethod !== 'pix' || !pixTransactionId || isPaymentConfirmed) return;
+    if (!pixTransactionId || isPaymentConfirmed) return;
 
     const interval = setInterval(async () => {
       try {
@@ -328,9 +332,68 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
       showToast('Informe seu nome completo.');
       return;
     }
+    const cpfDigits = customerCpf.replace(/\D/g, '');
+    if (cpfDigits.length < 11) {
+      setCustomerError('Informe um CPF válido (11 dígitos) exigido pelo Banco Central / Asaas para emissão fiscal.');
+      showToast('Informe seu CPF (11 dígitos) antes de prosseguir.');
+      return;
+    }
+
+    // Fluxo Cartão de Crédito: cria cobrança oficial Asaas Hosted Checkout e abre ambiente criptografado
+    if (paymentMethod === 'cartao') {
+      setIsProcessing(true);
+      try {
+        const token = useAuthStore.getState().token;
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (token && !token.startsWith('jwt_mock_')) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            planId: selectedPlan,
+            billingCycle,
+            paymentMethod: 'card',
+            installments,
+            couponCode: selectedPlan === 'lancamento' ? undefined : appliedCoupon?.code,
+            userEmail: customerEmail.trim(),
+            userName: customerName.trim(),
+            cpfCnpj: cpfDigits,
+            turnstileToken: turnstileToken || undefined,
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        setIsProcessing(false);
+
+        if (!res.ok || !data?.success) {
+          setPaymentPendingNotice(
+            data?.error || 'Faça login rápido com Google/E-mail acima para gerar sua fatura segura por cartão.'
+          );
+          return;
+        }
+
+        if (data.transactionId) {
+          setPixTransactionId(data.transactionId);
+        }
+        if (data.checkoutUrl) {
+          setCardCheckoutUrl(data.checkoutUrl);
+          if (typeof window !== 'undefined' && data.checkoutUrl.startsWith('http')) {
+            window.open(data.checkoutUrl, '_blank', 'noopener,noreferrer');
+          }
+          setPaymentPendingNotice(
+            'Fatura segura gerada! Conclua o pagamento por cartão na guia oficial do Asaas que foi aberta. Assim que aprovado, seu acesso será liberado automaticamente aqui.'
+          );
+        }
+      } catch {
+        setIsProcessing(false);
+        setPaymentPendingNotice('Não foi possível iniciar o pagamento por cartão agora. Tente novamente ou use o Pix imediato.');
+      }
+      return;
+    }
 
     if (!pixTransactionId) {
-      setPaymentPendingNotice('Aguarde a geração do QR Code Pix oficial antes de verificar o pagamento.');
+      setPaymentPendingNotice('Preencha seu nome, e-mail e CPF acima (e faça login rápido se solicitado) para gerar o QR Code Pix oficial.');
       return;
     }
 
@@ -561,7 +624,7 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                   </div>
                   <p className="text-xl font-black text-slate-900 dark:text-white">R$ 89,00 <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/mês no anual</span></p>
                   <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-extrabold mt-0.5">53% OFF • De R$ 189/mês no avulso</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Psicometria TRI + 10 Peças OAB/mês + Gemini 4 Hydrogen.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Análise completa de pegadinhas + 10 correções de redação/peças OAB por mês.</p>
                 </button>
 
                 {/* Plano BLACK VITALÍCIO */}
@@ -580,16 +643,16 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-black text-amber-500 dark:text-amber-400 flex items-center gap-2">
                       <PlanIcon plan="black" size="sm" decorative />
-                      <span>BLACK VIP</span>
+                      <span>BLACK VITALÍCIO</span>
                     </span>
                     {selectedPlan === 'black' && <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />}
                   </div>
                   <p className={`text-xl font-black ${selectedPlan === 'black' ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
                     R$ 1.497 <span className={`text-xs font-normal ${selectedPlan === 'black' ? 'text-amber-300' : 'text-amber-700 dark:text-amber-400'}`}>único</span>
                   </p>
-                  <p className="text-[11px] text-amber-400 font-bold mt-0.5">12x R$ 149,70 ou R$ 197/mês</p>
+                  <p className="text-[11px] text-amber-400 font-bold mt-0.5">12x de R$ 124,75 sem juros ou R$ 197/mês</p>
                   <p className={`text-xs mt-1 ${selectedPlan === 'black' ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
-                    Acesso Até a Posse + Todas Ferramentas + Fênix Dourada.
+                    Acesso vitalício até a posse + redações ilimitadas + prova oral.
                   </p>
                 </button>
               </div>
@@ -626,7 +689,7 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                       }`}
                     >
                       <span>Vitalício (Até a Posse)</span>
-                      <span className="block text-[9px] text-amber-900 dark:text-amber-200 font-extrabold">12x R$ 149,70 • Acesso Perpétuo</span>
+                      <span className="block text-[9px] text-amber-900 dark:text-amber-200 font-extrabold">12x de R$ 124,75 sem juros • Acesso Vitalício</span>
                     </button>
 
                     <button
@@ -781,6 +844,24 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>{customerError}</span>
               </p>
+            )}
+
+            <TurnstileWidget
+              onVerify={(t) => setTurnstileToken(t)}
+              onExpire={() => setTurnstileToken('')}
+            />
+
+            {cardCheckoutUrl && cardCheckoutUrl.startsWith('http') && (
+              <a
+                href={cardCheckoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Abrir Fatura Segura de Cartão em Nova Guia</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
             )}
 
             <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed pt-1">

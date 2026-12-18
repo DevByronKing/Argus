@@ -324,5 +324,71 @@ export class SupabaseService {
       return { user: null, token: null };
     }
   }
+
+  /**
+   * Hidrata dados de estudo salvos no Supabase (perfil, flashcards e métricas) ao autenticar em novo dispositivo.
+   */
+  static async fetchUserStudyData(userId: string): Promise<{
+    flashcards?: Flashcard[];
+    streakDays?: number;
+    profilePatch?: Partial<StudentProfile>;
+  } | null> {
+    if (!isSupabaseConfigured() || !userId || userId === 'usr_offline' || userId === 'user-demo') {
+      return null;
+    }
+    try {
+      const client = getSupabase();
+      if (!client) return null;
+
+      const [profileRes, flashcardsRes] = await Promise.all([
+        client
+          .from('profiles')
+          .select('full_name, target_exam, daily_hours_goal, streak_days, avatar_animal, war_name')
+          .eq('id', userId)
+          .maybeSingle(),
+        client
+          .from('flashcards')
+          .select('*')
+          .eq('user_id', userId)
+          .order('next_review_date', { ascending: true })
+          .limit(500),
+      ]);
+
+      const remoteCards: Flashcard[] | undefined =
+        !flashcardsRes.error && Array.isArray(flashcardsRes.data) && flashcardsRes.data.length > 0
+          ? flashcardsRes.data.map((row: any) => ({
+              id: String(row.id),
+              subjectName: row.subject_name || 'Revisão Geral',
+              topicName: row.topic_name || 'Tópico',
+              front: row.front || '',
+              back: row.back || '',
+              nextReviewDate: row.next_review_date || new Date().toISOString().split('T')[0],
+              intervalDays: Number(row.interval_days) || 1,
+              repetitions: Number(row.repetitions) || 0,
+              easeFactor: Number(row.ease_factor) || 2.5,
+              errorOriginQuestionId: row.error_origin_question_id || undefined,
+            }))
+          : undefined;
+
+      const p = profileRes.data;
+      const profilePatch: Partial<StudentProfile> | undefined = p
+        ? {
+            ...(p.full_name ? { name: p.full_name } : {}),
+            ...(p.target_exam ? { targetExamTitle: p.target_exam } : {}),
+            ...(typeof p.daily_hours_goal === 'number' ? { dailyHoursGoal: p.daily_hours_goal } : {}),
+            ...(p.avatar_animal ? { guardianAnimalId: p.avatar_animal } : {}),
+            ...(p.war_name ? { warName: p.war_name } : {}),
+          }
+        : undefined;
+
+      return {
+        flashcards: remoteCards,
+        streakDays: typeof p?.streak_days === 'number' ? p.streak_days : undefined,
+        profilePatch,
+      };
+    } catch {
+      return null;
+    }
+  }
 }
 
