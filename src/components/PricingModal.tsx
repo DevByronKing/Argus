@@ -71,14 +71,27 @@ export const PricingModal: React.FC<PricingModalProps> = ({
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: number } | null>(null);
   const [couponFeedback, setCouponFeedback] = useState<string | null>(null);
 
-  // Campos de cartão de crédito com validação
+  // Campos de identificação fiscal e anti-bot (Pix e Cartão)
+  const authUser = useAuthStore((s) => s.user);
   const [cardNumber, setCardNumber] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
+  const [cardHolder, setCardHolder] = useState(authUser?.name || '');
+  const [customerEmail, setCustomerEmail] = useState(authUser?.email || '');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
   const [cardCpf, setCardCpf] = useState('');
   const [cardInstallments, setCardInstallments] = useState('12');
   const [cardError, setCardError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [cardCheckoutUrl, setCardCheckoutUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authUser?.email && !customerEmail) {
+      setCustomerEmail(authUser.email);
+    }
+    if (authUser?.name && !cardHolder) {
+      setCardHolder(authUser.name);
+    }
+  }, [authUser, customerEmail, cardHolder]);
 
   const openExams = INITIAL_EXAMS.filter((e) => !e.status || e.status === 'publicado');
   const confirmedExams = INITIAL_EXAMS.filter((e) => e.status === 'confirmado');
@@ -133,15 +146,20 @@ export const PricingModal: React.FC<PricingModalProps> = ({
     }
   };
 
-  // Buscar / Criar cobrança apenas quando na aba checkout (com CPF e dados reais)
+  // Buscar / Criar cobrança apenas quando na aba checkout (com CPF, e-mail e CAPTCHA/sessão válidos)
   useEffect(() => {
     if (!isOpen || activeTab !== 'checkout' || paymentMethod !== 'pix') return;
     const cpfDigits = cardCpf.replace(/\D/g, '');
+    const authState = useAuthStore.getState();
+    const effectiveEmail = (authState.user?.email || customerEmail || '').trim().toLowerCase();
+    const hasRealAuthToken = Boolean(authState.token && !authState.token.startsWith('jwt_mock_'));
+
+    if (cpfDigits.length < 11 || !effectiveEmail.includes('@')) return;
+    if (!hasRealAuthToken && !turnstileToken) return;
 
     let isMounted = true;
     const loadCheckout = async () => {
       try {
-        const authState = useAuthStore.getState();
         const token = authState.token;
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (token && !token.startsWith('jwt_mock_')) {
@@ -154,15 +172,17 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             planId: selectedPlanToBuy,
             billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : selectedPlanToBuy === 'lancamento' ? 'annual' : billingCycle,
             paymentMethod: 'pix',
-            userEmail: authState.user?.email || 'aluno@argus.app.br',
+            userEmail: effectiveEmail,
             userName: cardHolder.trim() || authState.user?.name || 'Concurseiro',
-            cpfCnpj: cpfDigits.length >= 11 ? cpfDigits : undefined,
+            cpfCnpj: cpfDigits,
+            turnstileToken: turnstileToken || undefined,
             couponCode: selectedPlanToBuy === 'lancamento' ? undefined : appliedCoupon?.code,
             targetExam: selectedPlanToBuy === 'lancamento' ? targetExamForLaunch : undefined,
           }),
         });
         const data = await res.json();
         if (isMounted && data.success) {
+          setCardError(null);
           setTransactionId(data.transactionId);
           setPaymentStatus('pending_payment');
           trackConversion.initiateCheckout(selectedPlanToBuy, data.amount || finalAmount);
@@ -178,12 +198,12 @@ export const PricingModal: React.FC<PricingModalProps> = ({
       }
     };
 
-    const timer = setTimeout(loadCheckout, 450);
+    const timer = setTimeout(loadCheckout, 650);
     return () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [isOpen, activeTab, selectedPlanToBuy, billingCycle, paymentMethod, appliedCoupon, targetExamForLaunch, finalAmount, cardCpf, cardHolder]);
+  }, [isOpen, activeTab, selectedPlanToBuy, billingCycle, paymentMethod, appliedCoupon, targetExamForLaunch, finalAmount, cardCpf, cardHolder, customerEmail, turnstileToken]);
 
   // Polling automático da confirmação do webhook a cada 3 segundos
   useEffect(() => {
@@ -231,6 +251,13 @@ export const PricingModal: React.FC<PricingModalProps> = ({
   const handleConfirmPayment = async () => {
     setCardError(null);
     const cpfDigits = cardCpf.replace(/\D/g, '');
+    const authState = useAuthStore.getState();
+    const effectiveEmail = (authState.user?.email || customerEmail || '').trim().toLowerCase();
+
+    if (!effectiveEmail.includes('@')) {
+      setCardError('Informe o seu e-mail acima para vincular o pagamento à sua conta.');
+      return;
+    }
 
     if (paymentMethod === 'card') {
       if (!cardHolder.trim() || cpfDigits.length < 11) {
@@ -239,7 +266,6 @@ export const PricingModal: React.FC<PricingModalProps> = ({
       }
       setIsProcessing(true);
       try {
-        const authState = useAuthStore.getState();
         const token = authState.token;
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (token && !token.startsWith('jwt_mock_')) {
@@ -253,9 +279,10 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             billingCycle: selectedPlanToBuy === 'black' ? 'vitalicio' : selectedPlanToBuy === 'lancamento' ? 'annual' : billingCycle,
             paymentMethod: 'card',
             installments: Number(cardInstallments) || 1,
-            userEmail: authState.user?.email || 'aluno@argus.app.br',
+            userEmail: effectiveEmail,
             userName: cardHolder.trim(),
             cpfCnpj: cpfDigits,
+            turnstileToken: turnstileToken || undefined,
             couponCode: selectedPlanToBuy === 'lancamento' ? undefined : appliedCoupon?.code,
             targetExam: selectedPlanToBuy === 'lancamento' ? targetExamForLaunch : undefined,
           }),
@@ -263,16 +290,19 @@ export const PricingModal: React.FC<PricingModalProps> = ({
         const createData = await createRes.json().catch(() => null);
         setIsProcessing(false);
         if (!createRes.ok || !createData?.success) {
-          setCardError(createData?.error || 'Faça login rápido na plataforma para gerar a fatura segura por cartão.');
+          setCardError(createData?.error || 'Conclua a verificação anti-bot acima (ou faça login) para gerar a fatura segura por cartão.');
           return;
         }
         if (createData.transactionId) {
           setTransactionId(createData.transactionId);
         }
-        if (createData.checkoutUrl && typeof window !== 'undefined' && createData.checkoutUrl.startsWith('http')) {
-          window.open(createData.checkoutUrl, '_blank', 'noopener,noreferrer');
+        if (createData.checkoutUrl) {
+          setCardCheckoutUrl(createData.checkoutUrl);
+          if (typeof window !== 'undefined' && createData.checkoutUrl.startsWith('http')) {
+            window.open(createData.checkoutUrl, '_blank', 'noopener,noreferrer');
+          }
         }
-        setCardError('Fatura criptografada aberta em nova guia. Assim que o cartão for aprovado, seu plano será liberado automaticamente.');
+        setCardError('Fatura criptografada pronta! Se não abriu automaticamente, clique no botão verde abaixo. Assim que aprovada, seu plano libera sozinho.');
       } catch {
         setIsProcessing(false);
         setCardError('Não foi possível abrir o checkout de cartão agora. Tente novamente ou pague via Pix imediato.');
@@ -281,7 +311,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
     }
 
     if (!transactionId) {
-      setCardError('Informe seu nome e CPF (11 dígitos) acima para emitir o QR Code Pix oficial.');
+      setCardError('Informe seu nome, CPF (11 dígitos) e e-mail acima (e aguarde a verificação anti-bot) para emitir o QR Code Pix oficial.');
       return;
     }
 
@@ -404,7 +434,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
       name: 'MEMBRO VITALÍCIO BLACK',
       price: billingCycle === 'annual' ? formatPrice(1497) : formatPrice(197),
       period: billingCycle === 'annual' ? 'único' : '/ mês',
-      annualTotal: billingCycle === 'annual' ? 'Taxa única de R$ 1.497,00 (ou 12x de R$ 149,70 no cartão) • Acesso Vitalício até a posse' : 'Plano recorrente R$ 197,00/mês • Ou pague R$ 1.497,00 único vitalício'
+      annualTotal: billingCycle === 'annual' ? 'Taxa única de R$ 1.497,00 (ou 12x de R$ 124,75 sem juros no cartão) • Acesso Vitalício até a posse' : 'Plano recorrente R$ 197,00/mês • Ou pague R$ 1.497,00 único vitalício'
     }
   };
 
@@ -751,7 +781,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                       <span className="text-xs text-amber-400">/ único</span>
                     </div>
                     <p className="text-xs text-amber-300/90 font-medium mt-1">
-                      No Pix ou em até 12x de R$ 149,70 no cartão • Sem mensalidades
+                      No Pix ou em até 12x de R$ 124,75 sem juros no cartão • Sem mensalidades
                     </p>
                   </div>
 
@@ -828,6 +858,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             setCardNumber={setCardNumber}
             cardHolder={cardHolder}
             setCardHolder={setCardHolder}
+            customerEmail={customerEmail}
+            setCustomerEmail={setCustomerEmail}
             cardCpf={cardCpf}
             setCardCpf={setCardCpf}
             cardExpiry={cardExpiry}
@@ -837,6 +869,10 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             cardInstallments={cardInstallments}
             setCardInstallments={setCardInstallments}
             cardError={cardError}
+            cardCheckoutUrl={cardCheckoutUrl}
+            showTurnstile={!authUser || !useAuthStore.getState().token || useAuthStore.getState().token?.startsWith('jwt_mock_')}
+            onTurnstileVerify={(t) => setTurnstileToken(t)}
+            onTurnstileExpire={() => setTurnstileToken('')}
             isProcessing={isProcessing}
             paymentStatus={paymentStatus}
             onConfirmPayment={handleConfirmPayment}

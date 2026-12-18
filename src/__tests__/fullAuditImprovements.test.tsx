@@ -11,6 +11,7 @@ import { LandingPricing } from '@/components/landing/LandingPricing';
 import { Navbar } from '@/components/Navbar';
 import { READY_CAROUSELS, READY_REELS } from '@/lib/marketingStudioData';
 import { CarouselReelsStudio } from '@/components/marketing/CarouselReelsStudio';
+import { reconcileConfirmedSubscriptionForUser } from '@/lib/subscriptionReconciler';
 
 describe('Auditoria Completa 6 Dimensões — Validação de Melhorias', () => {
   beforeEach(() => {
@@ -111,5 +112,73 @@ describe('Auditoria Completa 6 Dimensões — Validação de Melhorias', () => {
     expect(html).toContain('Meus Erros para Revisar');
     expect(html).toContain('Todas as abas (Ctrl+K)');
     expect(html).not.toContain('animate-bounce');
+  });
+
+  it('reconcilia pagamento confirmado previamente pelo mesmo e-mail ao criar conta ou logar', async () => {
+    const upserts: any[] = [];
+    const txUpdates: any[] = [];
+    const mockServiceClient: any = {
+      from: (table: string) => {
+        if (table === 'profiles') {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: { subscription_tier: 'aspirante', subscription_status: 'inactive' },
+                }),
+              }),
+            }),
+            upsert: async (payload: any) => {
+              upserts.push(payload);
+              return { error: null };
+            },
+          };
+        }
+        if (table === 'transactions') {
+          return {
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  order: () => ({
+                    limit: () => ({
+                      maybeSingle: async () => ({ data: null }),
+                    }),
+                  }),
+                }),
+                ilike: () => ({
+                  order: () => ({
+                    limit: () => ({
+                      maybeSingle: async () => ({
+                        data: { id: 'pay_123456', plan_id: 'pro' },
+                      }),
+                    }),
+                  }),
+                }),
+              }),
+            }),
+            update: (payload: any) => ({
+              eq: () => ({
+                is: async () => {
+                  txUpdates.push(payload);
+                  return { error: null };
+                },
+              }),
+            }),
+          };
+        }
+        return {};
+      },
+    };
+
+    const result = await reconcileConfirmedSubscriptionForUser(
+      mockServiceClient,
+      'user-uuid-999',
+      'CompradorPreCadastro@gmail.com'
+    );
+    expect(result.isActivePaid).toBe(true);
+    expect(result.plan).toBe('pro');
+    expect(upserts[0]?.subscription_tier).toBe('pro');
+    expect(upserts[0]?.subscription_status).toBe('active');
+    expect(txUpdates[0]?.user_id).toBe('user-uuid-999');
   });
 });

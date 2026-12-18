@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabase, getSupabaseServiceRole, isSupabaseConfigured } from '@/lib/supabase';
 import { assertServerAdmin } from '@/lib/adminAuth';
 import { signAccessCookiePayload } from '@/lib/signedAccessToken';
+import { reconcileConfirmedSubscriptionForUser } from '@/lib/subscriptionReconciler';
 
 export async function GET(req: Request) {
   try {
@@ -31,6 +32,12 @@ export async function GET(req: Request) {
             { status: 401 }
           );
         }
+
+        await reconcileConfirmedSubscriptionForUser(
+          getSupabaseServiceRole(),
+          user.id,
+          user.email
+        );
 
         const { data: profile } = await client
           .from('profiles')

@@ -5,6 +5,8 @@ import { verifyTurnstileToken } from '@/lib/captcha';
 import { siemEngine } from '@/lib/siemEngine';
 import '@/lib/auditLogger';
 import { sanitizeProfileUpdatePayload } from '@/lib/rbac';
+import { reconcileConfirmedSubscriptionForUser } from '@/lib/subscriptionReconciler';
+import { signAccessCookiePayload } from '@/lib/signedAccessToken';
 
 export async function POST(req: Request) {
   try {
@@ -240,8 +242,10 @@ export async function POST(req: Request) {
           );
         }
 
-        // Garante perfil inicial com role sempre não privilegiado
+        // Garante perfil inicial com role sempre não privilegiado e reconcilia eventual compra prévia pelo mesmo e-mail
         const serviceClient = getSupabaseServiceRole();
+        let reconciledPlan = 'aspirante';
+        let isActivePaid = false;
         if (serviceClient && data.user?.id) {
           try {
             await serviceClient.from('profiles').upsert({
@@ -249,9 +253,14 @@ export async function POST(req: Request) {
               email: cleanEmail,
               full_name: fullName || cleanEmail.split('@')[0],
               target_exam: targetExam || 'Geral',
-              subscription_tier: 'aspirante',
-              subscription_status: 'active',
             }, { onConflict: 'id' });
+            const reconciled = await reconcileConfirmedSubscriptionForUser(
+              serviceClient,
+              data.user.id,
+              cleanEmail
+            );
+            reconciledPlan = reconciled.plan;
+            isActivePaid = reconciled.isActivePaid;
           } catch {}
         }
 
@@ -260,16 +269,44 @@ export async function POST(req: Request) {
           user: {
             id: data.user?.id,
             email: data.user?.email,
+            name: fullName || cleanEmail.split('@')[0],
             role: 'student',
-            plan: 'aspirante',
+            plan: reconciledPlan,
             ...complianceAudit,
           },
-          session: data.session,
-          message: 'Conta criada com sucesso no Supabase!',
+          session: data.session
+            ? {
+                accessToken: data.session.access_token,
+                refreshToken: data.session.refresh_token,
+                expiresAt: data.session.expires_at,
+              }
+            : null,
+          emailConfirmationRequired: !data.session?.access_token,
+          message: data.session?.access_token
+            ? 'Conta criada com sucesso!'
+            : 'Conta criada! Verifique a caixa de entrada do seu e-mail para confirmar o acesso.',
           mode: 'supabase',
         });
 
-        supaRes.cookies.delete('argus_user_access');
+        if (isActivePaid && data.user?.id) {
+          const signedAccess = await signAccessCookiePayload({
+            status: 'ativa',
+            isPayingOrCommitted: true,
+            planId: reconciledPlan,
+            userId: data.user.id,
+          });
+          if (signedAccess) {
+            supaRes.cookies.set('argus_user_access', signedAccess, {
+              httpOnly: true,
+              secure: process.env.NODE_ENV === 'production',
+              sameSite: 'lax',
+              maxAge: 365 * 24 * 60 * 60,
+              path: '/',
+            });
+          }
+        } else {
+          supaRes.cookies.delete('argus_user_access');
+        }
 
         if (data.session?.access_token) {
           supaRes.cookies.set('argus-session', data.session.access_token, {

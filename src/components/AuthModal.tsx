@@ -24,6 +24,7 @@ import { BrandLogo } from './BrandLogo';
 import { TurnstileField } from './TurnstileField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupabaseService } from '@/lib/supabaseService';
+import { getSupabase } from '@/lib/supabase';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -113,6 +114,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             new CustomEvent('argus-auth-plan-sync', { detail: { plan: verifiedPlan } })
           );
         } catch {}
+        if (data.session?.accessToken && data.session?.refreshToken) {
+          try {
+            await getSupabase()?.auth.setSession({
+              access_token: data.session.accessToken,
+              refresh_token: data.session.refreshToken,
+            });
+          } catch {}
+        }
         if (data.user) {
           setAuth(
             {
@@ -268,15 +277,38 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       const data = await res.json();
       setTurnstileReset((v) => v + 1);
       if (res.ok && data.success) {
-        setSuccessMessage('Conta verificada e criada com sucesso!');
+        const reconciledPlan = data.user?.plan || 'aspirante';
         try {
-          localStorage.removeItem('argus_plan');
-          localStorage.removeItem('aprovalens_plan');
-          localStorage.removeItem('learning_ai_subscription_detail');
+          if (reconciledPlan === 'aspirante') {
+            localStorage.removeItem('argus_plan');
+            localStorage.removeItem('aprovalens_plan');
+            localStorage.removeItem('learning_ai_subscription_detail');
+          } else {
+            localStorage.setItem('argus_plan', reconciledPlan);
+          }
           window.dispatchEvent(
-            new CustomEvent('argus-auth-plan-sync', { detail: { plan: 'aspirante' } })
+            new CustomEvent('argus-auth-plan-sync', { detail: { plan: reconciledPlan } })
           );
         } catch {}
+
+        if (data.emailConfirmationRequired || !data.session?.accessToken) {
+          setSuccessMessage(
+            data.message ||
+              'Conta criada! Verifique sua caixa de entrada e clique no link de confirmação para entrar.'
+          );
+          setMode('login');
+          return;
+        }
+
+        setSuccessMessage('Conta verificada e criada com sucesso!');
+        if (data.session?.accessToken && data.session?.refreshToken) {
+          try {
+            await getSupabase()?.auth.setSession({
+              access_token: data.session.accessToken,
+              refresh_token: data.session.refreshToken,
+            });
+          } catch {}
+        }
         if (data.user) {
           setAuth(
             {
@@ -285,7 +317,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               name: data.user.name || fullName,
               role: 'student',
             },
-            data.session?.accessToken || 'token_session'
+            data.session.accessToken
           );
         }
         setTimeout(() => {

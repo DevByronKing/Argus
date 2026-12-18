@@ -4,6 +4,7 @@ import { checkDualRateLimit, getClientIp } from '@/lib/rateLimiter';
 import { siemEngine } from '@/lib/siemEngine';
 import '@/lib/auditLogger';
 import { signAccessCookiePayload } from '@/lib/signedAccessToken';
+import { reconcileConfirmedSubscriptionForUser } from '@/lib/subscriptionReconciler';
 
 function isConfiguredAdminIdentity(userId: string, email?: string | null, emailConfirmed?: boolean): boolean {
   const allowedIds = new Set(
@@ -127,14 +128,15 @@ export async function POST(req: Request) {
             } catch {}
           }
 
-          try {
-            const { data: prof } = await serviceClient
-              .from('profiles')
-              .select('subscription_tier, subscription_status')
-              .eq('id', data.user.id)
-              .maybeSingle();
-            profileData = prof;
-          } catch {}
+          const reconciled = await reconcileConfirmedSubscriptionForUser(
+            serviceClient,
+            data.user.id,
+            data.user.email
+          );
+          profileData = {
+            subscription_tier: reconciled.plan,
+            subscription_status: reconciled.isActivePaid ? 'active' : 'inactive',
+          };
         }
 
         const hasActivePaidSubscription = Boolean(
@@ -151,12 +153,17 @@ export async function POST(req: Request) {
           user: {
             id: data.user.id,
             email: data.user.email,
+            name:
+              data.user.user_metadata?.full_name ||
+              data.user.user_metadata?.name ||
+              data.user.email?.split('@')[0],
             role: isAdmin ? 'admin' : 'student',
             isAdmin,
             plan: verifiedPlan,
           },
           session: {
             accessToken: data.session?.access_token,
+            refreshToken: data.session?.refresh_token,
             expiresAt: data.session?.expires_at,
           },
           mode: 'supabase',

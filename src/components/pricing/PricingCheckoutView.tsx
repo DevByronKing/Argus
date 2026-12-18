@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ExamNotice, SubscriptionPlan } from '@/lib/types';
 import { PlanIcon, PLAN_VISUAL_META } from './PlanIcon';
+import { TurnstileWidget } from '@/components/checkout/TurnstileWidget';
 
 interface PricingCheckoutViewProps {
   selectedPlanToBuy: SubscriptionPlan;
@@ -47,6 +48,8 @@ interface PricingCheckoutViewProps {
   setCardNumber: (val: string) => void;
   cardHolder: string;
   setCardHolder: (val: string) => void;
+  customerEmail?: string;
+  setCustomerEmail?: (val: string) => void;
   cardCpf: string;
   setCardCpf: (val: string) => void;
   cardExpiry: string;
@@ -56,6 +59,10 @@ interface PricingCheckoutViewProps {
   cardInstallments: string;
   setCardInstallments: (val: string) => void;
   cardError: string | null;
+  cardCheckoutUrl?: string | null;
+  showTurnstile?: boolean;
+  onTurnstileVerify?: (token: string) => void;
+  onTurnstileExpire?: () => void;
   isProcessing: boolean;
   paymentStatus: 'pending_payment' | 'confirmed';
   onConfirmPayment: () => void;
@@ -91,6 +98,8 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
   setCardNumber,
   cardHolder,
   setCardHolder,
+  customerEmail,
+  setCustomerEmail,
   cardCpf,
   setCardCpf,
   cardExpiry,
@@ -100,6 +109,10 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
   cardInstallments,
   setCardInstallments,
   cardError,
+  cardCheckoutUrl,
+  showTurnstile,
+  onTurnstileVerify,
+  onTurnstileExpire,
   isProcessing,
   paymentStatus,
   onConfirmPayment,
@@ -378,6 +391,30 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
                 />
               </div>
             </div>
+
+            {setCustomerEmail && (
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                  E-mail da sua Conta (para liberação automática do acesso):
+                </label>
+                <input
+                  type="email"
+                  value={customerEmail || ''}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="seu.email@gmail.com"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                />
+              </div>
+            )}
+
+            {showTurnstile && onTurnstileVerify && (
+              <div className="pt-1">
+                <TurnstileWidget
+                  onVerify={onTurnstileVerify}
+                  onExpire={onTurnstileExpire}
+                />
+              </div>
+            )}
           </div>
 
           {/* PIX FLOW */}
@@ -474,6 +511,18 @@ export const PricingCheckoutView: React.FC<PricingCheckoutViewProps> = ({
                 <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold">
                   {cardError}
                 </div>
+              )}
+
+              {cardCheckoutUrl && cardCheckoutUrl.startsWith('http') && (
+                <a
+                  href={cardCheckoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm transition-colors"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Abrir Fatura Criptografada de Cartão (Asaas) →</span>
+                </a>
               )}
 
               <div className="space-y-3">
