@@ -12,9 +12,17 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
+DECLARE
+  v_jwt_claims TEXT := COALESCE(current_setting('request.jwt.claims', true), '');
+  v_jwt_role TEXT := COALESCE(
+    NULLIF(current_setting('request.jwt.claim.role', true), ''),
+    CASE WHEN v_jwt_claims <> '' THEN v_jwt_claims::json ->> 'role' ELSE '' END,
+    ''
+  );
 BEGIN
-  IF (COALESCE(current_setting('request.jwt.claims', true)::json ->> 'role', '') != 'service_role')
-     AND current_user NOT IN ('postgres', 'supabase_admin') THEN
+  -- Em funções SECURITY DEFINER, current_user é o owner (postgres) e nunca deve ser usado para autorizar o chamador.
+  IF v_jwt_role != 'service_role'
+     AND (v_jwt_claims <> '' OR session_user NOT IN ('postgres', 'supabase_admin')) THEN
     IF TG_OP = 'INSERT' THEN
       NEW.subscription_tier := 'aspirante';
       NEW.subscription_status := 'inactive';
@@ -39,6 +47,17 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.increment_rate_limit(TEXT, INT, BIGINT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.increment_rate_limit(TEXT, INT, BIGINT) TO service_role;
+
+DROP POLICY IF EXISTS "Public anonymous insert for leads" ON public.leads;
+CREATE POLICY "Public anonymous insert for leads" ON public.leads
+  FOR INSERT TO anon
+  WITH CHECK (true);
+
+DROP INDEX IF EXISTS public.idx_cache_lookup;
+DROP INDEX IF EXISTS public.idx_flashcards_user_next_review;
 
 DROP TRIGGER IF EXISTS trg_protect_profile_subscription ON public.profiles;
 CREATE TRIGGER trg_protect_profile_subscription

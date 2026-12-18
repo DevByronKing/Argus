@@ -62,10 +62,18 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
+DECLARE
+  v_jwt_claims TEXT := COALESCE(current_setting('request.jwt.claims', true), '');
+  v_jwt_role TEXT := COALESCE(
+    NULLIF(current_setting('request.jwt.claim.role', true), ''),
+    CASE WHEN v_jwt_claims <> '' THEN v_jwt_claims::json ->> 'role' ELSE '' END,
+    ''
+  );
 BEGIN
-  -- Se a alteração não for executada pela service_role ou postgres
-  IF (COALESCE(current_setting('request.jwt.claims', true)::json ->> 'role', '') != 'service_role')
-     AND current_user NOT IN ('postgres', 'supabase_admin') THEN
+  -- Nota: em funções SECURITY DEFINER, current_user é o dono da função (postgres), não o chamador.
+  -- Por isso validamos estritamente a claim JWT do PostgREST (service_role) e session_user apenas fora do PostgREST.
+  IF v_jwt_role != 'service_role'
+     AND (v_jwt_claims <> '' OR session_user NOT IN ('postgres', 'supabase_admin')) THEN
     IF TG_OP = 'INSERT' THEN
       NEW.subscription_tier := 'aspirante';
       NEW.subscription_status := 'inactive';
@@ -187,7 +195,7 @@ CREATE TABLE IF NOT EXISTS public.ai_diagnostic_cache (
 
 -- 9. Leads Table (Programmatic SEO & Marketing Capture)
 CREATE TABLE IF NOT EXISTS public.leads (
-  id TEXT PRIMARY KEY,
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   phone TEXT,
@@ -292,6 +300,9 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.increment_rate_limit(TEXT, INT, BIGINT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.increment_rate_limit(TEXT, INT, BIGINT) TO service_role;
+
 -- ==============================================================================
 -- 11. ÍNDICES DE ALTA PERFORMANCE (CONSULTAS CRUZADAS SEM TABLE SCANS)
 -- ==============================================================================
@@ -323,8 +334,7 @@ CREATE INDEX IF NOT EXISTS idx_questions_subject_trgm
 CREATE INDEX IF NOT EXISTS idx_questions_statement_trgm 
   ON public.questions USING gin (statement gin_trgm_ops);
 
-CREATE INDEX IF NOT EXISTS idx_cache_lookup 
-  ON public.ai_diagnostic_cache (cache_key);
+DROP INDEX IF EXISTS public.idx_cache_lookup;
 
 CREATE INDEX IF NOT EXISTS idx_transactions_user_status 
   ON public.transactions (user_email, status);
@@ -423,7 +433,8 @@ CREATE POLICY "Service role manages diagnostic cache" ON public.ai_diagnostic_ca
 
 DROP POLICY IF EXISTS "Public anonymous insert for leads" ON public.leads;
 CREATE POLICY "Public anonymous insert for leads" ON public.leads
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT TO anon
+  WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Service role manages leads" ON public.leads;
 CREATE POLICY "Service role manages leads" ON public.leads
@@ -556,5 +567,4 @@ CREATE INDEX IF NOT EXISTS idx_profiles_push_active
   ON public.profiles (push_enabled, last_study_at)
   WHERE expo_push_token IS NOT NULL AND push_enabled = true;
 
-CREATE INDEX IF NOT EXISTS idx_flashcards_user_next_review
-  ON public.flashcards (user_id, next_review_date);
+DROP INDEX IF EXISTS public.idx_flashcards_user_next_review;

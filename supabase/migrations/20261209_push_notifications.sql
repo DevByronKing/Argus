@@ -16,6 +16,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_push_active
   ON public.profiles (push_enabled, last_study_at)
   WHERE expo_push_token IS NOT NULL AND push_enabled = true;
 
--- Índice para lookup de flashcards vencidos por usuário e data (evita Seq Scan)
-CREATE INDEX IF NOT EXISTS idx_flashcards_user_next_review
+-- Mantém apenas idx_flashcards_user_review (user_id, next_review_date) evitando índice duplicado
+CREATE INDEX IF NOT EXISTS idx_flashcards_user_review
   ON public.flashcards (user_id, next_review_date);
+DROP INDEX IF EXISTS public.idx_flashcards_user_next_review;

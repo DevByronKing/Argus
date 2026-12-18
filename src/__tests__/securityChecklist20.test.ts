@@ -26,6 +26,11 @@ describe('Checklist de Segurança (20 Itens)', () => {
     expect(sql).toContain('CREATE POLICY "Users can view their own profile" ON public.profiles');
     expect(sql).toContain('CREATE POLICY "Users can insert their own profile" ON public.profiles');
     expect(sql).toContain('CREATE POLICY "Users can update their own profile" ON public.profiles');
+    expect(sql).not.toContain('current_user NOT IN');
+    expect(sql).toContain('REVOKE ALL ON FUNCTION public.increment_rate_limit(TEXT, INT, BIGINT) FROM PUBLIC, anon, authenticated');
+    expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.increment_rate_limit(TEXT, INT, BIGINT) TO service_role');
+    expect(sql).toContain('id UUID DEFAULT gen_random_uuid() PRIMARY KEY');
+    expect(sql).toMatch(/CREATE POLICY "Public anonymous insert for leads" ON public\.leads\s+FOR INSERT TO anon/i);
   });
 
   it('Item 16: POST /api/edital rejeita executável disfarçado de PDF e extensão dupla com HTTP 400', async () => {
