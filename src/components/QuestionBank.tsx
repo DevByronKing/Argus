@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { Question, QuestionAttempt, Flashcard, QuestionBankFilter, PsychometricDistractorType, StudentProfile, SubscriptionPlan } from '@/lib/types';
 import { MOCK_QUESTIONS, MASCOTS_DATA } from '@/lib/mockData';
-import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
+import { ALL_OFFICIAL_QUESTIONS, BANCA_QUESTION_COUNTS, TOTAL_QUESTIONS_COUNT } from '@/lib/questions';
 import { PSYCHOMETRIC_DISTRACTORS, BANCA_PSYCHOMETRIC_PROFILES } from '@/lib/psychometricsData';
 import { HardPaywallGate } from './HardPaywallGate';
 import { QuestionBankCard } from './question-bank/QuestionBankCard';
@@ -412,15 +412,15 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           {[
-            { id: 'todos', label: 'Acervo Completo', sub: '1.125q • 8 Bancas', banca: 'todas', query: '' },
-            { id: 'cebraspe', label: 'PF, PRF, INSS & TCU', sub: 'Cebraspe • 210q', banca: 'Cebraspe', query: '' },
-            { id: 'fgv', label: 'OAB, Receita & MPU', sub: 'FGV • 205q', banca: 'FGV', query: '' },
-            { id: 'fcc', label: 'TRTs & Tribunais', sub: 'FCC • 185q', banca: 'FCC', query: '' },
-            { id: 'vunesp', label: 'TJ-SP & PC-SP', sub: 'Vunesp • 165q', banca: 'Vunesp', query: '' },
-            { id: 'cesgranrio', label: 'CNU, Caixa & BB', sub: 'Cesgranrio • 165q', banca: 'Cesgranrio', query: '' },
-            { id: 'ibfc', label: 'EBSERH & Correios', sub: 'IBFC • 65q', banca: 'IBFC', query: '' },
-            { id: 'aocp', label: 'PC-GO & PM-DF', sub: 'Instituto AOCP • 65q', banca: 'Instituto AOCP', query: '' },
-            { id: 'quadrix', label: 'Conselhos & SEDF', sub: 'Quadrix • 65q', banca: 'Quadrix', query: '' },
+            { id: 'todos', label: 'Acervo Completo', sub: `${TOTAL_QUESTIONS_COUNT.toLocaleString('pt-BR')}q • 8 Bancas`, banca: 'todas', query: '' },
+            { id: 'cebraspe', label: 'PF, PRF, INSS & TCU', sub: `Cebraspe • ${BANCA_QUESTION_COUNTS.Cebraspe}q`, banca: 'Cebraspe', query: '' },
+            { id: 'fgv', label: 'OAB, Receita & MPU', sub: `FGV • ${BANCA_QUESTION_COUNTS.FGV}q`, banca: 'FGV', query: '' },
+            { id: 'fcc', label: 'TRTs & Tribunais', sub: `FCC • ${BANCA_QUESTION_COUNTS.FCC}q`, banca: 'FCC', query: '' },
+            { id: 'vunesp', label: 'TJ-SP & PC-SP', sub: `Vunesp • ${BANCA_QUESTION_COUNTS.Vunesp}q`, banca: 'Vunesp', query: '' },
+            { id: 'cesgranrio', label: 'CNU, Caixa & BB', sub: `Cesgranrio • ${BANCA_QUESTION_COUNTS.Cesgranrio}q`, banca: 'Cesgranrio', query: '' },
+            { id: 'ibfc', label: 'EBSERH & Correios', sub: `IBFC • ${BANCA_QUESTION_COUNTS.IBFC}q`, banca: 'IBFC', query: '' },
+            { id: 'aocp', label: 'PC-GO & PM-DF', sub: `Instituto AOCP • ${BANCA_QUESTION_COUNTS['Instituto AOCP']}q`, banca: 'Instituto AOCP', query: '' },
+            { id: 'quadrix', label: 'Conselhos & SEDF', sub: `Quadrix • ${BANCA_QUESTION_COUNTS.Quadrix}q`, banca: 'Quadrix', query: '' },
           ].map((pack) => {
             const isPackActive = selectedExamPack === pack.id;
             return (

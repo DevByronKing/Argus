@@ -199,7 +199,7 @@ export const DiscursiveStudio: React.FC<DiscursiveStudioProps> = ({
 
     // Se a IA não responder ou der erro, usa o fallback determinístico
     if (!evalResult) {
-      evalResult = buildFallbackDiscursiveEvaluation(currentPrompt, totalLines);
+      evalResult = buildFallbackDiscursiveEvaluation(currentPrompt, totalLines, essayText);
     }
 
     clearInterval(stageInterval);

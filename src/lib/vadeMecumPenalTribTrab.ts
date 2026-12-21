@@ -1,0 +1,48 @@
+import { VadeMecumArticle } from './types';
+
+export const VADE_MECUM_PENAL_TRIB_TRAB: VadeMecumArticle[] = [
+  {
+    id: 'vm-cp-312-316-317',
+    diploma: 'Código Penal (CP)',
+    numberStr: 'Arts. 312, §§ 2º e 3º, 316 e 317',
+    title: 'Peculato Culposo, Concussão ("Exigir") vs. Corrupção Passiva ("Solicitar")',
+    text: 'Art. 312, § 2º Se o funcionário concorre culposamente para o crime de outrem: Pena - detenção, de três meses a um ano. § 3º No caso do parágrafo anterior, a reparação do dano, se precede à sentença irrecorrível, extingue a punibilidade; se lhe é posterior, reduz de metade a pena imposta. Art. 316. Exigir, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida. Art. 317. Solicitar ou receber, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida, ou aceitar promessa de tal vantagem.',
+    incidence: 'Alta',
+    trapKeywords: ['culposamente', 'extingue a punibilidade', 'Exigir', 'Solicitar ou receber'],
+    bancaTrapNote: 'Vunesp (TJ-SP), Cebraspe (PF/PRF) e FGV (OAB): Reparação do dano antes do trânsito em julgado SÓ extingue a punibilidade no peculato CULPOSO! Concussão = EXIGIR; Corrupção Passiva = SOLICITAR/RECEBER/ACEITAR.',
+    tags: ['Direito Penal', 'Policial', 'Tribunais', 'TJ-SP', 'PF', 'OAB'],
+  },
+  {
+    id: 'vm-cpp-158a-311',
+    diploma: 'Código de Processo Penal (CPP)',
+    numberStr: 'Arts. 158-A e 311',
+    title: 'Cadeia de Custódia e Vedação de Prisão Preventiva de Ofício pelo Juiz',
+    text: 'Art. 158-A. Considera-se cadeia de custódia o conjunto de todos os procedimentos utilizados para manter e documentar a história cronológica do vestígio coletado em locais ou em vítimas de crimes, para rastrear sua posse e manuseio a partir de seu reconhecimento até o descarte. Art. 311. Em qualquer fase da investigação policial ou do processo penal, caberá a prisão preventiva decretada pelo juiz, a requerimento do Ministério Público, do querelante ou do assistente, ou por representação da autoridade policial.',
+    incidence: 'Alta',
+    trapKeywords: ['reconhecimento até o descarte', 'a requerimento', 'representação da autoridade policial'],
+    bancaTrapNote: 'Pós-Lei 13.964/19 (Pacote Anticrime): O JUIZ NÃO PODE DECRETAR PRISÃO PREVENTIVA DE OFÍCIO em nenhuma fase (nem converter flagrante em preventiva sem provocação do MP ou representação policial — STF/STJ).',
+    tags: ['Direito Processual Penal', 'CPP', 'Policial', 'PF', 'Tribunais', 'TJ-SP', 'OAB'],
+  },
+  {
+    id: 'vm-ctn-151',
+    diploma: 'Código Tributário Nacional (CTN)',
+    numberStr: 'Art. 151',
+    title: 'Suspensão da Exigibilidade do Crédito Tributário (MODIFICA)',
+    text: 'Art. 151. Suspendem a exigibilidade do crédito tributário: I - moratória; II - o depósito do seu montante integral; III - as reclamações e os recursos, nos termos das leis reguladoras do processo tributário administrativo; IV - a concessão de medida liminar em mandado de segurança; V - a concessão de medida liminar ou de tutela antecipada, em outras espécies de ação judicial; VI - o parcelamento. Parágrafo único. O disposto neste artigo não dispensa o cumprimento das obrigações acessórias dependentes da obrigação principal cujo crédito seja suspenso, ou dela consequentes.',
+    incidence: 'Alta',
+    trapKeywords: ['montante integral', 'parcelamento', 'não dispensa o cumprimento das obrigações acessórias'],
+    bancaTrapNote: 'FGV (SEFAZ/Receita/OAB): A suspensão (MODIFICA) permite emitir Certidão Positiva com Efeitos de Negativa (art. 206), mas NÃO DISPENSA as obrigações acessórias!',
+    tags: ['Direito Tributário', 'CTN', 'Fiscal', 'SEFAZ', 'Receita', 'OAB'],
+  },
+  {
+    id: 'vm-clt-62-477',
+    diploma: 'CLT (Direito do Trabalho)',
+    numberStr: 'Art. 62, III e Art. 477, § 6º',
+    title: 'Teletrabalho por Produção/Tarefa e Prazo Único de Rescisão (10 dias)',
+    text: 'Art. 62. Não são abrangidos pelo regime previsto neste capítulo: III - os empregados em regime de teletrabalho que prestam serviço por produção ou tarefa. Art. 477, § 6º A entrega ao empregado de documentos que comprovem a comunicação da extinção contratual aos órgãos competentes bem como o pagamento dos valores constantes do instrumento de rescisão ou recibo de quitação deverão ser efetuados até dez dias contados a partir do término do contrato.',
+    incidence: 'Alta',
+    trapKeywords: ['por produção ou tarefa', 'até dez dias contados a partir do término'],
+    bancaTrapNote: 'FCC (TRTs) e FGV (OAB): Teletrabalhador contratado POR JORNADA tem direito a horas extras (só fica fora do controle quem trabalha por produção ou tarefa — Lei 14.442/22). Prazo rescisório é SEMPRE 10 dias corridos.',
+    tags: ['Direito do Trabalho', 'CLT', 'Tribunais', 'TRT', 'OAB'],
+  },
+];

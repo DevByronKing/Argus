@@ -14,7 +14,7 @@ describe('Edital Padrão & Adaptação Sistêmica da Plataforma', () => {
 
     if (pfExam) {
       const schedule = generateDynamicSchedule(pfExam, 4, 'Direito Penal');
-      expect(schedule).toHaveLength(3);
+      expect(schedule).toHaveLength(7);
 
       // Todas as disciplinas do cronograma devem pertencer ao edital da PF
       const pfSubjectNames = pfExam.subjects.map((s) => s.name);
@@ -36,7 +36,7 @@ describe('Edital Padrão & Adaptação Sistêmica da Plataforma', () => {
 
     if (receitaExam) {
       const schedule = generateDynamicSchedule(receitaExam, 5);
-      expect(schedule).toHaveLength(3);
+      expect(schedule).toHaveLength(7);
 
       const allBlockSubjectNames = schedule.flatMap((d) => d.blocks.map((b) => b.subjectName));
       const hasFiscalSubject = allBlockSubjectNames.some((name) =>
@@ -85,7 +85,7 @@ describe('Edital Padrão & Adaptação Sistêmica da Plataforma', () => {
     };
 
     const schedule = generateDynamicSchedule(customExam, 3);
-    expect(schedule).toHaveLength(3);
+    expect(schedule).toHaveLength(7);
     const day1Block = schedule[0].blocks[0];
     expect(day1Block.subjectName).toBe('Vigilância Sanitária & Saúde Pública');
   });

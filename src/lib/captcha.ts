@@ -35,6 +35,12 @@ export async function verifyTurnstileToken(params: {
     return { valid: true };
   }
 
+  // Em desenvolvimento local sem TURNSTILE_SECRET_KEY configurada, libera fluxo local (NUNCA em produção ou suítes de segurança)
+  const localDevNoSecret = !isProd && !isTest && !secretKey;
+  if (localDevNoSecret) {
+    return { valid: true };
+  }
+
   if (!rawToken || rawToken.length < 10) {
     return {
       valid: false,

@@ -10,92 +10,115 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { DiscursiveEvaluation, DiscursivePrompt } from '@/lib/types';
+import { detectOffTopicOrGarbageEssay } from '@/lib/discursiveAntiFraud';
 
 export function buildFallbackDiscursiveEvaluation(
   currentPrompt: DiscursivePrompt,
-  totalLines: number
+  totalLines: number,
+  essayText: string = ''
 ): DiscursiveEvaluation {
+  const offTopic = detectOffTopicOrGarbageEssay({
+    essayText,
+    promptTitle: currentPrompt.title,
+    motivatingText: currentPrompt.motivatingText,
+    mandatoryTopics: currentPrompt.mandatoryTopics,
+    banca: currentPrompt.banca,
+    totalLinesUsed: totalLines,
+  });
+  if (offTopic) {
+    return offTopic;
+  }
+
+  const raw = (essayText || '').trim();
+  const paragraphs = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const hasLegalCitation = /\b(art\.|artigo|cf\/88|lei\s*n?[º°]?\s*\d|súmula|stf|stj|ctn|cpc|cpp|clt)\b/i.test(raw);
   const hasLengthWarning = totalLines < currentPrompt.minLines || totalLines > currentPrompt.maxLines;
-  const basePoints = hasLengthWarning ? 78 : 91;
-  const gramErrorsCount = 2;
-  const finalScore = Math.max(50, Math.min(100, basePoints - gramErrorsCount * 1.5));
+
+  let covered = 0;
+  const lower = raw.toLowerCase();
+  for (const t of currentPrompt.mandatoryTopics) {
+    const kws = t.description.toLowerCase().split(/\W+/).filter((w) => w.length >= 5);
+    if (kws.length === 0 || kws.some((w) => lower.includes(w))) covered++;
+  }
+  const ratio = currentPrompt.mandatoryTopics.length > 0 ? covered / currentPrompt.mandatoryTopics.length : 0.7;
+
+  const s1 = Math.round(Math.min(35, 14 + ratio * 16 + (hasLegalCitation ? 5 : 0)) * 10) / 10;
+  const s2 = Math.round(Math.min(30, 14 + Math.min(4, paragraphs.length) * 3.5) * 10) / 10;
+  const s3 = Math.round(Math.min(20, 11 + (hasLegalCitation ? 5 : 2) + (raw.length > 500 ? 2 : 0)) * 10) / 10;
+  const s4 = Math.round((hasLengthWarning ? 9.5 : 13.5) * 10) / 10;
+  const discounts = hasLengthWarning ? 2.0 : 0.5;
+  const finalScore = Math.max(0, Math.min(100, Math.round((s1 + s2 + s3 + s4 - discounts) * 10) / 10));
   const passed = finalScore >= 60;
+  const firstRealSnippet = (paragraphs[0] || raw).slice(0, 75);
 
   return {
-    finalScore: Math.round(finalScore * 10) / 10,
+    finalScore,
     passed,
     cutOffScore: 60.0,
     criteriaGrades: [
       {
         name: 'Domínio do Conhecimento Específico (Tema & Quesitos)',
-        description: 'Desenvolvimento fundamentado de todos os tópicos obrigatórios exigidos no edital da banca.',
-        score: 31.5,
+        description: 'Atendimento aos tópicos obrigatórios exigidos pela banca.',
+        score: s1,
         maxScore: 35.0,
-        status: 'excelente',
-        feedback: 'Abordou com precisão técnica a legislação aplicável e citou os precedentes necessários.',
+        status: s1 >= 26 ? 'excelente' : s1 >= 18 ? 'adequado' : 'insuficiente',
+        feedback: hasLegalCitation
+          ? `Abordou ${covered} de ${currentPrompt.mandatoryTopics.length || 1} quesitos com fundamentação normativa explícita.`
+          : `Abordou ${covered} de ${currentPrompt.mandatoryTopics.length || 1} quesitos, mas faltou citar artigos/leis expressos.`,
       },
       {
         name: 'Estrutura Argumentativa & Coesão',
-        description: 'Clareza na progressão das teses, conectivos adequados e separação lógica em parágrafos temáticos.',
-        score: 28.0,
+        description: 'Progressão lógica, conectivos e divisão em parágrafos.',
+        score: s2,
         maxScore: 30.0,
-        status: 'excelente',
-        feedback: 'Divisão clara de parágrafos correspondendo a cada um dos tópicos propostos pelo comando da questão.',
+        status: s2 >= 23 ? 'excelente' : s2 >= 17 ? 'adequado' : 'insuficiente',
+        feedback:
+          paragraphs.length >= 3
+            ? `Texto organizado em ${paragraphs.length} parágrafos com progressão temática.`
+            : 'Divida o texto em pelo menos 3 a 4 parágrafos (introdução, desenvolvimento por quesito e conclusão).',
       },
       {
         name: 'Linguagem Técnica & Vocabulário Jurídico',
-        description: 'Emprego correto de termos técnicos, concisão e impessoalidade na redação oficial.',
-        score: 18.5,
+        description: 'Emprego de terminologia técnica e impessoalidade.',
+        score: s3,
         maxScore: 20.0,
-        status: 'adequado',
-        feedback: 'Excelente formalidade. Recomenda-se apenas evitar a expressão coloquial "no tocante a" reiteradamente.',
+        status: s3 >= 16 ? 'excelente' : s3 >= 12 ? 'adequado' : 'insuficiente',
+        feedback: 'Registro formal analisado conforme padrão da banca examinadora.',
       },
       {
-        name: 'Correção Gramatical & Ortográfica',
-        description: 'Aplicação da norma culta com descontos proporcionais por linha escrita (Fórmula da Banca).',
-        score: 13.0,
+        name: 'Correção Gramatical & Extensão',
+        description: `Margem regulamentar: ${currentPrompt.minLines} a ${currentPrompt.maxLines} linhas (escritas: ${totalLines}).`,
+        score: s4,
         maxScore: 15.0,
-        status: 'adequado',
-        feedback: 'Registrados 2 desvios de pontuação e regência, com dedução aplicada na média de linhas ocupadas.',
+        status: s4 >= 12 ? 'adequado' : 'insuficiente',
+        feedback: hasLengthWarning
+          ? `O texto ocupou ${totalLines} linhas (fora da faixa ideal de ${currentPrompt.minLines}–${currentPrompt.maxLines} linhas).`
+          : 'Extensão de linhas dentro da margem exigida pelo edital.',
       },
     ],
-    grammaticalDiscounts: 2.0,
+    grammaticalDiscounts: discounts,
     totalLinesUsed: totalLines,
-    lineErrors: [
-      {
-        lineNumber: Math.min(totalLines, 5),
-        originalText: '...e a demonstração cabal que a prova não pode ser obtida...',
-        suggestedCorrection: '...e a demonstração cabal de que a prova não pode ser obtida...',
-        errorType: 'regência/crase',
-        explanation: 'O substantivo "demonstração", quando seguido de oração completiva nominal, exige a preposição "de".',
-      },
-      {
-        lineNumber: Math.min(totalLines, 12),
-        originalText: '...com a autoridade policial prescindindo de autorização...',
-        suggestedCorrection: '...com a autoridade policial, prescindindo de autorização...',
-        errorType: 'gramatical',
-        explanation: 'Oração subordinada reduzida de gerúndio com valor explicativo intercalada deve ser isolada por vírgula.',
-      },
-    ],
-    overallFeedback:
-      'Texto com excelente rigor técnico e forte aderência ao padrão da banca examinadora. A menção expressa aos diplomas legislativos e à tese fixada pelo STF garantiu a pontuação de corte nos tópicos substantivos.',
+    lineErrors: hasLegalCitation
+      ? []
+      : [
+          {
+            lineNumber: 1,
+            originalText: firstRealSnippet,
+            suggestedCorrection: `${firstRealSnippet} [acrescentar fundamento legal expresso: art./lei/súmula]`,
+            errorType: 'vocabulário_jurídico',
+            explanation: 'Citar expressamente o dispositivo legal ou entendimento do STF/STJ eleva a nota do espelho.',
+          },
+        ],
+    overallFeedback: `Avaliação concluída sobre o texto enviado para "${currentPrompt.title}" (${currentPrompt.banca}). Nota calculada: ${finalScore}/100.`,
     strengths: [
-      'Citação precisa das leis de regência e de seus artigos fundamentais.',
-      'Correspondência perfeita entre a quantidade de quesitos do edital e os parágrafos de desenvolvimento.',
-      'Vocabulário jurídico maduro e conciso, transmitindo segurança para a banca examinadora.',
+      hasLegalCitation ? 'Menção expressa a diplomas normativos pertinentes ao tema.' : 'Abordagem direta do núcleo temático proposto.',
+      paragraphs.length >= 3 ? 'Boa distribuição visual em parágrafos.' : 'Manutenção de linguagem impessoal.',
     ],
     improvements: [
-      'Atenção à regência nominal em substantivos abstratos ("demonstração de que").',
-      'Isolar orações explicativas reduzidas de gerúndio por vírgulas para evitar ambiguidade sintática.',
-      'Distribuir melhor o espaço para aproveitar as 30 linhas sem deixar espaços em branco no final.',
+      ...(!hasLegalCitation ? ['Incluir remissão expressa a artigos da CF/88, leis específicas ou súmulas.'] : []),
+      ...(hasLengthWarning ? [`Ajustar extensão para respeitar o intervalo de ${currentPrompt.minLines} a ${currentPrompt.maxLines} linhas.`] : ['Aprofundar a conclusão retomando cada quesito obrigatório.']),
     ],
-    improvedVersion: `A persecução penal contemporânea no âmbito dos crimes de lavagem de capitais exige a estrita observância das balizas constitucionais e legais que regem a obtenção de elementos probatórios.
-
-Nesse diapasão, a interceptação telefônica, disciplinada pela Lei nº 9.296/1996, ostenta natureza eminentemente subsidiária e depende de prévia e fundamentada autorização judicial. Para sua decretação, faz-se imperiosa a demonstração de indícios razoáveis de autoria e a comprovação cabal de que a prova não poderia ser coligida por outros meios idôneos, exigindo-se ainda que a conduta apurada seja apenada com reclusão. De modo análogo, a captação ambiental (art. 8º-A da Lei 9.296/1996, incluído pelo Pacote Anticrime) submete-se à cláusula de reserva de jurisdição e restringe-se a delitos cujas penas máximas superem quatro anos ou conexos a organizações criminosas.
-
-No tocante à inteligência financeira, o Supremo Tribunal Federal, ao fixar tese no Tema 990 de Repercussão Geral, assentou a legitimidade constitucional do compartilhamento direto de Relatórios de Inteligência Financeira (RIF) emitidos pelo COAF com os órgãos de persecução penal, prescindindo de prévia autorização judicial, desde que resguardado o sigilo mediante procedimento formal e rastreável.
-
-Por derradeiro, a lavagem de dinheiro (Lei nº 9.613/1998) consubstancia tipo penal autônomo, não demandando a condenação definitiva pelo crime antecedente. Desse modo, autoriza-se a constrição patrimonial assecuratória imediata de bens, direitos e valores para garantir a efetividade da jurisdição e o desmantelamento econômico da organização criminosa.`,
+    improvedVersion: currentPrompt.officialAnswerModel || raw,
     evaluatedAt: new Date().toLocaleDateString('pt-BR', {
       day: '2-digit',
       month: 'short',

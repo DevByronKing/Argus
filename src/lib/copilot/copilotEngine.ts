@@ -4,8 +4,11 @@ import {
   INITIAL_MICRO_SUMMARIES,
   INITIAL_EXAMS,
 } from '@/lib/mockData';
+import { EXPANDED_VADE_MECUM_ARTICLES } from '@/lib/vadeMecumOabAndCodes';
 import { ALL_OFFICIAL_QUESTIONS } from '@/lib/questions';
 import { getGeminiCandidateModels } from '@/lib/geminiModels';
+
+const ALL_VADE_MECUM = [...EXPANDED_VADE_MECUM_ARTICLES, ...INITIAL_VADE_MECUM];
 
 const ALL_QUESTIONS = Array.from(
   new Map([...MOCK_QUESTIONS, ...ALL_OFFICIAL_QUESTIONS].map((q) => [q.id, q])).values()
@@ -294,7 +297,7 @@ export function answerStudentQueryDirectly(
   }
 
   if (keywords.length > 0) {
-    const scoredArticles = INITIAL_VADE_MECUM.map((art) => {
+    const scoredArticles = ALL_VADE_MECUM.map((art) => {
       const artNorm = normalizeText(
         `${art.diploma} ${art.numberStr} ${art.title} ${art.text} ${art.bancaTrapNote || ''} ${(art.tags || []).join(' ')}`
       );

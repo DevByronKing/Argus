@@ -683,32 +683,27 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
           />
         ) : (
           <div className="max-w-7xl mx-auto">
-            {/* Header Intuitivo da Arena de Combate */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/10">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs font-black uppercase tracking-wider">
+            {/* Cabeçalho Compacto da Arena (mantém enunciado e alternativas 100% visíveis sem rolagem) */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-3 border-b border-slate-200 dark:border-white/10">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[11px] font-black uppercase tracking-wider">
                   <Swords className="w-3.5 h-3.5" />
-                  <span>Arena de Combate 60/40 • {activeTastingBanca}</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Simulador de Questões Reais &amp; Desarme de Pegadinhas
+                  <span>Simulador • {selectedExam?.banca || activeTastingBanca}</span>
+                </span>
+                <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  Questões Comentadas &amp; Desarme de Pegadinhas
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl font-medium">
-                  Cronometre seu tempo, risque distratores com a tesoura, use atalhos (<kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border text-[10px] font-mono">A-E</kbd> / <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border text-[10px] font-mono">Enter</kbd>) e receba blindagem automática no Modo Revanche + SM-2.
-                </p>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsZenMode(true)}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs flex items-center gap-2 shadow-lg shadow-indigo-600/25 active:scale-95 transition-all cursor-pointer"
-                  title="Ativar Modo Foco Zen sem distrações (Atalho: tecla F)"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                  <span>Ativar Modo Foco Zen [F]</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsZenMode(true)}
+                className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                title="Ativar Modo Foco Zen sem distrações (Atalho: tecla F)"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>Modo Foco [F]</span>
+              </button>
             </div>
 
             {/* Unified Compact Controls: Modes + Filters (Oculto durante a Bateria Diagnóstica para manter foco 100% na banca da Anamnese) */}
@@ -810,10 +805,10 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
             )}
 
             {currentQuestion ? (
-              <div className="mt-6">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* COLUNA ESQUERDA: ARENA DE COMBATE & ENUNCIADO (60% - 7 COLS) */}
-                  <div className="lg:col-span-7 space-y-5">
+              <div className="mt-3">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                  {/* COLUNA ESQUERDA: ENUNCIADO & ALTERNATIVAS COMPACTAS (7 COLS) */}
+                  <div className="lg:col-span-7 space-y-3.5">
                     <div className="glass-panel p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-2xs">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-500/30">
@@ -1010,7 +1005,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         })}
                       </div>
 
-                      <div className="mt-8 space-y-3">
+                      <div className="mt-5 space-y-2.5">
                         {currentQuestion.options.map((option, idx) => {
                           const isSelected = selectedOptionId === option.id;
                           const isEliminated = eliminatedOptionIds.includes(option.id);
@@ -1047,7 +1042,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                                   nativeHaptics.lightImpact();
                                 }
                               }}
-                              className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 group ${optionStyle}`}
+                              className={`p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 group ${optionStyle}`}
                             >
                               <div
                                 className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0 mt-0.5 transition-all ${
@@ -1151,12 +1146,12 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                           </>
                         ) : (
                           <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                              Resposta registrada. Diagnóstico e blindagem automática abaixo.
+                            <span className="text-xs font-bold text-indigo-600 dark:text-cyan-400">
+                              ✓ Gabarito e comentário abertos no painel ao lado →
                             </span>
                             <button
                               onClick={handleNext}
-                              className="min-h-[48px] w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-95 transition-all cursor-pointer"
+                              className="min-h-[46px] w-full sm:w-auto px-7 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-95 transition-all cursor-pointer"
                             >
                               <span>
                                 {isFinalTastingQuestion
@@ -1171,7 +1166,27 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                         )}
                       </div>
 
+                      {/* Em telas menores (< lg), exibe logo abaixo; no desktop aparece fixo ao lado sem precisar rolar */}
                       {isAnswered && (
+                        <div className="lg:hidden pt-4">
+                          <QuizExplanationPanel
+                            currentQuestion={currentQuestion}
+                            selectedOptionId={selectedOptionId}
+                            confidence={confidence}
+                            userPlan={userPlan}
+                            zenFlashcardSaved={zenFlashcardSaved}
+                            setZenFlashcardSaved={setZenFlashcardSaved}
+                            onAddFlashcard={onAddFlashcard}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* COLUNA DIREITA (5 COLS): AO RESPONDER, EXIBE O GABARITO & EXPLICAÇÃO LADO A LADO NA ALTURA DOS OLHOS */}
+                  <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+                    {isAnswered && (
+                      <div className="hidden lg:block">
                         <QuizExplanationPanel
                           currentQuestion={currentQuestion}
                           selectedOptionId={selectedOptionId}
@@ -1181,17 +1196,15 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                           setZenFlashcardSaved={setZenFlashcardSaved}
                           onAddFlashcard={onAddFlashcard}
                         />
-                      )}
-                    </div>
+                      </div>
+                    )}
+                    <QuizPsychometricSidebar
+                      currentQuestion={currentQuestion}
+                      isAnswered={isAnswered}
+                      personalNotes={personalNotes}
+                      setPersonalNotes={setPersonalNotes}
+                    />
                   </div>
-
-                  {/* COLUNA DIREITA: STATS, COGNITIVE COPILOT & VADE MECUM (40% - 5 COLS) */}
-                  <QuizPsychometricSidebar
-                    currentQuestion={currentQuestion}
-                    isAnswered={isAnswered}
-                    personalNotes={personalNotes}
-                    setPersonalNotes={setPersonalNotes}
-                  />
                 </div>
               </div>
             ) : (

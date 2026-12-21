@@ -233,6 +233,37 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      if (
+        event === 'PAYMENT_REFUNDED' ||
+        event === 'PAYMENT_PARTIALLY_REFUNDED' ||
+        event === 'PAYMENT_CHARGEBACK_REQUESTED' ||
+        event === 'PAYMENT_CHARGEBACK_DISPUTE' ||
+        event === 'PAYMENT_DELETED'
+      ) {
+        const claimed = await TransactionManager.tryClaimWebhookEventAsync(eventId, 'asaas', txId, { event });
+        if (!claimed) {
+          return NextResponse.json({
+            success: true,
+            duplicate: true,
+            message: 'Asaas: Evento de revogação já processado anteriormente.',
+          });
+        }
+        const revokedTx = await TransactionManager.revokeAsync(txId, 'asaas', payment.id);
+        siemEngine.logEvent({
+          eventType: 'SUBSCRIPTION_REVOKED',
+          severity: 'HIGH',
+          sourceIp: clientIp,
+          userId: revokedTx?.userId,
+          details: { provider: 'asaas', event, txId, found: Boolean(revokedTx) },
+        });
+        return NextResponse.json({
+          success: true,
+          revoked: Boolean(revokedTx),
+          message: `Asaas: Assinatura revogada devido a ${event}.`,
+          transactionId: txId,
+        });
+      }
+
       await TransactionManager.tryClaimWebhookEventAsync(eventId, 'asaas', txId, { event });
       return NextResponse.json({ success: true, message: `Evento ${event} registrado` });
     }
@@ -335,6 +366,35 @@ export async function POST(req: NextRequest) {
           success: true,
           message: 'Stripe: Pagamento confirmado!',
           transactionId: existingTx.id,
+        });
+      }
+
+      if (
+        eventType === 'charge.refunded' ||
+        eventType === 'charge.dispute.created' ||
+        eventType === 'customer.subscription.deleted'
+      ) {
+        const claimed = await TransactionManager.tryClaimWebhookEventAsync(eventId, 'stripe', txId, { eventType });
+        if (!claimed) {
+          return NextResponse.json({
+            success: true,
+            duplicate: true,
+            message: 'Stripe: Evento de revogação já processado anteriormente.',
+          });
+        }
+        const revokedTx = await TransactionManager.revokeAsync(txId, 'stripe', session.id);
+        siemEngine.logEvent({
+          eventType: 'SUBSCRIPTION_REVOKED',
+          severity: 'HIGH',
+          sourceIp: clientIp,
+          userId: revokedTx?.userId,
+          details: { provider: 'stripe', eventType, txId, found: Boolean(revokedTx) },
+        });
+        return NextResponse.json({
+          success: true,
+          revoked: Boolean(revokedTx),
+          message: `Stripe: Assinatura revogada devido a ${eventType}.`,
+          transactionId: txId,
         });
       }
 

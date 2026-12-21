@@ -338,7 +338,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                     </div>
 
                     <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                      {guardian.emoji} {studentProfile.warName || studentProfile.name || 'Guerreiro(a)'}
+                      {studentProfile.warName || studentProfile.name || 'Concurseiro(a)'}
                     </h2>
                     <p className="text-xs font-semibold text-slate-300 mt-0.5">
                       {guardian.name} • <span style={{ color: accent }}>{guardian.superpower}</span>

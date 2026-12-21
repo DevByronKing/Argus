@@ -13,6 +13,35 @@ import {
   mapGlobalNoticeRowToExamNotice,
   type GlobalExamNoticeRow,
 } from '@/lib/liveCatalog';
+import { INITIAL_EXAMS } from '@/lib/examsCatalog';
+
+function filterFallbackEditais(
+  career: string,
+  banca: string,
+  status: string,
+  q: string
+): ExamNotice[] {
+  return INITIAL_EXAMS.filter((exam) => {
+    if (banca && banca !== 'todas' && exam.banca.toLowerCase() !== banca) {
+      return false;
+    }
+    if (status && status !== 'todos' && (exam.status || '').toLowerCase() !== status) {
+      return false;
+    }
+    if (q) {
+      const hay = `${exam.title} ${exam.institution} ${exam.banca} ${exam.role}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (career && career !== 'todos') {
+      const hay = `${exam.title} ${exam.role}`.toLowerCase();
+      if (career === 'policial' && !/polic|pf|prf|penal/.test(hay)) return false;
+      if (career === 'fiscal' && !/sefaz|receita|fiscal|auditor/.test(hay)) return false;
+      if (career === 'tribunais' && !/tj|trt|trf|tse|escrevente|judici/.test(hay)) return false;
+      if (career === 'juridica' && !/oab|advog|juiz|promotor|defensor/.test(hay)) return false;
+    }
+    return true;
+  });
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,19 +51,23 @@ export async function GET(request: Request) {
   const q = searchParams.get('q')?.trim().toLowerCase() || '';
 
   if (!isSupabaseConfigured()) {
+    const fallbackList = filterFallbackEditais(career, banca, status, q);
     return NextResponse.json({
       success: true,
       source: 'fallback',
-      editais: [] as ExamNotice[],
+      count: fallbackList.length,
+      editais: fallbackList,
     });
   }
 
   const supabase = getSupabaseServiceRole();
   if (!supabase) {
+    const fallbackList = filterFallbackEditais(career, banca, status, q);
     return NextResponse.json({
       success: true,
       source: 'fallback',
-      editais: [] as ExamNotice[],
+      count: fallbackList.length,
+      editais: fallbackList,
     });
   }
 

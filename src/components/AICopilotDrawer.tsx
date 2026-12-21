@@ -47,7 +47,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
   profile,
   onNavigateTab
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'mission' | 'chat' | 'summaries'>('mission');
+  const [activeSubTab, setActiveSubTab] = useState<'mission' | 'chat' | 'summaries'>('chat');
   const [isMinimized, setIsMinimized] = useState(false);
 
   // When isOpen becomes true, ensure it's not minimized
@@ -67,7 +67,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
     {
       id: 'msg-welcome',
       sender: 'assistant',
-      text: `Olá, ${profile?.name || 'futuro servidor'}! Sou a mentora **${copilotName}** (${copilotTitle}), seu Copiloto Cognitivo. Analisei seu padrão de desempenho e estou monitorando as tendências da banca **${selectedExam?.banca || 'Cebraspe'}**.\n\nComo posso acelerar sua aprovação hoje? Você pode me pedir análises de pegadinhas, mnemônicos ou estratégias para o edital **${selectedExam?.title || 'INSS'}**.`,
+      text: `**Tutor Jurídico Argus Ativo (${selectedExam?.banca || 'Cebraspe'})**\n\nEstou calibrado para o edital **${selectedExam?.title || 'Concurso Público'}**. Pergunte qualquer prazo, artigo de lei, súmula do STF/STJ ou diferença cobrada em prova para receber:\n• **Resposta Direta**\n• **Base Legal / Jurisprudência**\n• **Pegadinha da Banca ${selectedExam?.banca || 'Cebraspe'}**`,
       timestamp: 'Agora'
     }
   ]);
@@ -273,13 +273,13 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-sm font-black text-slate-900 dark:text-white truncate">{copilotName}</h2>
-              <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
-                COPILOTO IA
+              <h2 className="text-sm font-black text-slate-900 dark:text-white truncate">Tutor IA • {selectedExam?.banca || 'Banca'}</h2>
+              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
+                ONLINE
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              {copilotTitle} • Waze dos Estudos
+              {selectedExam?.title || 'Especialista em Legislação & Jurisprudência'}
             </p>
           </div>
         </div>
@@ -494,20 +494,63 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
                         : 'bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 rounded-bl-none shadow-xs'
                     }`}
                   >
-                    <div className="whitespace-pre-line">
-                      {m.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
-                        if (part.startsWith('**') && part.endsWith('**')) {
-                          return (
-                            <strong
-                              key={idx}
-                              className={m.sender === 'user' ? 'font-black text-white' : 'font-black text-slate-950 dark:text-white'}
-                            >
-                              {part.slice(2, -2)}
-                            </strong>
-                          );
-                        }
-                        return <React.Fragment key={idx}>{part}</React.Fragment>;
-                      })}
+                    <div className="space-y-2">
+                      {m.text
+                        .split(/\n+/)
+                        .map((rawLine) => rawLine.trim())
+                        .filter((line) => line && line !== '---')
+                        .map((line, lIdx) => {
+                          const cleanHeading = line.replace(/^#{1,4}\s*/, '');
+                          const isHeading = /^#{1,4}\s+/.test(line) || /^\*\*(Resposta Direta|Fundamentação|Base Legal|Como cai na prova)[^*]*\*\*$/i.test(line);
+                          const isQuote = line.startsWith('>');
+                          const isTrap = /^(⚠️|⚠|\*\*Como cai|\*\*Pegadinha|\*\*Armadilha)/i.test(line);
+                          const isBullet = /^[•*-]\s+|^\d+\.\s+/.test(line);
+
+                          const renderBoldInline = (str: string) =>
+                            str.split(/(\*\*[^*]+\*\*)/g).map((part, pIdx) =>
+                              part.startsWith('**') && part.endsWith('**') ? (
+                                <strong key={pIdx} className={m.sender === 'user' ? 'font-black text-white' : 'font-extrabold text-slate-950 dark:text-white'}>
+                                  {part.slice(2, -2)}
+                                </strong>
+                              ) : (
+                                <React.Fragment key={pIdx}>{part.replace(/\*/g, '')}</React.Fragment>
+                              )
+                            );
+
+                          if (m.sender === 'user') {
+                            return <p key={lIdx}>{renderBoldInline(line)}</p>;
+                          }
+                          if (isHeading) {
+                            return (
+                              <h4 key={lIdx} className="text-xs font-black uppercase tracking-wide text-indigo-700 dark:text-cyan-300 pt-1">
+                                {cleanHeading.replace(/\*\*/g, '')}
+                              </h4>
+                            );
+                          }
+                          if (isQuote) {
+                            return (
+                              <blockquote key={lIdx} className="p-2.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/50 border-l-3 border-indigo-500 text-[11.5px] italic text-indigo-950 dark:text-indigo-200">
+                                {renderBoldInline(line.replace(/^>\s*/, ''))}
+                              </blockquote>
+                            );
+                          }
+                          if (isTrap) {
+                            return (
+                              <div key={lIdx} className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300/70 dark:border-amber-500/40 text-[11.5px] text-amber-950 dark:text-amber-200">
+                                {renderBoldInline(line)}
+                              </div>
+                            );
+                          }
+                          if (isBullet) {
+                            return (
+                              <div key={lIdx} className="flex items-start gap-1.5 pl-0.5">
+                                <span className="text-blue-600 dark:text-cyan-400 font-black mt-0.5">•</span>
+                                <span className="flex-1">{renderBoldInline(line.replace(/^[•*-]\s+/, ''))}</span>
+                              </div>
+                            );
+                          }
+                          return <p key={lIdx} className="leading-relaxed">{renderBoldInline(line)}</p>;
+                        })}
                     </div>
 
                     {m.sender === 'assistant' && (

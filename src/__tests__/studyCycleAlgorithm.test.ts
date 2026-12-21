@@ -79,7 +79,7 @@ describe('Regras Críticas de Negócio: Algoritmo do Ciclo Meirelles Adaptativo'
   it('deve rotacionar matérias entre os dias evitando repetição contínua', () => {
     const schedule = generateDynamicSchedule(mockExam, 4);
 
-    expect(schedule.length).toBe(3); // 3 dias gerados
+    expect(schedule.length).toBe(7); // 7 dias completos gerados com datas reais
     const day1Subjects = schedule[0].blocks.map((b) => b.subjectName);
     const day2Subjects = schedule[1].blocks.map((b) => b.subjectName);
 

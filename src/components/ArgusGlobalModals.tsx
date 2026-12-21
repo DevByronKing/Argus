@@ -221,7 +221,22 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
           const rawTitle = (partialProfile.targetExamTitle || '').trim().toLowerCase();
           const titlePrefix = rawTitle.split(' - ')[0].split('(')[0].trim();
           const targetBancaLower = (newProfile.targetBanca || '').trim().toLowerCase();
+
+          const keywordMatchedExam = exams.find((e) => {
+            const hay = `${e.id} ${e.title} ${e.institution} ${e.role}`.toLowerCase();
+            if (rawTitle.includes('oab') || rawTitle.includes('ordem')) return hay.includes('oab');
+            if (rawTitle.includes('tj-sp') || rawTitle.includes('tjsp') || rawTitle.includes('escrevente')) return hay.includes('tj-sp') || hay.includes('escrevente');
+            if (rawTitle.includes('inss') || rawTitle.includes('seguro social')) return hay.includes('inss');
+            if (rawTitle.includes('prf') || rawTitle.includes('rodovi')) return hay.includes('prf') || hay.includes('polícia federal');
+            if (/\bpf\b|pol[íi]cia federal/.test(rawTitle)) return hay.includes('polícia federal');
+            if (rawTitle.includes('sefaz') || rawTitle.includes('receita') || rawTitle.includes('fiscal')) return hay.includes('sefaz') || hay.includes('receita') || hay.includes('fiscal');
+            if (rawTitle.includes('trt') || rawTitle.includes('trabalho')) return hay.includes('trt') || hay.includes('trabalho');
+            if (rawTitle.includes('caixa') || rawTitle.includes('banco do brasil') || rawTitle.includes('banc')) return hay.includes('caixa') || hay.includes('banco');
+            return false;
+          });
+
           const matchedExam =
+            keywordMatchedExam ||
             (rawTitle
               ? exams.find(
                   (e) =>
@@ -236,6 +251,9 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
 
           if (matchedExam) {
             handleSetDefaultExam(matchedExam);
+            try {
+              localStorage.setItem('argus_target_exam', matchedExam.title);
+            } catch {}
           }
 
           setStudentProfile(newProfile);

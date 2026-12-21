@@ -23,7 +23,8 @@ export type SiemEventType =
   | 'PROMPT_INJECTION_ATTEMPT'
   | 'PHISHING_DETECTED'
   | 'ZERO_TRUST_REJECTED'
-  | 'BRUTE_FORCE_DETECTED';
+  | 'BRUTE_FORCE_DETECTED'
+  | 'SUBSCRIPTION_REVOKED';
 
 export type SiemSeverity = 'INFO' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 

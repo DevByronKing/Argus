@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { VadeMecumArticle, ExamNotice, StudentProfile, SubscriptionPlan, MistakeEntry } from '@/lib/types';
 import { INITIAL_VADE_MECUM } from '@/lib/mockData';
+import { EXPANDED_VADE_MECUM_ARTICLES } from '@/lib/vadeMecumOabAndCodes';
 import { HardPaywallGate } from './HardPaywallGate';
 import {
   TRAP_CHALLENGES,
@@ -63,7 +64,13 @@ export const SmartVadeMecum: React.FC<SmartVadeMecumProps> = ({
   onSelectPlan,
   onGoHome
 }) => {
-  const [articles] = useState<VadeMecumArticle[]>(INITIAL_VADE_MECUM);
+  const [articles] = useState<VadeMecumArticle[]>(() =>
+    Array.from(
+      new Map(
+        [...EXPANDED_VADE_MECUM_ARTICLES, ...INITIAL_VADE_MECUM].map((a) => [a.id, a])
+      ).values()
+    )
+  );
   const [selectedDiploma, setSelectedDiploma] = useState<string>('all');
   const [selectedIncidence, setSelectedIncidence] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -135,31 +142,40 @@ export const SmartVadeMecum: React.FC<SmartVadeMecumProps> = ({
 
   const currentChallenge = TRAP_CHALLENGES[currentChallengeIndex];
 
-  // Diplomas available
+  // Diplomas dinâmicos ordenados de acordo com o objetivo do aluno (OAB, Tribunais, Policial, Fiscal, INSS)
+  const uniqueDiplomaNames = Array.from(new Set(articles.map((a) => a.diploma)));
+  uniqueDiplomaNames.sort((d1, d2) => {
+    const d1Active = articles.some((a) => a.diploma === d1 && isArticleInActiveExam(a)) ? 1 : 0;
+    const d2Active = articles.some((a) => a.diploma === d2 && isArticleInActiveExam(a)) ? 1 : 0;
+    return d2Active - d1Active;
+  });
   const diplomas = [
-    { id: 'all', name: 'Todos os Diplomas' },
-    { id: 'CF/88', name: 'CF/88' },
-    { id: 'Lei 8.112/90', name: 'Lei 8.112/90 (Servidores)' },
-    { id: 'Lei 14.230/21 (LIA)', name: 'Lei 14.230/21 (Improbidade)' },
-    { id: 'Lei 14.133/21 (Licitações)', name: 'Lei 14.133/21 (Licitações)' },
-    { id: 'Lei 8.213/91 (Previdência)', name: 'Lei 8.213/91 (Previdência)' }
+    { id: 'all', name: `Todos os Diplomas (${articles.length} artigos)` },
+    ...uniqueDiplomaNames.map((d) => ({ id: d, name: d })),
   ];
 
-  // Filtering
-  const filteredArticles = articles.filter(art => {
-    if (filterOnlyActiveExam && !isArticleInActiveExam(art)) return false;
-    if (selectedDiploma !== 'all' && art.diploma !== selectedDiploma) return false;
-    if (selectedIncidence !== 'all' && art.incidence !== selectedIncidence) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchText = art.text.toLowerCase().includes(q);
-      const matchNum = art.numberStr.toLowerCase().includes(q);
-      const matchTitle = art.title.toLowerCase().includes(q);
-      const matchTags = art.tags.some(t => t.toLowerCase().includes(q));
-      if (!matchText && !matchNum && !matchTitle && !matchTags) return false;
-    }
-    return true;
-  });
+  // Filtra e prioriza automaticamente no topo os artigos do concurso/exame escolhido na Anamnese
+  const filteredArticles = articles
+    .filter((art) => {
+      if (filterOnlyActiveExam && !isArticleInActiveExam(art)) return false;
+      if (selectedDiploma !== 'all' && art.diploma !== selectedDiploma) return false;
+      if (selectedIncidence !== 'all' && art.incidence !== selectedIncidence) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchText = art.text.toLowerCase().includes(q);
+        const matchNum = art.numberStr.toLowerCase().includes(q);
+        const matchTitle = art.title.toLowerCase().includes(q);
+        const matchDiploma = art.diploma.toLowerCase().includes(q);
+        const matchTags = art.tags.some((t) => t.toLowerCase().includes(q));
+        if (!matchText && !matchNum && !matchTitle && !matchDiploma && !matchTags) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      const aMatch = isArticleInActiveExam(a) ? 1 : 0;
+      const bMatch = isArticleInActiveExam(b) ? 1 : 0;
+      return bMatch - aMatch;
+    });
 
   const handleCopyText = (art: VadeMecumArticle) => {
     navigator.clipboard.writeText(`${art.diploma} - ${art.numberStr}: ${art.text}`);

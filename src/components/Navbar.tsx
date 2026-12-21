@@ -367,19 +367,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                         />
                       </button>
 
-                      {isDropdownOpen && (
+                      <div
+                        className={`absolute left-0 top-full pt-2 z-50 transition-all duration-200 ease-out origin-top ${
+                          isDropdownOpen
+                            ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto visible'
+                            : 'opacity-0 -translate-y-1.5 scale-[0.98] pointer-events-none invisible'
+                        }`}
+                        aria-hidden={!isDropdownOpen}
+                        onMouseEnter={() => openPillarWithIntent(pillar.key)}
+                        onMouseLeave={scheduleClosePillar}
+                      >
                         <div
-                          className="absolute left-0 top-full pt-2 z-50 animate-fadeIn"
-                          onMouseEnter={() => openPillarWithIntent(pillar.key)}
-                          onMouseLeave={scheduleClosePillar}
+                          className={`w-80 rounded-2xl border p-2.5 z-50 ${
+                            isLight
+                              ? 'bg-white/98 backdrop-blur-xl border-slate-200/90 text-slate-900 shadow-xl shadow-slate-300/60'
+                              : 'bg-[#0c1322]/98 backdrop-blur-xl border-slate-700/90 text-white shadow-2xl shadow-black/90'
+                          }`}
                         >
-                          <div
-                            className={`w-80 rounded-2xl border p-2.5 z-50 ${
-                              isLight
-                                ? 'bg-white border-slate-200/90 text-slate-900 shadow-xl shadow-slate-300/60'
-                                : 'bg-[#0c1322] border-slate-700/90 text-white shadow-2xl shadow-black/90'
-                            }`}
-                          >
                             <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-white/10 mb-1.5">
                               <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-extrabold text-indigo-600 dark:text-cyan-400 uppercase tracking-wider">
@@ -441,8 +445,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             </div>
                           </div>
                         </div>
-                      )}
-                    </div>
+                      </div>
                   );
                 })}
 

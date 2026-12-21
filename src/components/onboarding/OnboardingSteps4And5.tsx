@@ -271,7 +271,7 @@ export const OnboardingVerdictStep: React.FC<OnboardingVerdictStepProps> = ({
                     className="text-xl sm:text-2xl font-black tracking-tight break-words"
                     style={{ color: '#ffffff' }}
                   >
-                    {selectedGuardian.emoji} {warName.trim() || 'Concurseiro(a)'}
+                    {warName.trim() || 'Concurseiro(a)'}
                   </h4>
                   <p
                     className="text-xs font-semibold"

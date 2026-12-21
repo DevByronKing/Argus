@@ -6,6 +6,7 @@ import type {
   ExamNotice,
   ExamSubject,
 } from './types';
+import { inferUfAndRegionFromText } from './brazilStatesGeo';
 
 export interface GlobalExamNoticeRow {
   id: string;
@@ -83,10 +84,16 @@ export function mapGlobalNoticeRowToExamNotice(
 export function mapConcursoNewsRowToRadarItem(
   row: ConcursoNewsRow
 ): ConcursoRadarItem {
+  const combinedText = `${row.title || ''} ${row.institution || ''} ${row.location || ''}`;
+  const inferredGeo = inferUfAndRegionFromText(combinedText);
+  const inferredCat = detectCategoryFromText(combinedText);
+  const inferredStatus = detectStatusFromText(combinedText);
+
   const validStatuses: ConcursoStatus[] = ['publicado', 'confirmado', 'previsto', 'rumor'];
-  const status: ConcursoStatus = validStatuses.includes(row.status as ConcursoStatus)
-    ? (row.status as ConcursoStatus)
-    : 'previsto';
+  const status: ConcursoStatus =
+    row.status && row.status !== 'previsto' && validStatuses.includes(row.status as ConcursoStatus)
+      ? (row.status as ConcursoStatus)
+      : inferredStatus;
 
   const validCategories: ConcursoCategory[] = [
     'juridica',
@@ -97,19 +104,30 @@ export function mapConcursoNewsRowToRadarItem(
     'oab',
     'enem',
   ];
-  const category: ConcursoCategory = validCategories.includes(row.category as ConcursoCategory)
-    ? (row.category as ConcursoCategory)
-    : 'administrativa';
+  const category: ConcursoCategory =
+    row.category && row.category !== 'administrativa' && validCategories.includes(row.category as ConcursoCategory)
+      ? (row.category as ConcursoCategory)
+      : inferredCat;
 
   const validRegions: BrazilRegion[] = ['Nacional', 'Sudeste', 'Sul', 'Centro-Oeste', 'Nordeste', 'Norte'];
-  const region: BrazilRegion = validRegions.includes(row.region as BrazilRegion)
-    ? (row.region as BrazilRegion)
-    : 'Nacional';
+  const region: BrazilRegion =
+    row.region && row.region !== 'Nacional' && validRegions.includes(row.region as BrazilRegion)
+      ? (row.region as BrazilRegion)
+      : inferredGeo.region;
 
   const validScopes = ['Nacional', 'Estadual', 'Municipal'] as const;
-  const scope = validScopes.includes(row.scope as any)
-    ? (row.scope as 'Nacional' | 'Estadual' | 'Municipal')
-    : 'Nacional';
+  const scope =
+    row.scope && row.scope !== 'Nacional' && validScopes.includes(row.scope as any)
+      ? (row.scope as 'Nacional' | 'Estadual' | 'Municipal')
+      : inferredGeo.scope;
+
+  const resolvedStateCode = row.state_code || inferredGeo.stateCode;
+  const resolvedLocation =
+    row.location && row.location !== 'Nacional'
+      ? row.location
+      : resolvedStateCode
+      ? `${resolvedStateCode} (${region})`
+      : 'Nacional';
 
   const validLevels = ['Superior', 'Médio', 'Pós/Específico'] as const;
   const educationLevel = validLevels.includes(row.education_level as any)
@@ -134,10 +152,10 @@ export function mapConcursoNewsRowToRadarItem(
       ? row.key_highlights
       : ['Monitorado automaticamente pelo Radar Argus'],
     matchedEditalId: row.matched_edital_id || undefined,
-    location: row.location || 'Nacional',
+    location: resolvedLocation,
     scope,
     region,
-    stateCode: row.state_code || undefined,
+    stateCode: resolvedStateCode,
   };
 }
 

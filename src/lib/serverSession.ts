@@ -64,6 +64,7 @@ export async function resolveServerUserSession(
   let authenticated = false;
   let plan: SubscriptionPlan = 'aspirante';
   let isPaid = false;
+  let profileExplicitlyRevoked = false;
 
   // 2. Valida JWT real no Supabase + consulta assinatura real em `public.profiles`
   if (sessionToken && isSupabaseConfigured()) {
@@ -91,6 +92,13 @@ export async function resolveServerUserSession(
           ) {
             plan = profile.subscription_tier as SubscriptionPlan;
             isPaid = true;
+          } else if (
+            profile &&
+            (profile.subscription_status === 'cancelled' ||
+              profile.subscription_status === 'refunded')
+          ) {
+            // Se o banco revogou/cancelou a assinatura (estorno ou chargeback), bloqueia o cookie antigo de 365 dias
+            profileExplicitlyRevoked = true;
           }
         }
       } catch {
@@ -99,8 +107,8 @@ export async function resolveServerUserSession(
     }
   }
 
-  // 3. Fallback adicional: cookie HMAC-SHA256 assinado pelo backend pós-pagamento
-  if (!isPaid) {
+  // 3. Fallback adicional: cookie HMAC-SHA256 assinado pelo backend pós-pagamento (nunca sobrescreve revogação no banco)
+  if (!isPaid && !profileExplicitlyRevoked) {
     const signedCookieVal = parseCookie(cookieHeader, [
       'argus_user_access',
       'learning_ai_user_access',

@@ -1,0 +1,48 @@
+import { VadeMecumArticle } from './types';
+
+export const VADE_MECUM_CIVIL_CPC: VadeMecumArticle[] = [
+  {
+    id: 'vm-cpc-219-1003',
+    diploma: 'Código de Processo Civil (CPC)',
+    numberStr: 'Art. 219 e Art. 1.003, § 5º',
+    title: 'Prazos em Dias Úteis e Prazo Recursal Unificado (15 dias)',
+    text: 'Art. 219. Na contagem de prazo em dias, estabelecido por lei ou pelo juiz, computar-se-ão somente os dias úteis. Parágrafo único. O disposto neste artigo aplica-se somente aos prazos processuais. Art. 1.003, § 5º Excetuados os embargos de declaração, o prazo para interpor os recursos e para responder-lhes é de 15 (quinze) dias.',
+    incidence: 'Alta',
+    trapKeywords: ['somente os dias úteis', 'somente aos prazos processuais', 'Excetuados os embargos de declaração', '15 (quinze) dias'],
+    bancaTrapNote: 'Vunesp (TJ-SP) e FGV (OAB): Prazos MATERIAIS (ex.: decadência de 120 dias do Mandado de Segurança) contam-se em dias CORRIDOS! Embargos de Declaração = 5 dias úteis.',
+    tags: ['Direito Processual Civil', 'CPC', 'Tribunais', 'TJ-SP', 'OAB'],
+  },
+  {
+    id: 'vm-cpc-300-304',
+    diploma: 'Código de Processo Civil (CPC)',
+    numberStr: 'Arts. 300 e 304',
+    title: 'Tutela de Urgência e Estabilização da Tutela Antecipada Antecedente',
+    text: 'Art. 300. A tutela de urgência será concedida quando houver elementos que evidenciem a probabilidade do direito e o perigo de dano ou o risco ao resultado útil do processo. Art. 304. A tutela antecipada, concedida nos termos do art. 303, torna-se estável se da decisão que a conceder não for interposto o respectivo recurso.',
+    incidence: 'Alta',
+    trapKeywords: ['probabilidade do direito', 'perigo de dano', 'respectivo recurso'],
+    bancaTrapNote: 'A tutela CAUTELAR antecedente NÃO se estabiliza (apenas a tutela ANTECIPADA antecedente do art. 303!). E a estabilização não faz coisa julgada material (prazo de 2 anos para rever/reformar, art. 304, §§ 5º e 6º).',
+    tags: ['Direito Processual Civil', 'CPC', 'Tribunais', 'TJ-SP', 'OAB'],
+  },
+  {
+    id: 'vm-cc-186-927',
+    diploma: 'Código Civil (CC)',
+    numberStr: 'Arts. 186 e 927',
+    title: 'Ato Ilícito e Responsabilidade Civil Objetiva pelo Risco da Atividade',
+    text: 'Art. 186. Aquele que, por ação ou omissão voluntária, negligência ou imprudência, violar direito e causar dano a outrem, ainda que exclusivamente moral, comete ato ilícito. Art. 927. Aquele que, por ato ilícito (arts. 186 e 187), causar dano a outrem, fica obrigado a repará-lo. Parágrafo único. Haverá obrigação de reparar o dano, independentemente de culpa, nos casos especificados em lei, ou quando a atividade normalmente desenvolvida pelo autor do dano implicar, por sua natureza, risco para os direitos de outrem.',
+    incidence: 'Alta',
+    trapKeywords: ['exclusivamente moral', 'independentemente de culpa', 'atividade normalmente desenvolvida'],
+    bancaTrapNote: 'FGV/OAB e Tribunais: Prazo prescricional da pretensão de reparação civil = 3 ANOS (art. 206, § 3º, V, do CC); se for relação de consumo com fato do produto/serviço (CDC, art. 27) = 5 ANOS.',
+    tags: ['Direito Civil', 'OAB', 'Jurídica', 'Tribunais'],
+  },
+  {
+    id: 'vm-9784-53-55',
+    diploma: 'Lei 9.784/99 (Processo Adm.)',
+    numberStr: 'Arts. 53, 54 e 55',
+    title: 'Autotutela, Decadência Quinquenal (5 anos) e Convalidação (FO-CO)',
+    text: 'Art. 53. A Administração deve anular seus próprios atos, quando eivados de vício de legalidade, e pode revogá-los por motivo de conveniência ou oportunidade, respeitados os direitos adquiridos. Art. 54. O direito da Administração de anular os atos administrativos de que decorram efeitos favoráveis para os destinatários decai em cinco anos, contados da data em que foram praticados, salvo comprovada má-fé. Art. 55. Em decisão na qual se evidencie não acarretarem lesão ao interesse público nem prejuízo a terceiros, os atos que apresentarem defeitos sanáveis poderão ser convalidados pela própria Administração.',
+    incidence: 'Alta',
+    trapKeywords: ['decai em cinco anos', 'salvo comprovada má-fé', 'defeitos sanáveis poderão ser convalidados'],
+    bancaTrapNote: 'Cai em 100% das bancas: 1) Prazo de 5 anos é DECADÊNCIA; 2) Má-fé afasta o prazo; 3) Convalidam-se vícios sanáveis de Forma (não essencial) e Competência (não exclusiva).',
+    tags: ['Direito Administrativo', 'Lei 9.784/99', 'INSS', 'PF', 'Tribunais', 'OAB', 'Geral'],
+  },
+];

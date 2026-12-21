@@ -14,13 +14,15 @@ export interface ReconciledSubscription {
 export async function reconcileConfirmedSubscriptionForUser(
   serviceClient: SupabaseClient | null,
   userId: string,
-  email?: string | null
+  email?: string | null,
+  options?: { emailConfirmed?: boolean }
 ): Promise<ReconciledSubscription> {
   if (!serviceClient || !userId) {
     return { plan: 'aspirante', isActivePaid: false };
   }
 
   const cleanEmail = (email || '').trim().toLowerCase();
+  const canMatchByEmail = options?.emailConfirmed !== false;
 
   try {
     const { data: prof } = await serviceClient
@@ -37,7 +39,12 @@ export async function reconcileConfirmedSubscriptionForUser(
       return { plan: prof.subscription_tier, isActivePaid: true };
     }
 
-    // Busca transação confirmada por user_id ou pelo e-mail utilizado no checkout
+    // Se o perfil foi explicitamente cancelado/estornado (chargeback/refund), NUNCA reativa automaticamente
+    if (prof?.subscription_status === 'cancelled' || prof?.subscription_status === 'refunded') {
+      return { plan: 'aspirante', isActivePaid: false };
+    }
+
+    // Busca transação confirmada por user_id ou (apenas se e-mail confirmado) pelo e-mail órfão utilizado no checkout
     let confirmedPlan: string | null = null;
     let matchedTxId: string | null = null;
 
@@ -53,7 +60,7 @@ export async function reconcileConfirmedSubscriptionForUser(
     if (txByUid?.plan_id && PAID_TIERS.has(txByUid.plan_id)) {
       confirmedPlan = txByUid.plan_id;
       matchedTxId = txByUid.id;
-    } else if (cleanEmail) {
+    } else if (cleanEmail && canMatchByEmail) {
       const { data: txByEmail } = await serviceClient
         .from('transactions')
         .select('id, plan_id')

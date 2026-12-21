@@ -32,6 +32,7 @@ import {
   ENEM_CALENDAR_DATA 
 } from '@/lib/concursosData';
 import { BrazilInteractiveMap } from '@/components/BrazilInteractiveMap';
+import { inferUfAndRegionFromText } from '@/lib/brazilStatesGeo';
 import { AdBannerSlot } from '@/components/GoogleAdSense';
 
 interface ConcursosRadarTabProps {
@@ -59,9 +60,22 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
   const [statusFilter, setStatusFilter] = useState<'todos' | ConcursoStatus>('todos');
   const [categoryFilter, setCategoryFilter] = useState<'todas' | ConcursoCategory>('todas');
   const [selectedRegion, setSelectedRegion] = useState<BrazilRegion | 'todos'>('todos');
+  const [selectedState, setSelectedState] = useState<string | null>(null);
+  const [includeFederalInRegion, setIncludeFederalInRegion] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [radarItems, setRadarItems] = useState<ConcursoRadarItem[]>(CONCURSOS_RADAR_DATA);
+  const [radarItems, setRadarItems] = useState<ConcursoRadarItem[]>(() =>
+    CONCURSOS_RADAR_DATA.map((item) => {
+      if (item.stateCode && item.region && item.region !== 'Nacional') return item;
+      const geo = inferUfAndRegionFromText(`${item.title} ${item.institution} ${item.location}`);
+      return {
+        ...item,
+        stateCode: item.stateCode || geo.stateCode,
+        region: item.region && item.region !== 'Nacional' ? item.region : geo.region,
+      };
+    })
+  );
   const [catalogSource, setCatalogSource] = useState<'supabase' | 'fallback'>('fallback');
+  const cardsAnchorRef = React.useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -71,7 +85,26 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
         if (!active || !data?.success || !Array.isArray(data.items) || data.items.length === 0) {
           return;
         }
-        setRadarItems(data.items);
+        // Mescla notícias ao vivo do Supabase com os editais estaduais curados (preservando cobertura em todas as 27 UFs)
+        const enrichedLive: ConcursoRadarItem[] = data.items.map((item: ConcursoRadarItem) => {
+          const geo = inferUfAndRegionFromText(`${item.title} ${item.institution} ${item.location}`);
+          return {
+            ...item,
+            stateCode: item.stateCode || geo.stateCode,
+            region: item.region && item.region !== 'Nacional' ? item.region : geo.region,
+          };
+        });
+        const mapByTitle = new Map<string, ConcursoRadarItem>();
+        [...CONCURSOS_RADAR_DATA, ...enrichedLive].forEach((it) => {
+          const geo = inferUfAndRegionFromText(`${it.title} ${it.institution} ${it.location}`);
+          const normalizedItem: ConcursoRadarItem = {
+            ...it,
+            stateCode: it.stateCode || geo.stateCode,
+            region: it.region && it.region !== 'Nacional' ? it.region : geo.region,
+          };
+          mapByTitle.set(normalizedItem.id, normalizedItem);
+        });
+        setRadarItems(Array.from(mapByTitle.values()));
         if (data.source === 'supabase') {
           setCatalogSource('supabase');
         }
@@ -82,20 +115,41 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
     };
   }, []);
 
-  // Filtragem dos Concursos
+  // Filtragem precisa por Estado (UF), Região, Status, Carreira e Busca Textual
   const filteredConcursos = radarItems.filter((item) => {
     const matchesStatus = statusFilter === 'todos' || item.status === statusFilter;
     const matchesCategory = categoryFilter === 'todas' || item.category === categoryFilter;
-    const matchesRegion = selectedRegion === 'todos' || item.region === selectedRegion;
-    const q = (searchQuery || '').toLowerCase();
-    const matchesSearch = 
+    const isNationalExam = item.region === 'Nacional' || item.scope === 'Nacional';
+
+    let matchesGeo = true;
+    if (selectedState) {
+      const itemUf = (item.stateCode || '').toUpperCase();
+      const locMatchesUf = new RegExp(`\\b${selectedState}\\b`, 'i').test(`${item.location} ${item.title}`);
+      matchesGeo =
+        itemUf === selectedState ||
+        locMatchesUf ||
+        (includeFederalInRegion && isNationalExam);
+    } else if (selectedRegion !== 'todos') {
+      if (selectedRegion === 'Nacional') {
+        matchesGeo = isNationalExam;
+      } else {
+        matchesGeo =
+          item.region === selectedRegion ||
+          (includeFederalInRegion && isNationalExam);
+      }
+    }
+
+    const q = (searchQuery || '').trim().toLowerCase();
+    const matchesSearch =
       !q ||
       (item.title || '').toLowerCase().includes(q) ||
       (item.institution || '').toLowerCase().includes(q) ||
       (item.role || '').toLowerCase().includes(q) ||
       (item.banca || '').toLowerCase().includes(q) ||
-      (item.location || '').toLowerCase().includes(q);
-    return matchesStatus && matchesCategory && matchesRegion && matchesSearch;
+      (item.location || '').toLowerCase().includes(q) ||
+      (item.stateCode || '').toLowerCase() === q;
+
+    return matchesStatus && matchesCategory && matchesGeo && matchesSearch;
   });
 
   const handleImportToEdital = (editalId?: string, title?: string) => {
@@ -237,17 +291,33 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
       {mainView === 'concursos' && (
         <div className="space-y-6">
           
-          {/* Mapa Interativo do Brasil com Filtro por Região */}
+          {/* Mapa Cartográfico Interativo do Brasil (27 UFs + 5 Macrorregiões) */}
           <BrazilInteractiveMap
             concursos={radarItems}
             selectedRegion={selectedRegion}
-            onSelectRegion={(reg) => {
-              setSelectedRegion(reg);
-              if (reg !== 'todos') {
-                showToast(`📍 Concursos filtrados para a região: ${reg}`);
+            selectedState={selectedState}
+            includeFederalInRegion={includeFederalInRegion}
+            onToggleIncludeFederal={setIncludeFederalInRegion}
+            onSelectState={(uf, reg) => {
+              setSelectedState(uf);
+              setSelectedRegion(uf ? reg : 'todos');
+              if (uf) {
+                showToast(`📍 Filtrando editais para ${uf} (${reg})`);
               }
             }}
+            onSelectRegion={(reg) => {
+              setSelectedState(null);
+              setSelectedRegion(reg);
+              if (reg !== 'todos') {
+                showToast(`📍 Concursos filtrados para: ${reg}`);
+              }
+            }}
+            onScrollToResults={() => {
+              cardsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
           />
+
+          <div ref={cardsAnchorRef} />
 
           {/* Barra de Filtros e Busca */}
           <div className="bg-white dark:bg-dark-surface border border-slate-200 dark:border-white/10 rounded-3xl p-5 shadow-sm space-y-4">
@@ -314,6 +384,29 @@ export const ConcursosRadarTab: React.FC<ConcursosRadarTabProps> = ({
                   {c.label}
                 </button>
               ))}
+            </div>
+
+            {/* Status Resumo dos Filtros Ativos + Botão Limpar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+              <span className="font-bold text-slate-600 dark:text-slate-300">
+                Exibindo <strong className="text-blue-600 dark:text-cyan-400">{filteredConcursos.length}</strong> de {radarItems.length} oportunidades
+                {selectedState ? ` em ${selectedState}` : selectedRegion !== 'todos' ? ` (${selectedRegion})` : ''}
+              </span>
+              {(selectedState || selectedRegion !== 'todos' || statusFilter !== 'todos' || categoryFilter !== 'todas' || searchQuery) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedState(null);
+                    setSelectedRegion('todos');
+                    setStatusFilter('todos');
+                    setCategoryFilter('todas');
+                    setSearchQuery('');
+                  }}
+                  className="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-bold hover:bg-rose-500/20 transition-colors cursor-pointer"
+                >
+                  Limpar filtros ✕
+                </button>
+              )}
             </div>
           </div>
 

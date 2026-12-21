@@ -209,7 +209,7 @@ export default function StartupInstitutionalPage() {
             {/* Indicadores Técnicos Verificáveis (Sem Métricas Infladas) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10">
               <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10">
-                <p className="text-xl sm:text-2xl font-black text-white">1.125+ • 8 Bancas</p>
+                <p className="text-xl sm:text-2xl font-black text-white">2.685 • 8 Bancas</p>
                 <p className="text-[11px] text-slate-400 font-semibold mt-0.5">
                   Cebraspe, FGV, FCC, Vunesp, Cesgranrio, IBFC, AOCP e Quadrix
                 </p>

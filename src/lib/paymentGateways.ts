@@ -229,7 +229,10 @@ export class PaymentGateway {
     const asaasBaseUrl = isAsaasProduction
       ? 'https://api.asaas.com/v3'
       : 'https://sandbox.asaas.com/api/v3';
-    const safeInstallments = Math.min(12, Math.max(1, Number(params.installments) || 1));
+    const rawInst = Number(params.installments);
+    const safeInstallments = Number.isFinite(rawInst)
+      ? Math.min(12, Math.max(1, Math.floor(rawInst)))
+      : 1;
 
     if (asaasApiKey && !asaasApiKey.includes('sua-chave')) {
       try {

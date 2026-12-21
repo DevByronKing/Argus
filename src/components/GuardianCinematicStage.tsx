@@ -135,7 +135,7 @@ export const GuardianCinematicStage: React.FC<GuardianCinematicStageProps> = ({
             className="text-[22px] font-extrabold tracking-[-0.02em] leading-tight"
             style={{ color: '#FFFFFF' }}
           >
-            {guardian.emoji} {guardian.name}
+            {guardian.name}
           </h3>
           {isRecommended && (
             <span

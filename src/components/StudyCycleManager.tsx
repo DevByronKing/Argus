@@ -49,27 +49,39 @@ export const StudyCycleManager: React.FC<StudyCycleManagerProps> = ({
   const [rebalanceMessage, setRebalanceMessage] = useState<string | null>(null);
   const [currentWeek, setCurrentWeek] = useState(1);
 
-  // Initial Schedule State gerado dinamicamente pelo edital selecionado
   const [schedule, setSchedule] = useState<DailyScheduleItem[]>(() =>
     generateDynamicSchedule(
       selectedExam,
       studentProfile?.dailyHoursGoal || dailyHours,
-      studentProfile?.weakSubject
+      studentProfile?.weakSubject,
+      methodology,
+      currentWeek,
+      studentProfile?.focusSubjects
     )
   );
 
-  // Recalcular ciclo dinamicamente sempre que o concurso alvo ou perfil mudar
+  // Recalcular ciclo de 7 dias sempre que concurso, perfil, horas, metodologia ou semana mudar
   useEffect(() => {
     if (selectedExam) {
       setSchedule(
         generateDynamicSchedule(
           selectedExam,
-          studentProfile?.dailyHoursGoal || dailyHours,
-          studentProfile?.weakSubject
+          dailyHours,
+          studentProfile?.weakSubject,
+          methodology,
+          currentWeek,
+          studentProfile?.focusSubjects
         )
       );
     }
-  }, [selectedExam, studentProfile?.dailyHoursGoal, studentProfile?.weakSubject, dailyHours]);
+  }, [
+    selectedExam,
+    studentProfile?.weakSubject,
+    studentProfile?.focusSubjects,
+    dailyHours,
+    methodology,
+    currentWeek,
+  ]);
 
   const toggleBlockStatus = (dayId: string, blockId: string) => {
     setSchedule((prev) =>
@@ -99,8 +111,11 @@ export const StudyCycleManager: React.FC<StudyCycleManagerProps> = ({
       setSchedule(
         generateDynamicSchedule(
           selectedExam,
-          studentProfile?.dailyHoursGoal || dailyHours,
-          studentProfile?.weakSubject
+          dailyHours,
+          studentProfile?.weakSubject,
+          methodology,
+          currentWeek,
+          studentProfile?.focusSubjects
         )
       );
       setIsRebalancing(false);
@@ -274,7 +289,7 @@ export const StudyCycleManager: React.FC<StudyCycleManagerProps> = ({
               {methodology === 'estudo_reverso' && <CheckCircle2 className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />}
             </div>
             <p className={`text-xs leading-relaxed ${methodology === 'estudo_reverso' ? 'text-indigo-600/80 dark:text-indigo-300/80' : 'text-slate-500 dark:text-slate-400'}`}>
-              Prática guiada por questões da banca $\rightarrow$ Diagnóstico das falhas $\rightarrow$ Teoria focada na raiz do erro.
+              Prática guiada por questões da banca → Diagnóstico das falhas → Teoria focada na raiz do erro.
             </p>
           </div>
 
@@ -322,8 +337,19 @@ export const StudyCycleManager: React.FC<StudyCycleManagerProps> = ({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Tempo de estudo estimado hoje: <strong>3h 00min</strong></span>
-            <span>Meta de questões: <strong>45 questões</strong></span>
+            <span>
+              Tempo planejado hoje:{' '}
+              <strong>
+                {Math.floor((schedule[0]?.blocks.reduce((acc, b) => acc + b.durationMinutes, 0) || 0) / 60)}h{' '}
+                {String((schedule[0]?.blocks.reduce((acc, b) => acc + b.durationMinutes, 0) || 0) % 60).padStart(2, '0')}min
+              </strong>
+            </span>
+            <span>
+              Meta de questões hoje:{' '}
+              <strong>
+                {schedule[0]?.blocks.reduce((acc, b) => acc + b.questionsTarget, 0) || 0} questões
+              </strong>
+            </span>
           </div>
         </div>
 

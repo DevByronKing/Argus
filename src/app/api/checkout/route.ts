@@ -164,7 +164,10 @@ export async function POST(req: NextRequest) {
         black: { name: 'Black Vitalício (Até a Posse)', monthly: 197.00, trimestral: 502.35, annual: 1497.00, vitalicio: 1497.00 },
       };
 
-      const planConfig = prices[planId];
+      const planConfig =
+        typeof planId === 'string' && Object.prototype.hasOwnProperty.call(prices, planId)
+          ? prices[planId]
+          : undefined;
       if (!planConfig) {
         return NextResponse.json(
           { success: false, code: 'INVALID_PLAN', error: 'Plano selecionado não encontrado no catálogo oficial.' },
@@ -192,8 +195,11 @@ export async function POST(req: NextRequest) {
         APROVACAO10: 10,
       };
       const rawCoupon = typeof body.couponCode === 'string' ? body.couponCode.trim().toUpperCase() : '';
+      const hasValidCoupon = Boolean(
+        rawCoupon && Object.prototype.hasOwnProperty.call(SERVER_COUPONS, rawCoupon)
+      );
       const serverDiscountPercent =
-        planId !== 'lancamento' && rawCoupon && SERVER_COUPONS[rawCoupon]
+        planId !== 'lancamento' && hasValidCoupon
           ? SERVER_COUPONS[rawCoupon]
           : 0;
       if (serverDiscountPercent > 0) {
@@ -219,12 +225,16 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      const parsedInstallments = Number(body.installments);
+      const safeInstallmentsInt = Number.isFinite(parsedInstallments)
+        ? Math.min(12, Math.max(1, Math.floor(parsedInstallments)))
+        : 1;
       const isCardPayment = paymentMethod === 'card' || paymentMethod === 'cartao';
       const chargeData = isCardPayment
         ? await PaymentGateway.createCardCheckoutCharge({
             planId,
             amount,
-            installments: Number(body.installments) || 1,
+            installments: safeInstallmentsInt,
             userEmail: effectiveEmail,
             userName: String(userName || 'Concurseiro').slice(0, 120),
             cpfCnpj: cpfCnpj || customerCpf,

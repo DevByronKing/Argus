@@ -459,8 +459,8 @@ export const UserOnboardingModal: React.FC<UserOnboardingModalProps> = ({
     setIsCompiling(true);
     setCompilationProgress(5);
     setTacticalLogs([
-      '⚡ ARGUS NEURAL ENGINE • CALIBRAÇÃO COGNITIVA INICIADA...',
-      `> Carregando bateria oficial auditada da banca [${f.detectedBanca}] (catálogo 1.000+ questões em 8 bancas)...`
+      '⚡ CALIBRAÇÃO DE ESTUDOS INICIADA...',
+      `> Carregando bateria oficial auditada da banca [${f.detectedBanca}] (catálogo 2.685 questões em 8 bancas)...`
     ]);
 
     const milestones: Record<number, string> = {

@@ -156,7 +156,7 @@ export const QuizExplanationPanel: React.FC<QuizExplanationPanelProps> = ({
   };
 
   return (
-    <div className="mt-6 p-5 sm:p-7 rounded-3xl bg-white dark:bg-dark-card border border-indigo-500/30 shadow-md space-y-5 animate-fadeIn">
+    <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-card border-2 border-indigo-500/35 shadow-lg space-y-4 animate-fadeIn">
       {/* Header de Gabarito & Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-white/10">
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -282,15 +282,15 @@ export const QuizExplanationPanel: React.FC<QuizExplanationPanelProps> = ({
               {isGeneratingDiagnosis ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Consultando Argus Neural Engine...</span>
+                  <span>Gerando explicação detalhada com IA...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>
                     {aiEnhancedDiagnosis
-                      ? 'Análise Neural Atualizada'
-                      : 'Aprofundar com Argus Neural Engine'}
+                      ? 'Explicação Detalhada Atualizada ✓'
+                      : 'Explicação Detalhada com IA (Artigo + Pegadinha)'}
                   </span>
                 </>
               )}

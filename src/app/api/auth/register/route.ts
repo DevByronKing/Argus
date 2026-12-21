@@ -254,10 +254,14 @@ export async function POST(req: Request) {
               full_name: fullName || cleanEmail.split('@')[0],
               target_exam: targetExam || 'Geral',
             }, { onConflict: 'id' });
+            const emailIsConfirmed = Boolean(
+              data.user.email_confirmed_at || data.user.confirmed_at || data.session?.access_token
+            );
             const reconciled = await reconcileConfirmedSubscriptionForUser(
               serviceClient,
               data.user.id,
-              cleanEmail
+              cleanEmail,
+              { emailConfirmed: emailIsConfirmed }
             );
             reconciledPlan = reconciled.plan;
             isActivePaid = reconciled.isActivePaid;

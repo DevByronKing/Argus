@@ -81,6 +81,9 @@ export const TurnstileField: React.FC<TurnstileFieldProps> = ({
   }, [resetTrigger]);
 
   if (!siteKey) {
+    if (process.env.NODE_ENV !== 'production') {
+      return null;
+    }
     return (
       <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] text-slate-600 dark:text-slate-300">
         <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />

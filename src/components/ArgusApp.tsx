@@ -414,12 +414,21 @@ export function ArgusApp() {
         const params = new URLSearchParams(window.location.search);
         const editalSlug = params.get('edital');
         const tabParam = params.get('tab');
+        const planParam = params.get('plan')?.toLowerCase();
+        const isMobileCheckout = params.get('source') === 'mobile' || tabParam === 'checkout';
         const checkoutSuccess = params.get('checkout') === 'success' || params.get('payment') === 'success' || params.get('status') === 'approved';
+
+        if (planParam && ['lancamento', 'pro', 'elite', 'black'].includes(planParam)) {
+          setPendingCheckoutPlan(planParam as SubscriptionPlan);
+        }
+        if (isMobileCheckout) {
+          setIsSplashDone(true);
+        }
 
         if (tabParam) {
           const lowerTab = tabParam.toLowerCase();
           const TAB_ALIASES: Record<string, string> = {
-            pricing: 'pricing-plans',
+            pricing: planParam ? 'checkout' : 'pricing-plans',
             planos: 'pricing-plans',
             oral: 'oral-exam',
             revanche: 'mistakes',

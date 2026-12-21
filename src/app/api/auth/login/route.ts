@@ -131,7 +131,8 @@ export async function POST(req: Request) {
           const reconciled = await reconcileConfirmedSubscriptionForUser(
             serviceClient,
             data.user.id,
-            data.user.email
+            data.user.email,
+            { emailConfirmed }
           );
           profileData = {
             subscription_tier: reconciled.plan,

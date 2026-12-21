@@ -288,4 +288,63 @@ export class TransactionManager {
 
     return tx;
   }
+
+  /**
+   * Revoga imediatamente uma transação e rebaixa o plano do perfil em caso de estorno (REFUND),
+   * chargeback ou cancelamento da cobrança no gateway.
+   */
+  static async revokeAsync(
+    id: string,
+    provider: 'asaas' | 'stripe' | 'simulated' = 'asaas',
+    externalId?: string
+  ): Promise<Transaction | null> {
+    const tx = await this.getAsync(id);
+    if (!tx) {
+      return null;
+    }
+
+    tx.status = 'failed';
+    if (externalId) tx.externalId = externalId;
+    tx.provider = provider;
+    globalTransactions.set(id, tx);
+
+    if (isSupabaseConfigured()) {
+      const client = getSupabaseServiceRole();
+      if (client) {
+        try {
+          await client
+            .from('transactions')
+            .update({
+              status: 'failed',
+              external_id: tx.externalId || null,
+            })
+            .eq('id', tx.id);
+
+          if (tx.userId) {
+            await client
+              .from('profiles')
+              .update({
+                subscription_tier: 'aspirante',
+                subscription_status: 'cancelled',
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', tx.userId);
+          } else if (tx.userEmail) {
+            await client
+              .from('profiles')
+              .update({
+                subscription_tier: 'aspirante',
+                subscription_status: 'cancelled',
+                updated_at: new Date().toISOString(),
+              })
+              .ilike('email', tx.userEmail);
+          }
+        } catch (error: any) {
+          console.warn('[TransactionManager] Erro ao revogar assinatura no Supabase:', error?.message);
+        }
+      }
+    }
+
+    return tx;
+  }
 }

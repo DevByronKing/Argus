@@ -87,8 +87,27 @@ export const CheckoutCartTab: React.FC<CheckoutCartTabProps> = ({
 
   // Customer Identification State
   const { user } = useAuthStore();
-  const [customerName, setCustomerName] = useState(user?.name || '');
-  const [customerEmail, setCustomerEmail] = useState(user?.email || '');
+  const [customerName, setCustomerName] = useState(() => {
+    if (user?.name) return user.name;
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('name') || '';
+    }
+    return '';
+  });
+  const [customerEmail, setCustomerEmail] = useState(() => {
+    if (user?.email) return user.email;
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('email') || '';
+    }
+    return '';
+  });
+
+  useEffect(() => {
+    if (initialPlan && initialPlan !== 'aspirante') {
+      setSelectedPlan(initialPlan);
+      setBillingCycle(initialPlan === 'black' ? 'vitalicio' : 'anual');
+    }
+  }, [initialPlan]);
   const [customerCpf, setCustomerCpf] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerError, setCustomerError] = useState<string | null>(null);
