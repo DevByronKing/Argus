@@ -85,7 +85,7 @@ export const HelpAndAboutTab: React.FC<HelpAndAboutTabProps> = ({
         const combined = [...localTickets.map((lt: any) => ({
           id: lt.id,
           studentName: lt.studentName || 'Aluno Argus',
-          studentEmail: lt.studentEmail || 'aluno@argus.app.br',
+          studentEmail: lt.studentEmail || '',
           studentPhone: lt.studentPhone || '',
           category: lt.category || 'Geral',
           message: lt.message || '',

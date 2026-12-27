@@ -783,7 +783,7 @@ export const UserSettingsTab: React.FC<UserSettingsTabProps> = ({
         isOpen={is2FaModalOpen}
         onClose={() => setIs2FaModalOpen(false)}
         mode="setup"
-        userEmail={user?.email || 'aluno@argus.app.br'}
+        userEmail={user?.email || ''}
         onSuccess={() => {
           setTwoFactorState(getTwoFactorState());
           showToast('🛡️ 2FA configurado com sucesso! Sua conta está blindada.');

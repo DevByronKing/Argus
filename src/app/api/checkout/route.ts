@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
         planId = 'pro',
         billingCycle = 'annual',
         paymentMethod = 'pix',
-        userEmail = 'aluno@argus.app.br',
+        userEmail,
         userName = 'Concurseiro',
         cpfCnpj,
         customerCpf,
@@ -97,6 +97,13 @@ export async function POST(req: NextRequest) {
 
       const verifiedUser = await getAuthenticatedRequestUser(req);
       const effectiveEmail = (verifiedUser?.email || String(userEmail || '')).trim().toLowerCase();
+
+      if (!effectiveEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
+        return NextResponse.json(
+          { success: false, error: 'Informe um e-mail válido para concluir a compra.' },
+          { status: 400 }
+        );
+      }
 
       // 1. Rate Limit distribuído duplo por IP e por e-mail/usuário (perfil 'checkout': 5 req/min)
       const rateCheck = await checkDualRateLimit({

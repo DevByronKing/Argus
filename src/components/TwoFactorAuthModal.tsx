@@ -38,7 +38,7 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
   isOpen,
   onClose,
   mode = 'setup',
-  userEmail = 'aluno@argus.app.br',
+  userEmail = '',
   onSuccess
 }) => {
   const [currentStep, setCurrentStep] = useState<'qr' | 'verify' | 'backup' | 'challenge'>('qr');

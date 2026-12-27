@@ -587,17 +587,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </form>
             )}
 
-            {/* Botão de Demonstração / Teste Rápido (1-Click) */}
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-white/10 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>Entrar Imediatamente como Aluno Teste (Demo)</span>
-              </button>
-            </div>
+            {/* Botão de Demonstração / Teste Rápido (1-Click) — apenas fora de produção */}
+            {process.env.NODE_ENV !== 'production' && (
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={handleDemoLogin}
+                  className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-white/10 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Entrar Imediatamente como Aluno Teste (Demo)</span>
+                </button>
+              </div>
+            )}
 
           </div>
         )}

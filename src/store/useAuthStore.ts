@@ -24,14 +24,9 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
-      user: {
-        id: 'usr_default_demo',
-        email: 'concurseiro@argus.app.br',
-        name: 'Aluno Alta Performance',
-        role: 'student',
-      },
-      token: 'jwt_mock_initial_session',
-      isAuthenticated: true,
+      user: null,
+      token: null,
+      isAuthenticated: false,
       isLoading: false,
       profile: DEFAULT_STUDENT_PROFILE,
 
@@ -58,6 +53,24 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'argus-auth-storage',
+      version: 1,
+      migrate: (persisted: any) => {
+        if (
+          persisted?.user?.id === 'usr_default_demo' ||
+          persisted?.user?.id === 'demo-student-2026' ||
+          (typeof persisted?.token === 'string' &&
+            (persisted.token.startsWith('jwt_mock_') ||
+              persisted.token.startsWith('token_demo_')))
+        ) {
+          return {
+            ...persisted,
+            user: null,
+            token: null,
+            isAuthenticated: false,
+          };
+        }
+        return persisted;
+      },
       partialize: (state) => ({
         user: state.user,
         token: state.token,

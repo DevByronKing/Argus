@@ -82,7 +82,7 @@ export class PaymentGateway {
           },
           body: JSON.stringify({
             name: params.userName || 'Aluno Argus',
-            email: params.userEmail || 'aluno@argus.app.br',
+            email: params.userEmail ?? '',
             notificationDisabled: true,
             cpfCnpj: cleanCpf,
           }),
@@ -252,7 +252,7 @@ export class PaymentGateway {
           },
           body: JSON.stringify({
             name: params.userName || 'Aluno Argus',
-            email: params.userEmail || 'aluno@argus.app.br',
+            email: params.userEmail ?? '',
             notificationDisabled: true,
             cpfCnpj: cleanCpf,
           }),

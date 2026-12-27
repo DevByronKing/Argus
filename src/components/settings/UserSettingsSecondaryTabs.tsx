@@ -15,7 +15,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { SubscriptionPlan } from '@/lib/types';
-import { SupabaseService } from '@/lib/supabaseService';
+import { performFullSignOut } from '@/lib/signOut';
 import { GoogleSignInButton, GoogleIcon } from '@/components/GoogleSignInButton';
 import { saveTwoFactorState, TwoFactorState } from '@/lib/twoFactorAuth';
 
@@ -357,14 +357,14 @@ export const UserSettingsSecondaryTabs: React.FC<UserSettingsSecondaryTabsProps>
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <span className="text-[10px] uppercase font-bold text-slate-400">E-mail Conectado</span>
                 <p className="font-mono font-semibold text-slate-800 dark:text-slate-200 mt-1 truncate">
-                  {user?.email || 'aluno@argus.app.br'}
+                  {user?.email || 'Não conectado'}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <span className="text-[10px] uppercase font-bold text-slate-400">ID de Aluno</span>
                 <p className="font-mono text-slate-800 dark:text-slate-200 mt-1 truncate">
-                  {user?.id || 'usr_default_demo'}
+                  {user?.id || '—'}
                 </p>
               </div>
             </div>
@@ -372,7 +372,7 @@ export const UserSettingsSecondaryTabs: React.FC<UserSettingsSecondaryTabsProps>
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
               <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Token de Sessão JWT</span>
               <p className="font-mono text-[11px] text-slate-500 break-all bg-slate-50 dark:bg-slate-900 p-2 rounded-lg">
-                {token ? `${token.slice(0, 50)}...` : 'jwt_mock_active_session_argus'}
+                {token ? `${token.slice(0, 50)}...` : '—'}
               </p>
             </div>
           </div>
@@ -447,9 +447,8 @@ export const UserSettingsSecondaryTabs: React.FC<UserSettingsSecondaryTabsProps>
             <button
               type="button"
               onClick={() => {
-                logout();
-                SupabaseService.signOut();
                 showToast('Você saiu da sua conta.');
+                void performFullSignOut();
               }}
               className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shrink-0 transition-colors cursor-pointer"
             >

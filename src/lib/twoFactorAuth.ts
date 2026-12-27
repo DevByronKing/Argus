@@ -53,7 +53,7 @@ export function generateBackupCodes(count = 5): string[] {
  */
 export function generateTotpUri(accountEmail: string, secret: string): string {
   const issuer = encodeURIComponent('Argus Concursos');
-  const user = encodeURIComponent(accountEmail || 'aluno@argus.app.br');
+  const user = encodeURIComponent(accountEmail || 'conta');
   return `otpauth://totp/${issuer}:${user}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
 }
 

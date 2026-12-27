@@ -42,6 +42,7 @@ import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
 import { BrandLogo } from './BrandLogo';
 import { GoogleIcon } from './GoogleSignInButton';
 import { useAuthStore } from '@/store/useAuthStore';
+import { performFullSignOut } from '@/lib/signOut';
 import { PlanIcon } from './pricing/PlanIcon';
 import { buildNavTabs, buildPillarsConfig } from './navbar/navbarConfig';
 import { QuickSearchModal } from './navbar/QuickSearchModal';
@@ -98,7 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [openPillar, setOpenPillar] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const isGoogleConnected = Boolean(user && user.id !== 'usr_default_demo' && !user.email.includes('argus.app.br') && !user.email.includes('learningai.com.br'));
 
   const megaMenuRef = useRef<HTMLDivElement>(null);
@@ -610,7 +611,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         {studentProfile?.warName || studentProfile?.name || 'Futuro Servidor'}
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
-                        {user?.email || 'concurseiro@argus.app.br'}
+                        {user?.email || 'Não conectado'}
                       </div>
                       <div className={`mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-black border ${planMeta.badgeClass}`}>
                         <span>{planMeta.fullLabel}</span>
@@ -768,7 +769,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <button
                           onClick={() => {
                             setIsUserMenuOpen(false);
-                            logout();
+                            void performFullSignOut();
                           }}
                           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
                         >

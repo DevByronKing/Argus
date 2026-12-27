@@ -1,8 +1,9 @@
 /**
  * Identidade do usuário autenticado.
  *
- * O `useAuthStore` inicia com um usuário DEMO (`usr_default_demo`) para a UI funcionar offline.
- * Esse usuário NÃO deve ser usado para sincronizar dados com o Supabase nem para envio de e-mails.
+ * O `useAuthStore` inicia deslogado (`user: null`).
+ * IDs legados de demonstração (`usr_default_demo`, `user-demo`) são mantidos para compatibilidade
+ * e nunca devem ser usados para sincronizar dados com o Supabase nem para envio de e-mails.
  */
 import { useAuthStore } from '@/store/useAuthStore';
 

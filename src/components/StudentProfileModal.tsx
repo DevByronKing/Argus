@@ -34,6 +34,7 @@ import {
 import { GuardianTacticalProgression } from '@/components/GuardianTacticalProgression';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupabaseService } from '@/lib/supabaseService';
+import { performFullSignOut } from '@/lib/signOut';
 import { GoogleSignInButton, GoogleIcon } from '@/components/GoogleSignInButton';
 
 interface StudentProfileModalProps {
@@ -72,7 +73,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<'animal' | 'progressao' | 'dados' | 'conta'>(
     initialSubTab || 'animal'
   );
-  const { user, token, logout, updateProfile: updateAuthProfile } = useAuthStore();
+  const { user, token, updateProfile: updateAuthProfile } = useAuthStore();
 
   useEffect(() => {
     if (isOpen && initialSubTab) {
@@ -476,14 +477,14 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                   <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <span className="text-[10px] uppercase font-bold text-slate-400">Email Autenticado</span>
                     <p className="font-mono font-semibold text-slate-800 dark:text-slate-200 mt-1 truncate">
-                      {user?.email || 'aluno@argus.app.br'}
+                      {user?.email || 'Não conectado'}
                     </p>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     <span className="text-[10px] uppercase font-bold text-slate-400">Identificador do Aluno</span>
                     <p className="font-mono text-slate-800 dark:text-slate-200 mt-1 truncate">
-                      {user?.id || 'usr_default_demo'}
+                      {user?.id || '—'}
                     </p>
                   </div>
                 </div>
@@ -494,7 +495,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     <span className="text-[10px] text-indigo-500 font-semibold">Criptografia RSA / JWT</span>
                   </div>
                   <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400 break-all bg-slate-50 dark:bg-slate-950 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
-                    {token ? `${token.slice(0, 45)}...` : 'jwt_mock_active_session_learning_ai'}
+                    {token ? `${token.slice(0, 45)}...` : '—'}
                   </p>
                 </div>
               </div>
@@ -510,9 +511,8 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    logout();
-                    SupabaseService.signOut();
                     onClose();
+                    void performFullSignOut();
                   }}
                   className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shrink-0 transition-colors cursor-pointer"
                 >
