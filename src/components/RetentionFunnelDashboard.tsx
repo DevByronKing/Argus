@@ -115,7 +115,7 @@ export const RetentionFunnelDashboard: React.FC = () => {
     {
       id: 'subscription_activated',
       label: '5. Conversão B2C (PRO & Elite)',
-      desc: 'Assinatura paga ativada (R$ 69,90/mês ou R$ 497/ano)',
+      desc: 'Assinatura paga ativada (Passe R$ 97, PRO R$ 49/mês anual ou Elite)',
       count: eventCounts.subscription_activated,
       percent: computeStepPercent(eventCounts.subscription_activated),
       color: 'from-rose-500 to-pink-600',

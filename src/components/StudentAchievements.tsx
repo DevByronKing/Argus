@@ -487,7 +487,7 @@ export const StudentAchievements: React.FC<StudentAchievementsProps> = ({
               }`}
             >
               <span>{cat.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                 selectedCategory === cat.id ? 'bg-indigo-700 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
               }`}>
                 {cat.count}

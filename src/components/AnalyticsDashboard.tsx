@@ -31,7 +31,6 @@ import {
   GUARDIAN_BONUS_TEXT,
   GuardianThumbDock,
 } from './GuardianCinematicStage';
-import { GuardianTacticalProgression } from './GuardianTacticalProgression';
 import { getStatusColor } from '@/lib/utils';
 import { SRSFlashcardPlayer } from './SRSFlashcardPlayer';
 import { StudentAchievements } from './StudentAchievements';
@@ -70,6 +69,7 @@ interface AnalyticsDashboardProps {
   onAddNewFlashcard?: (card: Flashcard) => void;
   onGoToSimulator: (subjectId?: string) => void;
   onNavigateTab?: (tab: string) => void;
+  isServerVerifiedAdmin?: boolean;
 }
 
 export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
@@ -86,7 +86,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   onReviewFlashcard,
   onAddNewFlashcard,
   onGoToSimulator,
-  onNavigateTab
+  onNavigateTab,
+  isServerVerifiedAdmin = false,
 }) => {
   const guardian = GUARDIAN_ANIMALS.find((g) => g.id === studentProfile?.guardianAnimalId) || GUARDIAN_ANIMALS[0];
   const [dockOpen, setDockOpen] = useState(false);
@@ -445,18 +446,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         );
       })()}
 
-      {/* Progressão Tática dos Guardiões (Créditos de Precisão, 3 Patentes & Recompensas Utilitárias) */}
-      <div className="mt-6">
-        <GuardianTacticalProgression
-          metrics={metrics}
-          mistakes={mistakes}
-          flashcards={flashcards}
-          studentProfile={studentProfile}
-          onNavigateTab={onNavigateTab}
-        />
-      </div>
-
-      {/* Sub-tab Navigation (Jornada vs Diagnóstico Técnico) */}
+      {/* Sub-tab Navigation (Jornada vs Diagnóstico Técnico; Funil B2C apenas Admin) */}
       <div className="mt-6 flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 w-full sm:w-fit">
         <button
           onClick={() => setActiveSubTab('journey')}
@@ -482,17 +472,19 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           <span>Diagnóstico Técnico &amp; Gráficos</span>
         </button>
 
-        <button
-          onClick={() => setActiveSubTab('retention')}
-          className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all ${
-            activeSubTab === 'retention'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-dark-bg hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <TrendingUp className="w-4 h-4 text-emerald-400" />
-          <span>Funil &amp; Retenção B2C</span>
-        </button>
+        {isServerVerifiedAdmin && (
+          <button
+            onClick={() => setActiveSubTab('retention')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-bold transition-all ${
+              activeSubTab === 'retention'
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-dark-bg hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
+            <span>Funil &amp; Retenção B2C</span>
+          </button>
+        )}
       </div>
 
       {/* Condicional: Abas */}
@@ -505,7 +497,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             onGoToTab={onNavigateTab}
           />
         </div>
-      ) : activeSubTab === 'retention' ? (
+      ) : activeSubTab === 'retention' && isServerVerifiedAdmin ? (
         <div className="mt-8">
           <RetentionFunnelDashboard />
         </div>

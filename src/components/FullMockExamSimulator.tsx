@@ -299,7 +299,7 @@ export const FullMockExamSimulator: React.FC<FullMockExamSimulatorProps> = ({
               >
                 <History className="w-3.5 h-3.5" />
                 <span>Provas Anteriores Oficiais ({exams.filter((e) => e.isOfficialPastExam).length})</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20 text-black font-extrabold ml-1">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/20 text-black font-extrabold ml-1">
                   PRO &amp; ELITE
                 </span>
               </button>

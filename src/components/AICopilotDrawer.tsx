@@ -638,7 +638,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
                   >
                     <div className="flex items-center justify-between mb-0.5">
                       <span className="text-[10px] font-bold text-blue-600 dark:text-cyan-400">{s.subjectName}</span>
-                      <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400">{s.banca}</span>
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400">{s.banca}</span>
                     </div>
                     <p className="line-clamp-1">{s.title}</p>
                   </button>

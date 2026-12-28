@@ -86,7 +86,7 @@ export const VerticalizedEditalProgress: React.FC<VerticalizedEditalProgressProp
             </p>
           </div>
 
-          <div className="flex items-baseline gap-2 shrink-0 bg-white/90 dark:bg-white/5 px-4 py-2.5 rounded-2xl border border-indigo-100 dark:border-white/10 shadow-2xs">
+          <div className="flex items-baseline gap-2 shrink-0 bg-white/90 dark:bg-white/5 px-4 py-2.5 rounded-2xl border border-indigo-100 dark:border-white/10 shadow-sm">
             <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">Blindagem Global:</span>
             <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400">{baseAccuracy}%</span>
           </div>
@@ -96,7 +96,7 @@ export const VerticalizedEditalProgress: React.FC<VerticalizedEditalProgressProp
           {bancaShields.map((shield, i) => (
             <div
               key={i}
-              className="p-4 rounded-2xl bg-white/90 dark:bg-white/5 border border-indigo-100/80 dark:border-white/10 space-y-3 hover:border-cyan-500/40 transition-all shadow-2xs dark:shadow-none"
+              className="p-4 rounded-2xl bg-white/90 dark:bg-white/5 border border-indigo-100/80 dark:border-white/10 space-y-3 hover:border-cyan-500/40 transition-all shadow-sm dark:shadow-none"
             >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-black text-slate-900 dark:text-white">{shield.banca}</span>

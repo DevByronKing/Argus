@@ -709,7 +709,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
             {/* Unified Compact Controls: Modes + Filters (Oculto durante a Bateria Diagnóstica para manter foco 100% na banca da Anamnese) */}
             {!isTastingVisitor && (
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-white/10">
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 text-xs shadow-2xs gap-1">
+              <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-white/10 text-xs shadow-sm gap-1">
                 <button
                   onClick={() => setSimulatorMode('quick')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs cursor-pointer ${
@@ -809,7 +809,7 @@ export const QuizSimulator: React.FC<QuizSimulatorProps> = ({
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                   {/* COLUNA ESQUERDA: ENUNCIADO & ALTERNATIVAS COMPACTAS (7 COLS) */}
                   <div className="lg:col-span-7 space-y-3.5">
-                    <div className="glass-panel p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-2xs">
+                    <div className="glass-panel p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-sm">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-500/30">
                           {currentQuestion.banca} • {currentQuestion.year}

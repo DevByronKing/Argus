@@ -344,7 +344,7 @@ export const AdminQuestionIngestModal: React.FC<AdminQuestionIngestModalProps> =
             >
               <span>2. Auditoria & Conferência</span>
               {result && (
-                <span className="px-1.5 py-0.2 bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 rounded text-[10px] font-bold">
+                <span className="px-1.5 py-0.5 bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 rounded text-[10px] font-bold">
                   {result.questions.length}
                 </span>
               )}
@@ -527,7 +527,7 @@ export const AdminQuestionIngestModal: React.FC<AdminQuestionIngestModalProps> =
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className="text-[11px] text-slate-400">{examPdfFile.size}</span>
-                            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-1.5 py-0.2 rounded border border-emerald-500/30">
+                            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-1.5 py-0.5 rounded border border-emerald-500/30">
                               ✓ PDF Pronto
                             </span>
                           </div>
@@ -603,7 +603,7 @@ export const AdminQuestionIngestModal: React.FC<AdminQuestionIngestModalProps> =
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className="text-[11px] text-slate-400">{answerKeyPdfFile.size}</span>
-                            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-1.5 py-0.2 rounded border border-emerald-500/30">
+                            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-1.5 py-0.5 rounded border border-emerald-500/30">
                               ✓ Gabarito Pronto
                             </span>
                           </div>

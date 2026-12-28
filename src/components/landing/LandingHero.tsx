@@ -470,16 +470,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </span>
                   <span className="text-slate-300 dark:text-slate-700">•</span>
                   <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    Bancas 2026
+                    Bancas 2027
                   </span>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-600 to-emerald-500 shrink-0" />
-                <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 tracking-tight leading-snug">
-                  Ecossistema de IA Aplicada a Estudos de Concursos Públicos e Exame de Ordem do Brasil
-                </p>
               </div>
             </div>
 
@@ -535,9 +528,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </button>
             </div>
 
-            {/* Quick Challenge Hook - Desafio Rápido de 2 Minutos (Design Destaque Ouro/Âmbar de Alta Visibilidade) */}
+            {/* Quick Challenge Hook - Ação secundária discreta (Lei de Von Restorff: CTA principal único) */}
             {onOpenFlashChallenge && (
-              <div className="pt-1">
+              <div className="pt-0.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -547,25 +540,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     });
                     onOpenFlashChallenge();
                   }}
-                  className="w-full max-w-full inline-flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:via-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm transition-all transform hover:-translate-y-0.5 cursor-pointer shadow-lg shadow-amber-500/30 border-2 border-amber-300/80 ring-2 ring-amber-400/40 group active:scale-95"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 border border-amber-300/80 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-xs transition-all cursor-pointer group"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-slate-950/20 flex items-center justify-center shrink-0">
-                      <Zap className="w-4 h-4 text-slate-950 fill-slate-950 animate-pulse group-hover:scale-110 transition-transform" />
-                    </div>
-                    <span className="font-black text-slate-950 tracking-tight truncate">
-                      Desafio das 3 Pegadinhas
-                    </span>
-                    <span className="hidden xl:inline text-xs font-bold text-slate-900/80 shrink-0">
-                      (2 min)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-950 text-amber-300 shrink-0 shadow-xs">
-                      Teste de Nivelamento
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-slate-950 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </div>
+                  <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>Prefere testar rápido? Faça o Desafio das 3 Pegadinhas (2 min)</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
             )}
@@ -579,24 +558,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> Garantia 7 Dias (CDC)
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> Gabaritos &amp; TRI 2026
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> Gabaritos &amp; TRI 2027
               </span>
-            </div>
-
-            {/* Faixa Útil de Cobertura das Bancas & OAB */}
-            <div className="pt-2.5 flex items-center gap-3 border-t border-slate-200/80 dark:border-slate-800/80">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25 ring-1 ring-indigo-500/30">
-                <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-snug">
-                <strong className="text-slate-900 dark:text-slate-200 font-bold">
-                  Bancas &amp; OAB Mapeadas:
-                </strong>{' '}
-                Calibração psicométrica ativa contra pegadinhas para{' '}
-                <strong className="text-indigo-600 dark:text-indigo-400 font-bold">
-                  FGV, Cebraspe, FCC, Vunesp e Exame de Ordem
-                </strong>.
-              </p>
             </div>
 
           </div>
@@ -801,7 +764,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         {/* ========================================================================= */}
         {/* BENTO GRID DE RECURSOS REAIS: COMO O ARGUS BLINDA VOCÊ                    */}
         {/* ========================================================================= */}
-        <div className="mt-16 sm:mt-22 text-left max-w-7xl mx-auto">
+        <div className="mt-16 sm:mt-20 text-left max-w-7xl mx-auto">
           <div className="mb-8 text-center space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-[11px] font-mono font-bold text-indigo-700 dark:text-indigo-400">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
