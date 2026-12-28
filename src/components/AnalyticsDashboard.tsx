@@ -644,7 +644,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               {/* Topics Matrix */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {subject.topics.map((topic) => {
-                  const accuracy = topic.accuracyRate || 50;
+                  const accuracy = topic.accuracyRate ?? 0;
                   return (
                     <div
                       key={topic.id}
@@ -768,7 +768,11 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 
           <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
             <span>Banca do Concurso: <strong className="text-slate-800 dark:text-slate-200">{selectedExam.banca}</strong></span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-bold">Gap para a posse: ~15%</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-bold">
+              {metrics.totalAnswered > 0
+                ? `Gap para a posse: ~${Math.max(0, Math.round(metrics.estimatedCutoffScore - metrics.globalAccuracy))}%`
+                : 'Gap para a posse: — (0 questões)'}
+            </span>
           </div>
         </div>
 

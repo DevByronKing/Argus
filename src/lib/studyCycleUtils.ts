@@ -32,7 +32,7 @@ export const generateDynamicSchedule = (
             weight: 3,
             relevancePercentage: 50,
             totalTopics: 3,
-            topics: [{ id: 't-1', name: 'Tópicos Críticos do Edital', frequencyInBanca: 'Alta' as const, accuracyRate: 60, status: 'Ponto Cego' as const }],
+            topics: [{ id: 't-1', name: 'Tópicos Críticos do Edital', frequencyInBanca: 'Alta' as const, accuracyRate: 0, status: 'Não Estudado' as const }],
           },
           {
             id: 'sub-def-2',
@@ -40,7 +40,7 @@ export const generateDynamicSchedule = (
             weight: 2,
             relevancePercentage: 30,
             totalTopics: 2,
-            topics: [{ id: 't-2', name: 'Interpretação e Gramática', frequencyInBanca: 'Alta' as const, accuracyRate: 70, status: 'Instável' as const }],
+            topics: [{ id: 't-2', name: 'Interpretação e Gramática', frequencyInBanca: 'Alta' as const, accuracyRate: 0, status: 'Não Estudado' as const }],
           },
         ];
 

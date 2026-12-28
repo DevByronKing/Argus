@@ -172,7 +172,7 @@ class JobManagerService {
                 id: `t-parsed-${idx}-${tIdx}`,
                 name: tName,
                 frequencyInBanca: (tIdx < 2 ? 'Alta' : 'Média') as 'Alta' | 'Média',
-                accuracyRate: 50,
+                accuracyRate: 0,
                 status: 'Não Estudado' as const,
               }))
             : [
@@ -180,7 +180,7 @@ class JobManagerService {
                   id: `t-parsed-${idx}-0`,
                   name: `Tópicos Essenciais de ${subjectTitle} (${banca})`,
                   frequencyInBanca: 'Alta' as const,
-                  accuracyRate: 50,
+                  accuracyRate: 0,
                   status: 'Não Estudado' as const,
                 },
               ];
@@ -211,10 +211,10 @@ class JobManagerService {
           relevancePercentage: 40,
           totalTopics: 4,
           topics: [
-            { id: 't-pol-1', name: 'Crimes Contra o Patrimônio e Administração Pública', frequencyInBanca: 'Alta', accuracyRate: 52, status: 'Ponto Cego', articlesOrLaws: ['Arts. 155-180, 312-327 CP'] },
-            { id: 't-pol-2', name: 'Lei de Drogas (Lei 11.343/06) & Tráfico Privilegiado', frequencyInBanca: 'Alta', accuracyRate: 75, status: 'Dominado', articlesOrLaws: ['Lei 11.343/06'] },
-            { id: 't-pol-3', name: 'Estatuto do Desarmamento (Lei 10.826/03)', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável', articlesOrLaws: ['Lei 10.826/03'] },
-            { id: 't-pol-4', name: 'Abuso de Autoridade & Pacote Anticrime', frequencyInBanca: 'Média', accuracyRate: 48, status: 'Ponto Cego', articlesOrLaws: ['Lei 13.869/19'] }
+            { id: 't-pol-1', name: 'Crimes Contra o Patrimônio e Administração Pública', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 155-180, 312-327 CP'] },
+            { id: 't-pol-2', name: 'Lei de Drogas (Lei 11.343/06) & Tráfico Privilegiado', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 11.343/06'] },
+            { id: 't-pol-3', name: 'Estatuto do Desarmamento (Lei 10.826/03)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 10.826/03'] },
+            { id: 't-pol-4', name: 'Abuso de Autoridade & Pacote Anticrime', frequencyInBanca: 'Média', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 13.869/19'] }
           ]
         },
         {
@@ -224,9 +224,9 @@ class JobManagerService {
           relevancePercentage: 35,
           totalTopics: 3,
           topics: [
-            { id: 't-pol-5', name: 'Inquérito Policial e Notitia Criminis', frequencyInBanca: 'Alta', accuracyRate: 80, status: 'Dominado', articlesOrLaws: ['Arts. 4º a 23 CPP'] },
-            { id: 't-pol-6', name: 'Prisão Preventiva e Liberdade Provisória', frequencyInBanca: 'Alta', accuracyRate: 55, status: 'Instável', articlesOrLaws: ['Arts. 310-313 CPP'] },
-            { id: 't-pol-7', name: 'Teoria Geral das Provas e Cadeia de Custódia', frequencyInBanca: 'Alta', accuracyRate: 40, status: 'Ponto Cego', articlesOrLaws: ['Art. 158-A CPP'] }
+            { id: 't-pol-5', name: 'Inquérito Policial e Notitia Criminis', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 4º a 23 CPP'] },
+            { id: 't-pol-6', name: 'Prisão Preventiva e Liberdade Provisória', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 310-313 CPP'] },
+            { id: 't-pol-7', name: 'Teoria Geral das Provas e Cadeia de Custódia', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 158-A CPP'] }
           ]
         },
         {
@@ -236,8 +236,8 @@ class JobManagerService {
           relevancePercentage: 25,
           totalTopics: 2,
           topics: [
-            { id: 't-pol-8', name: 'Interpretação e Inferência Textual', frequencyInBanca: 'Alta', accuracyRate: 65, status: 'Instável' },
-            { id: 't-pol-9', name: 'Sintaxe de Concordância e Regência', frequencyInBanca: 'Alta', accuracyRate: 85, status: 'Dominado' }
+            { id: 't-pol-8', name: 'Interpretação e Inferência Textual', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+            { id: 't-pol-9', name: 'Sintaxe de Concordância e Regência', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
           ]
         }
       ];
@@ -252,9 +252,9 @@ class JobManagerService {
         relevancePercentage: 40,
         totalTopics: 3,
         topics: [
-          { id: 't-gen-1', name: 'Direitos e Garantias Fundamentais (Art. 5º)', frequencyInBanca: 'Alta', accuracyRate: 85, status: 'Dominado', articlesOrLaws: ['Art. 5º CF/88'] },
-          { id: 't-gen-2', name: 'Organização Político-Administrativa do Estado', frequencyInBanca: 'Alta', accuracyRate: 52, status: 'Ponto Cego', articlesOrLaws: ['Arts. 18-36 CF/88'] },
-          { id: 't-gen-3', name: 'Controle Concentrado e Difuso de Constitucionalidade', frequencyInBanca: 'Alta', accuracyRate: 42, status: 'Ponto Cego', articlesOrLaws: ['Arts. 102-103 CF/88'] }
+          { id: 't-gen-1', name: 'Direitos e Garantias Fundamentais (Art. 5º)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 5º CF/88'] },
+          { id: 't-gen-2', name: 'Organização Político-Administrativa do Estado', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 18-36 CF/88'] },
+          { id: 't-gen-3', name: 'Controle Concentrado e Difuso de Constitucionalidade', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 102-103 CF/88'] }
         ]
       },
       {
@@ -264,9 +264,9 @@ class JobManagerService {
         relevancePercentage: 35,
         totalTopics: 3,
         topics: [
-          { id: 't-gen-4', name: 'Regime Jurídico dos Servidores (Lei 8.112/90)', frequencyInBanca: 'Alta', accuracyRate: 72, status: 'Instável', articlesOrLaws: ['Lei 8.112/90'] },
-          { id: 't-gen-5', name: 'Nova Lei de Licitações (Lei 14.133/21)', frequencyInBanca: 'Alta', accuracyRate: 45, status: 'Ponto Cego', articlesOrLaws: ['Lei 14.133/21'] },
-          { id: 't-gen-6', name: 'Atos Administrativos (Atributos e Anulação)', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável' }
+          { id: 't-gen-4', name: 'Regime Jurídico dos Servidores (Lei 8.112/90)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 8.112/90'] },
+          { id: 't-gen-5', name: 'Nova Lei de Licitações (Lei 14.133/21)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 14.133/21'] },
+          { id: 't-gen-6', name: 'Atos Administrativos (Atributos e Anulação)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -276,8 +276,8 @@ class JobManagerService {
         relevancePercentage: 25,
         totalTopics: 2,
         topics: [
-          { id: 't-gen-7', name: 'Tipologia e Compreensão Textual', frequencyInBanca: 'Alta', accuracyRate: 68, status: 'Instável' },
-          { id: 't-gen-8', name: 'Crase, Regência e Pontuação Expressiva', frequencyInBanca: 'Alta', accuracyRate: 82, status: 'Dominado' }
+          { id: 't-gen-7', name: 'Tipologia e Compreensão Textual', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 't-gen-8', name: 'Crase, Regência e Pontuação Expressiva', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ];

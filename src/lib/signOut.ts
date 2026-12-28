@@ -5,6 +5,18 @@ const STORAGE_KEYS_TO_CLEAR = [
   'argus-auth-storage',
   'argus_plan',
   'aprovalens_plan',
+  'argus_metrics',
+  'aprovalens_metrics',
+  'argus_mistakes',
+  'aprovalens_mistakes',
+  'argus_flashcards',
+  'argus_tactical_progression_v1',
+  'argus-study-storage',
+  'argus_student_profile',
+  'aprovalens_student_profile',
+  'learning_ai_analytics_events',
+  'learning_ai_subscription_detail',
+  'argus_subscription_detail',
 ];
 
 /**

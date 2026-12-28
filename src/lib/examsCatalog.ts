@@ -22,12 +22,12 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 58.3,
         totalTopics: 8,
         topics: [
-          { id: 'top-prev-1', name: 'Princípios e Diretrizes da Seguridade Social', frequencyInBanca: 'Alta', accuracyRate: 85, status: 'Dominado', articlesOrLaws: ['Art. 194 e 195 da CF/88'] },
-          { id: 'top-prev-2', name: 'Segurados Obrigatórios e Facultativos', frequencyInBanca: 'Alta', accuracyRate: 42, status: 'Ponto Cego', articlesOrLaws: ['Art. 11 a 14 da Lei 8.213/91'] },
-          { id: 'top-prev-3', name: 'Manutenção e Perda da Qualidade de Segurado (Período de Graça)', frequencyInBanca: 'Alta', accuracyRate: 54, status: 'Instável', articlesOrLaws: ['Art. 15 da Lei 8.213/91'] },
-          { id: 'top-prev-4', name: 'Benefícios Previdenciários em Espécie (Aposentadorias e Auxílios)', frequencyInBanca: 'Alta', accuracyRate: 78, status: 'Dominado', articlesOrLaws: ['Lei 8.213/91', 'EC 103/2019'] },
-          { id: 'top-prev-5', name: 'Salário de Benefício e Fator Previdenciário', frequencyInBanca: 'Média', accuracyRate: 35, status: 'Ponto Cego', articlesOrLaws: ['Art. 29 da Lei 8.213/91'] },
-          { id: 'top-prev-6', name: 'Custeio e Financiamento da Seguridade', frequencyInBanca: 'Média', accuracyRate: 68, status: 'Instável', articlesOrLaws: ['Lei 8.212/91'] },
+          { id: 'top-prev-1', name: 'Princípios e Diretrizes da Seguridade Social', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 194 e 195 da CF/88'] },
+          { id: 'top-prev-2', name: 'Segurados Obrigatórios e Facultativos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 11 a 14 da Lei 8.213/91'] },
+          { id: 'top-prev-3', name: 'Manutenção e Perda da Qualidade de Segurado (Período de Graça)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 15 da Lei 8.213/91'] },
+          { id: 'top-prev-4', name: 'Benefícios Previdenciários em Espécie (Aposentadorias e Auxílios)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 8.213/91', 'EC 103/2019'] },
+          { id: 'top-prev-5', name: 'Salário de Benefício e Fator Previdenciário', frequencyInBanca: 'Média', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 29 da Lei 8.213/91'] },
+          { id: 'top-prev-6', name: 'Custeio e Financiamento da Seguridade', frequencyInBanca: 'Média', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 8.212/91'] },
         ]
       },
       {
@@ -37,10 +37,10 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 16.7,
         totalTopics: 6,
         topics: [
-          { id: 'top-adm-1', name: 'Regime Jurídico dos Servidores (Lei 8.112/90)', frequencyInBanca: 'Alta', accuracyRate: 72, status: 'Instável', articlesOrLaws: ['Lei 8.112/90'] },
-          { id: 'top-adm-2', name: 'Atos Administrativos (Requisitos, Atributos e Extinção)', frequencyInBanca: 'Alta', accuracyRate: 45, status: 'Ponto Cego', articlesOrLaws: ['Doutrina Hely Lopes Meirelles'] },
-          { id: 'top-adm-3', name: 'Poderes Administrativos e Abuso de Poder', frequencyInBanca: 'Média', accuracyRate: 88, status: 'Dominado', articlesOrLaws: ['Lei 13.869/19'] },
-          { id: 'top-adm-4', name: 'Improbidade Administrativa (Lei 8.429/92 com reforma da Lei 14.230)', frequencyInBanca: 'Alta', accuracyRate: 50, status: 'Ponto Cego', articlesOrLaws: ['Lei 14.230/21'] },
+          { id: 'top-adm-1', name: 'Regime Jurídico dos Servidores (Lei 8.112/90)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 8.112/90'] },
+          { id: 'top-adm-2', name: 'Atos Administrativos (Requisitos, Atributos e Extinção)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Doutrina Hely Lopes Meirelles'] },
+          { id: 'top-adm-3', name: 'Poderes Administrativos e Abuso de Poder', frequencyInBanca: 'Média', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 13.869/19'] },
+          { id: 'top-adm-4', name: 'Improbidade Administrativa (Lei 8.429/92 com reforma da Lei 14.230)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 14.230/21'] },
         ]
       },
       {
@@ -50,9 +50,9 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 12.5,
         totalTopics: 5,
         topics: [
-          { id: 'top-const-1', name: 'Direitos e Garantias Fundamentais (Art. 5º da CF)', frequencyInBanca: 'Alta', accuracyRate: 91, status: 'Dominado', articlesOrLaws: ['Art. 5º, CF/88'] },
-          { id: 'top-const-2', name: 'Administração Pública na CF/88 (Art. 37 ao 41)', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável', articlesOrLaws: ['Art. 37 a 41, CF/88'] },
-          { id: 'top-const-3', name: 'Ordem Social e Seguridade na CF', frequencyInBanca: 'Alta', accuracyRate: 80, status: 'Dominado', articlesOrLaws: ['Art. 193 a 204, CF/88'] },
+          { id: 'top-const-1', name: 'Direitos e Garantias Fundamentais (Art. 5º da CF)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 5º, CF/88'] },
+          { id: 'top-const-2', name: 'Administração Pública na CF/88 (Art. 37 ao 41)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 37 a 41, CF/88'] },
+          { id: 'top-const-3', name: 'Ordem Social e Seguridade na CF', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 193 a 204, CF/88'] },
         ]
       },
       {
@@ -62,10 +62,10 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 12.5,
         totalTopics: 5,
         topics: [
-          { id: 'top-port-1', name: 'Interpretação e Compreensão de Texto (Cebraspe Style)', frequencyInBanca: 'Alta', accuracyRate: 60, status: 'Instável' },
-          { id: 'top-port-2', name: 'Crase e Regência Verbal/Nominal', frequencyInBanca: 'Alta', accuracyRate: 48, status: 'Ponto Cego' },
-          { id: 'top-port-3', name: 'Pontuação (Emprego da Vírgula)', frequencyInBanca: 'Alta', accuracyRate: 75, status: 'Dominado' },
-          { id: 'top-port-4', name: 'Concordância Verbal e Nominal', frequencyInBanca: 'Média', accuracyRate: 82, status: 'Dominado' },
+          { id: 'top-port-1', name: 'Interpretação e Compreensão de Texto (Cebraspe Style)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-port-2', name: 'Crase e Regência Verbal/Nominal', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-port-3', name: 'Pontuação (Emprego da Vírgula)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-port-4', name: 'Concordância Verbal e Nominal', frequencyInBanca: 'Média', accuracyRate: 0, status: 'Não Estudado' },
         ]
       }
     ]
@@ -91,9 +91,9 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 20.0,
         totalTopics: 4,
         topics: [
-          { id: 'top-etica-1', name: 'Incompatibilidades e Impedimentos', frequencyInBanca: 'Alta', accuracyRate: 85, status: 'Dominado', articlesOrLaws: ['Art. 27 a 30 do EOAB'] },
-          { id: 'top-etica-2', name: 'Sociedade de Advogados e Honorários', frequencyInBanca: 'Alta', accuracyRate: 62, status: 'Instável', articlesOrLaws: ['Art. 15 a 17 e Art. 22 do EOAB'] },
-          { id: 'top-etica-3', name: 'Infrações e Sanções Disciplinares', frequencyInBanca: 'Alta', accuracyRate: 40, status: 'Ponto Cego', articlesOrLaws: ['Art. 34 a 43 do EOAB'] }
+          { id: 'top-etica-1', name: 'Incompatibilidades e Impedimentos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 27 a 30 do EOAB'] },
+          { id: 'top-etica-2', name: 'Sociedade de Advogados e Honorários', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 15 a 17 e Art. 22 do EOAB'] },
+          { id: 'top-etica-3', name: 'Infrações e Sanções Disciplinares', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 34 a 43 do EOAB'] }
         ]
       },
       {
@@ -103,8 +103,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 15.0,
         totalTopics: 4,
         topics: [
-          { id: 'top-oab-const-1', name: 'Controle de Constitucionalidade (ADI, ADC, ADPF)', frequencyInBanca: 'Alta', accuracyRate: 38, status: 'Ponto Cego', articlesOrLaws: ['Art. 102 e 103, CF/88'] },
-          { id: 'top-oab-const-2', name: 'Ações Constitucionais (MS, HC, HD, Ação Popular)', frequencyInBanca: 'Alta', accuracyRate: 77, status: 'Dominado', articlesOrLaws: ['Art. 5º, LXVIII a LXXIII, CF/88'] }
+          { id: 'top-oab-const-1', name: 'Controle de Constitucionalidade (ADI, ADC, ADPF)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 102 e 103, CF/88'] },
+          { id: 'top-oab-const-2', name: 'Ações Constitucionais (MS, HC, HD, Ação Popular)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 5º, LXVIII a LXXIII, CF/88'] }
         ]
       }
     ]
@@ -130,9 +130,9 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 35.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-pf-pen-1', name: 'Crimes Contra a Administração Pública e Tráfico', frequencyInBanca: 'Alta', accuracyRate: 58, status: 'Ponto Cego', articlesOrLaws: ['Arts. 312 a 327 do CP', 'Lei 11.343/06'] },
-          { id: 'top-pf-pen-2', name: 'Crimes Cibernéticos e Crimes Contra o Sistema Financeiro', frequencyInBanca: 'Alta', accuracyRate: 46, status: 'Ponto Cego', articlesOrLaws: ['Lei 7.492/86', 'Lei 14.155/21'] },
-          { id: 'top-pf-pen-3', name: 'Organizações Criminosas e Lavagem de Capitais', frequencyInBanca: 'Alta', accuracyRate: 72, status: 'Instável', articlesOrLaws: ['Lei 12.850/13', 'Lei 9.613/98'] }
+          { id: 'top-pf-pen-1', name: 'Crimes Contra a Administração Pública e Tráfico', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 312 a 327 do CP', 'Lei 11.343/06'] },
+          { id: 'top-pf-pen-2', name: 'Crimes Cibernéticos e Crimes Contra o Sistema Financeiro', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 7.492/86', 'Lei 14.155/21'] },
+          { id: 'top-pf-pen-3', name: 'Organizações Criminosas e Lavagem de Capitais', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 12.850/13', 'Lei 9.613/98'] }
         ]
       },
       {
@@ -142,9 +142,9 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-pf-ti-1', name: 'Redes de Computadores, Criptografia e Ransomware', frequencyInBanca: 'Alta', accuracyRate: 51, status: 'Ponto Cego' },
-          { id: 'top-pf-ti-2', name: 'Banco de Dados (SQL e NoSQL) & Big Data', frequencyInBanca: 'Alta', accuracyRate: 63, status: 'Instável' },
-          { id: 'top-pf-ti-3', name: 'Programação Básica em Python e R', frequencyInBanca: 'Alta', accuracyRate: 44, status: 'Ponto Cego' }
+          { id: 'top-pf-ti-1', name: 'Redes de Computadores, Criptografia e Ransomware', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-pf-ti-2', name: 'Banco de Dados (SQL e NoSQL) & Big Data', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-pf-ti-3', name: 'Programação Básica em Python e R', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -154,8 +154,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 15.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-pf-proc-1', name: 'Inquérito Policial, Características e Sigilo', frequencyInBanca: 'Alta', accuracyRate: 82, status: 'Dominado', articlesOrLaws: ['Arts. 4º a 23 do CPP'] },
-          { id: 'top-pf-proc-2', name: 'Cadeia de Custódia e Meios de Obtenção de Prova', frequencyInBanca: 'Alta', accuracyRate: 49, status: 'Ponto Cego', articlesOrLaws: ['Arts. 158-A a 158-F do CPP'] }
+          { id: 'top-pf-proc-1', name: 'Inquérito Policial, Características e Sigilo', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 4º a 23 do CPP'] },
+          { id: 'top-pf-proc-2', name: 'Cadeia de Custódia e Meios de Obtenção de Prova', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 158-A a 158-F do CPP'] }
         ]
       },
       {
@@ -165,8 +165,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 12.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-pf-adm-1', name: 'Regime Jurídico Disciplinar e Abuso de Autoridade', frequencyInBanca: 'Alta', accuracyRate: 68, status: 'Instável', articlesOrLaws: ['Lei 8.112/90', 'Lei 13.869/19'] },
-          { id: 'top-pf-adm-2', name: 'Segurança Pública na CF/88 (Art. 144) e Direitos Fundamentais', frequencyInBanca: 'Alta', accuracyRate: 88, status: 'Dominado', articlesOrLaws: ['Art. 144, CF/88'] }
+          { id: 'top-pf-adm-1', name: 'Regime Jurídico Disciplinar e Abuso de Autoridade', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 8.112/90', 'Lei 13.869/19'] },
+          { id: 'top-pf-adm-2', name: 'Segurança Pública na CF/88 (Art. 144) e Direitos Fundamentais', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 144, CF/88'] }
         ]
       },
       {
@@ -176,7 +176,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 8.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-pf-port-1', name: 'Interpretação e Inferência Cebraspe (Certo/Errado)', frequencyInBanca: 'Alta', accuracyRate: 62, status: 'Instável' }
+          { id: 'top-pf-port-1', name: 'Interpretação e Inferência Cebraspe (Certo/Errado)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -202,9 +202,9 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 42.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-prf-ctb-1', name: 'Normas Gerais de Circulação e Conduta', frequencyInBanca: 'Alta', accuracyRate: 74, status: 'Instável', articlesOrLaws: ['Arts. 26 a 67 do CTB'] },
-          { id: 'top-prf-ctb-2', name: 'Crimes de Trânsito e Embriaguez ao Volante', frequencyInBanca: 'Alta', accuracyRate: 53, status: 'Ponto Cego', articlesOrLaws: ['Arts. 291 a 312-B do CTB'] },
-          { id: 'top-prf-ctb-3', name: 'Resoluções do CONTRAN em Vigor', frequencyInBanca: 'Alta', accuracyRate: 46, status: 'Ponto Cego' }
+          { id: 'top-prf-ctb-1', name: 'Normas Gerais de Circulação e Conduta', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 26 a 67 do CTB'] },
+          { id: 'top-prf-ctb-2', name: 'Crimes de Trânsito e Embriaguez ao Volante', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 291 a 312-B do CTB'] },
+          { id: 'top-prf-ctb-3', name: 'Resoluções do CONTRAN em Vigor', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -214,8 +214,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 25.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-prf-pen-1', name: 'Crimes Contra a Vida e Patrimônio', frequencyInBanca: 'Alta', accuracyRate: 78, status: 'Dominado' },
-          { id: 'top-prf-pen-2', name: 'Prisão em Flagrante e Perícia de Trânsito', frequencyInBanca: 'Alta', accuracyRate: 60, status: 'Instável' }
+          { id: 'top-prf-pen-1', name: 'Crimes Contra a Vida e Patrimônio', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-prf-pen-2', name: 'Prisão em Flagrante e Perícia de Trânsito', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -225,7 +225,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 20.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-prf-fis-1', name: 'Cinemática, Dinâmica e Atrito de Veículos', frequencyInBanca: 'Alta', accuracyRate: 41, status: 'Ponto Cego' }
+          { id: 'top-prf-fis-1', name: 'Cinemática, Dinâmica e Atrito de Veículos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -235,7 +235,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 13.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-prf-dh-1', name: 'Convenção Americana e Proteção aos Direitos Humanos', frequencyInBanca: 'Alta', accuracyRate: 85, status: 'Dominado' }
+          { id: 'top-prf-dh-1', name: 'Convenção Americana e Proteção aos Direitos Humanos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -261,9 +261,9 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 32.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-rec-trib-1', name: 'Obrigação, Lançamento e Crédito Tributário', frequencyInBanca: 'Alta', accuracyRate: 59, status: 'Ponto Cego', articlesOrLaws: ['Arts. 113 a 193 do CTN'] },
-          { id: 'top-rec-trib-2', name: 'Impostos Federais (IR, IPI, PIS, COFINS) e Reforma Tributária', frequencyInBanca: 'Alta', accuracyRate: 45, status: 'Ponto Cego', articlesOrLaws: ['EC 132/2023'] },
-          { id: 'top-rec-trib-3', name: 'Processo Administrativo Fiscal (Dec. 70.235/72)', frequencyInBanca: 'Alta', accuracyRate: 70, status: 'Instável' }
+          { id: 'top-rec-trib-1', name: 'Obrigação, Lançamento e Crédito Tributário', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 113 a 193 do CTN'] },
+          { id: 'top-rec-trib-2', name: 'Impostos Federais (IR, IPI, PIS, COFINS) e Reforma Tributária', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['EC 132/2023'] },
+          { id: 'top-rec-trib-3', name: 'Processo Administrativo Fiscal (Dec. 70.235/72)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -273,8 +273,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-rec-cont-1', name: 'Pronunciamentos CPC (CPC 00, 16, 27, 25)', frequencyInBanca: 'Alta', accuracyRate: 48, status: 'Ponto Cego' },
-          { id: 'top-rec-cont-2', name: 'DVA, DFC e Consolidação de Demonstrações', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável' }
+          { id: 'top-rec-cont-1', name: 'Pronunciamentos CPC (CPC 00, 16, 27, 25)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-rec-cont-2', name: 'DVA, DFC e Consolidação de Demonstrações', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -284,7 +284,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 18.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-rec-adu-1', name: 'Regulamento Aduaneiro e Regimes Aduaneiros Especiais', frequencyInBanca: 'Alta', accuracyRate: 52, status: 'Ponto Cego', articlesOrLaws: ['Dec. 6.759/09'] }
+          { id: 'top-rec-adu-1', name: 'Regulamento Aduaneiro e Regimes Aduaneiros Especiais', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Dec. 6.759/09'] }
         ]
       },
       {
@@ -294,7 +294,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 20.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-rec-ti-1', name: 'Manipulação de Dados SQL, PowerBI e Análise Preditiva', frequencyInBanca: 'Alta', accuracyRate: 56, status: 'Instável' }
+          { id: 'top-rec-ti-1', name: 'Manipulação de Dados SQL, PowerBI e Análise Preditiva', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -320,8 +320,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 28.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tj-norm-1', name: 'Ofícios de Justiça, Escrituração e Livros Obrigatórios', frequencyInBanca: 'Alta', accuracyRate: 62, status: 'Instável', articlesOrLaws: ['Tomo I das NSCGJ'] },
-          { id: 'top-tj-norm-2', name: 'Processo Eletrônico e Protocolo de Petições no SAJ', frequencyInBanca: 'Alta', accuracyRate: 75, status: 'Dominado' }
+          { id: 'top-tj-norm-1', name: 'Ofícios de Justiça, Escrituração e Livros Obrigatórios', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Tomo I das NSCGJ'] },
+          { id: 'top-tj-norm-2', name: 'Processo Eletrônico e Protocolo de Petições no SAJ', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -331,8 +331,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tj-proc-1', name: 'Atos Processuais, Prazos e Citações no CPC', frequencyInBanca: 'Alta', accuracyRate: 51, status: 'Ponto Cego', articlesOrLaws: ['Arts. 212 a 250 do CPC'] },
-          { id: 'top-tj-proc-2', name: 'Prisão em Flagrante e Procedimento do CPP', frequencyInBanca: 'Alta', accuracyRate: 78, status: 'Dominado' }
+          { id: 'top-tj-proc-1', name: 'Atos Processuais, Prazos e Citações no CPC', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Arts. 212 a 250 do CPC'] },
+          { id: 'top-tj-proc-2', name: 'Prisão em Flagrante e Procedimento do CPP', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -342,8 +342,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 24.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tj-port-1', name: 'Sentido Próprio e Figurado, Sinônimos e Antônimos', frequencyInBanca: 'Alta', accuracyRate: 88, status: 'Dominado' },
-          { id: 'top-tj-port-2', name: 'Crase, Colocação Pronominal e Regência', frequencyInBanca: 'Alta', accuracyRate: 58, status: 'Instável' }
+          { id: 'top-tj-port-1', name: 'Sentido Próprio e Figurado, Sinônimos e Antônimos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-tj-port-2', name: 'Crase, Colocação Pronominal e Regência', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -353,7 +353,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 18.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-tj-rlm-1', name: 'Tabelas-Verdade, Equivalências e Diagramas Lógicos', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável' }
+          { id: 'top-tj-rlm-1', name: 'Tabelas-Verdade, Equivalências e Diagramas Lógicos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -379,8 +379,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 35.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-cnu-pol-1', name: 'Ciclo de Políticas Públicas: Formulação, Implementação e Avaliação', frequencyInBanca: 'Alta', accuracyRate: 55, status: 'Ponto Cego' },
-          { id: 'top-cnu-pol-2', name: 'Planejamento Governamental: PPA, LDO e LOA', frequencyInBanca: 'Alta', accuracyRate: 68, status: 'Instável' }
+          { id: 'top-cnu-pol-1', name: 'Ciclo de Políticas Públicas: Formulação, Implementação e Avaliação', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-cnu-pol-2', name: 'Planejamento Governamental: PPA, LDO e LOA', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -390,8 +390,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 25.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-cnu-est-1', name: 'Estado Democrático de Direito e Combate à Corrupção', frequencyInBanca: 'Alta', accuracyRate: 80, status: 'Dominado' },
-          { id: 'top-cnu-est-2', name: 'Governança Pública e Lei de Acesso à Informação', frequencyInBanca: 'Alta', accuracyRate: 72, status: 'Instável', articlesOrLaws: ['Lei 12.527/11'] }
+          { id: 'top-cnu-est-1', name: 'Estado Democrático de Direito e Combate à Corrupção', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-cnu-est-2', name: 'Governança Pública e Lei de Acesso à Informação', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 12.527/11'] }
         ]
       },
       {
@@ -401,7 +401,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 20.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-cnu-div-1', name: 'Estatuto da Igualdade Racial e Direitos das Minorias', frequencyInBanca: 'Alta', accuracyRate: 84, status: 'Dominado', articlesOrLaws: ['Lei 12.288/10'] }
+          { id: 'top-cnu-div-1', name: 'Estatuto da Igualdade Racial e Direitos das Minorias', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 12.288/10'] }
         ]
       },
       {
@@ -411,7 +411,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 20.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-cnu-real-1', name: 'Desenvolvimento Socioeconômico e Dinâmica Demográfica', frequencyInBanca: 'Alta', accuracyRate: 62, status: 'Instável' }
+          { id: 'top-cnu-real-1', name: 'Desenvolvimento Socioeconômico e Dinâmica Demográfica', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -437,8 +437,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 36.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-mpu-1', name: 'Funções Essenciais à Justiça e Lei Complementar nº 75/93', frequencyInBanca: 'Alta', accuracyRate: 52, status: 'Ponto Cego', articlesOrLaws: ['LC 75/93', 'Arts. 127 a 130-A da CF/88'] },
-          { id: 'top-mpu-2', name: 'Controle de Constitucionalidade e Direitos Fundamentais', frequencyInBanca: 'Alta', accuracyRate: 66, status: 'Instável' }
+          { id: 'top-mpu-1', name: 'Funções Essenciais à Justiça e Lei Complementar nº 75/93', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['LC 75/93', 'Arts. 127 a 130-A da CF/88'] },
+          { id: 'top-mpu-2', name: 'Controle de Constitucionalidade e Direitos Fundamentais', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -448,7 +448,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-mpu-adm-1', name: 'Improbidade Administrativa (Lei 14.230/21) e Processo Administrativo', frequencyInBanca: 'Alta', accuracyRate: 59, status: 'Instável', articlesOrLaws: ['Lei 9.784/99', 'Lei 14.230/21'] }
+          { id: 'top-mpu-adm-1', name: 'Improbidade Administrativa (Lei 14.230/21) e Processo Administrativo', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Lei 9.784/99', 'Lei 14.230/21'] }
         ]
       },
       {
@@ -458,7 +458,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 20.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-mpu-pen-1', name: 'Ação Penal, Acordo de Não Persecução Penal (ANPP) e Juiz das Garantias', frequencyInBanca: 'Alta', accuracyRate: 48, status: 'Ponto Cego', articlesOrLaws: ['Art. 28-A do CPP'] }
+          { id: 'top-mpu-pen-1', name: 'Ação Penal, Acordo de Não Persecução Penal (ANPP) e Juiz das Garantias', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado', articlesOrLaws: ['Art. 28-A do CPP'] }
         ]
       },
       {
@@ -468,7 +468,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 14.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-mpu-port-1', name: 'Reescrita de Frases, Paralelismo Sintático e Argumentação FGV', frequencyInBanca: 'Alta', accuracyRate: 55, status: 'Ponto Cego' }
+          { id: 'top-mpu-port-1', name: 'Reescrita de Frases, Paralelismo Sintático e Argumentação FGV', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -494,7 +494,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 38.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-sef-1', name: 'Lei Kandir (LC 87/96), Substituição Tributária e IBS Estadual (EC 132/23)', frequencyInBanca: 'Alta', accuracyRate: 49, status: 'Ponto Cego' }
+          { id: 'top-sef-1', name: 'Lei Kandir (LC 87/96), Substituição Tributária e IBS Estadual (EC 132/23)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -504,7 +504,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 32.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-sef-2', name: 'Escrituração Fiscal Digital (EFD/SPED) e CPCs', frequencyInBanca: 'Alta', accuracyRate: 58, status: 'Instável' }
+          { id: 'top-sef-2', name: 'Escrituração Fiscal Digital (EFD/SPED) e CPCs', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -514,7 +514,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-sef-3', name: 'Banco de Dados Relacional, SQL e Segurança da Informação', frequencyInBanca: 'Alta', accuracyRate: 62, status: 'Instável' }
+          { id: 'top-sef-3', name: 'Banco de Dados Relacional, SQL e Segurança da Informação', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -540,8 +540,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 40.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-pcpa-1', name: 'Inquérito Policial, Prisões Cautelares e Cadeia de Custódia', frequencyInBanca: 'Alta', accuracyRate: 60, status: 'Instável' },
-          { id: 'top-pcpa-2', name: 'Crimes Contra o Patrimônio, Administração e Lei de Drogas', frequencyInBanca: 'Alta', accuracyRate: 54, status: 'Ponto Cego' }
+          { id: 'top-pcpa-1', name: 'Inquérito Policial, Prisões Cautelares e Cadeia de Custódia', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-pcpa-2', name: 'Crimes Contra o Patrimônio, Administração e Lei de Drogas', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -551,7 +551,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-pcpa-3', name: 'Estatuto da Polícia Civil do Pará (LC 22/94) e Poder de Polícia', frequencyInBanca: 'Alta', accuracyRate: 51, status: 'Ponto Cego' }
+          { id: 'top-pcpa-3', name: 'Estatuto da Polícia Civil do Pará (LC 22/94) e Poder de Polícia', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -561,7 +561,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-pcpa-4', name: 'Investigação Digital, Redes e Interpretação Textual FGV', frequencyInBanca: 'Alta', accuracyRate: 65, status: 'Instável' }
+          { id: 'top-pcpa-4', name: 'Investigação Digital, Redes e Interpretação Textual FGV', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -587,7 +587,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 45.0,
         totalTopics: 3,
         topics: [
-          { id: 'top-pcdf-1', name: 'Teoria do Crime, Tipicidade Conglobante e Jurisprudência STJ/STF', frequencyInBanca: 'Alta', accuracyRate: 57, status: 'Ponto Cego' }
+          { id: 'top-pcdf-1', name: 'Teoria do Crime, Tipicidade Conglobante e Jurisprudência STJ/STF', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -597,7 +597,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-pcdf-2', name: 'Garantias Constitucionais do Inquérito e Responsabilidade Civil do Estado', frequencyInBanca: 'Alta', accuracyRate: 69, status: 'Instável' }
+          { id: 'top-pcdf-2', name: 'Garantias Constitucionais do Inquérito e Responsabilidade Civil do Estado', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -607,7 +607,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 25.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-pcdf-3', name: 'Segurança Cibernética, Perícia Digital e Rastreamento de Ativos', frequencyInBanca: 'Alta', accuracyRate: 50, status: 'Ponto Cego' }
+          { id: 'top-pcdf-3', name: 'Segurança Cibernética, Perícia Digital e Rastreamento de Ativos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -633,7 +633,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 35.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-bb-1', name: 'Marketing de Relacionamento, Experiência do Cliente e CDC Bancário', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável' }
+          { id: 'top-bb-1', name: 'Marketing de Relacionamento, Experiência do Cliente e CDC Bancário', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -643,7 +643,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 35.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-bb-2', name: 'CMN, BACEN, Pix, Open Finance, Drex e Prevenção à Lavagem de Dinheiro', frequencyInBanca: 'Alta', accuracyRate: 53, status: 'Ponto Cego' }
+          { id: 'top-bb-2', name: 'CMN, BACEN, Pix, Open Finance, Drex e Prevenção à Lavagem de Dinheiro', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -653,7 +653,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-bb-3', name: 'Juros Compostos, Sistemas SAC/Price e Segurança Digital', frequencyInBanca: 'Alta', accuracyRate: 58, status: 'Instável' }
+          { id: 'top-bb-3', name: 'Juros Compostos, Sistemas SAC/Price e Segurança Digital', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -679,7 +679,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 38.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-cef-1', name: 'Sistema Financeiro da Habitação, FGTS e Operações de Crédito', frequencyInBanca: 'Alta', accuracyRate: 60, status: 'Instável' }
+          { id: 'top-cef-1', name: 'Sistema Financeiro da Habitação, FGTS e Operações de Crédito', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -689,7 +689,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 32.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-cef-2', name: 'Cibersegurança, LGPD, Inteligência Artificial Generativa e Agilidade', frequencyInBanca: 'Alta', accuracyRate: 55, status: 'Ponto Cego' }
+          { id: 'top-cef-2', name: 'Cibersegurança, LGPD, Inteligência Artificial Generativa e Agilidade', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -699,7 +699,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-cef-3', name: 'Equivalência de Capitais, Taxas Efetivas e Interpretação Cesgranrio', frequencyInBanca: 'Alta', accuracyRate: 63, status: 'Instável' }
+          { id: 'top-cef-3', name: 'Equivalência de Capitais, Taxas Efetivas e Interpretação Cesgranrio', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -725,7 +725,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 45.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-iba-1', name: 'Lei de Crimes Ambientais (Lei 9.605/98), Código Florestal e CONAMA', frequencyInBanca: 'Alta', accuracyRate: 54, status: 'Ponto Cego' }
+          { id: 'top-iba-1', name: 'Lei de Crimes Ambientais (Lei 9.605/98), Código Florestal e CONAMA', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -735,7 +735,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-iba-2', name: 'Poder de Polícia Ambiental, Processo Sancionador e Licitações', frequencyInBanca: 'Alta', accuracyRate: 66, status: 'Instável' }
+          { id: 'top-iba-2', name: 'Poder de Polícia Ambiental, Processo Sancionador e Licitações', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -745,7 +745,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 25.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-iba-3', name: 'Sensoriamento Remoto da Amazônia, Biomas e Monitoramento via Satélite', frequencyInBanca: 'Alta', accuracyRate: 59, status: 'Instável' }
+          { id: 'top-iba-3', name: 'Sensoriamento Remoto da Amazônia, Biomas e Monitoramento via Satélite', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -771,7 +771,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 40.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tse-1', name: 'Inelegibilidades (LC 64/90), Partidos Políticos e Eleições (Lei 9.504/97)', frequencyInBanca: 'Alta', accuracyRate: 51, status: 'Ponto Cego' }
+          { id: 'top-tse-1', name: 'Inelegibilidades (LC 64/90), Partidos Políticos e Eleições (Lei 9.504/97)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -781,7 +781,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 35.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tse-2', name: 'Poder Judiciário na CF/88, Lei 8.112/90 e Licitações 14.133/21', frequencyInBanca: 'Alta', accuracyRate: 70, status: 'Instável' }
+          { id: 'top-tse-2', name: 'Poder Judiciário na CF/88, Lei 8.112/90 e Licitações 14.133/21', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -791,7 +791,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 25.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-tse-3', name: 'Compreensão Textual Cebraspe e Gestão Documental', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável' }
+          { id: 'top-tse-3', name: 'Compreensão Textual Cebraspe e Gestão Documental', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -817,7 +817,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 38.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tcu-1', name: 'Competências Constitucionais do TCU (Art. 71 CF), Lei Orgânica e Normas ISSAI', frequencyInBanca: 'Alta', accuracyRate: 53, status: 'Ponto Cego' }
+          { id: 'top-tcu-1', name: 'Competências Constitucionais do TCU (Art. 71 CF), Lei Orgânica e Normas ISSAI', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -827,7 +827,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 32.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-tcu-2', name: 'Lei de Responsabilidade Fiscal (LC 101/00), Novo Arcabouço Fiscal e MCASP', frequencyInBanca: 'Alta', accuracyRate: 58, status: 'Instável' }
+          { id: 'top-tcu-2', name: 'Lei de Responsabilidade Fiscal (LC 101/00), Novo Arcabouço Fiscal e MCASP', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -837,7 +837,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-tcu-3', name: 'Auditoria de Contratos (Lei 14.133/21) e Mineração de Dados Públicos', frequencyInBanca: 'Alta', accuracyRate: 61, status: 'Instável' }
+          { id: 'top-tcu-3', name: 'Auditoria de Contratos (Lei 14.133/21) e Mineração de Dados Públicos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -863,7 +863,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 40.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-bac-1', name: 'Política Monetária, Metas de Inflação, Basileia III e Regulação Prudencial', frequencyInBanca: 'Alta', accuracyRate: 50, status: 'Ponto Cego' }
+          { id: 'top-bac-1', name: 'Política Monetária, Metas de Inflação, Basileia III e Regulação Prudencial', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -873,7 +873,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 32.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-bac-2', name: 'Derivativos, Risco de Crédito, Mercado de Capitais e COSIF', frequencyInBanca: 'Alta', accuracyRate: 55, status: 'Ponto Cego' }
+          { id: 'top-bac-2', name: 'Derivativos, Risco de Crédito, Mercado de Capitais e COSIF', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -883,7 +883,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 28.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-bac-3', name: 'Autonomia do Banco Central (LC 179/21) e Infraestrutura de Pagamentos', frequencyInBanca: 'Alta', accuracyRate: 67, status: 'Instável' }
+          { id: 'top-bac-3', name: 'Autonomia do Banco Central (LC 179/21) e Infraestrutura de Pagamentos', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -909,7 +909,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 38.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-cgu-1', name: 'Lei Anticorrupção (Lei 12.846/13), Acordos de Leniência e Compliance Público', frequencyInBanca: 'Alta', accuracyRate: 56, status: 'Ponto Cego' }
+          { id: 'top-cgu-1', name: 'Lei Anticorrupção (Lei 12.846/13), Acordos de Leniência e Compliance Público', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -919,7 +919,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 34.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-cgu-2', name: 'Execução Orçamentária e Financeira, SIAFI e Demonstrações Contábeis (MCASP)', frequencyInBanca: 'Alta', accuracyRate: 60, status: 'Instável' }
+          { id: 'top-cgu-2', name: 'Execução Orçamentária e Financeira, SIAFI e Demonstrações Contábeis (MCASP)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -929,7 +929,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 28.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-cgu-3', name: 'Sindicância, PAD, Improbidade (Lei 14.230/21) e Licitações (Lei 14.133/21)', frequencyInBanca: 'Alta', accuracyRate: 65, status: 'Instável' }
+          { id: 'top-cgu-3', name: 'Sindicância, PAD, Improbidade (Lei 14.230/21) e Licitações (Lei 14.133/21)', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]
@@ -955,8 +955,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 36.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-trt-1', name: 'Teletrabalho (Lei 14.442/22), Jornada, Banco de Horas e Súmulas do TST', frequencyInBanca: 'Alta', accuracyRate: 58, status: 'Ponto Cego' },
-          { id: 'top-trt-2', name: 'Extinção do Contrato, Verbas Rescisórias e Dano Existencial', frequencyInBanca: 'Alta', accuracyRate: 64, status: 'Instável' }
+          { id: 'top-trt-1', name: 'Teletrabalho (Lei 14.442/22), Jornada, Banco de Horas e Súmulas do TST', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-trt-2', name: 'Extinção do Contrato, Verbas Rescisórias e Dano Existencial', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -966,8 +966,8 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 34.0,
         totalTopics: 2,
         topics: [
-          { id: 'top-trt-3', name: 'Recursos Trabalhistas (RO, RR, Agravos) e Depósito Recursal', frequencyInBanca: 'Alta', accuracyRate: 52, status: 'Ponto Cego' },
-          { id: 'top-trt-4', name: 'Audiência Trabalhista, Provas e Rito Sumaríssimo', frequencyInBanca: 'Alta', accuracyRate: 68, status: 'Instável' }
+          { id: 'top-trt-3', name: 'Recursos Trabalhistas (RO, RR, Agravos) e Depósito Recursal', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' },
+          { id: 'top-trt-4', name: 'Audiência Trabalhista, Provas e Rito Sumaríssimo', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       },
       {
@@ -977,7 +977,7 @@ export const INITIAL_EXAMS: ExamNotice[] = [
         relevancePercentage: 30.0,
         totalTopics: 1,
         topics: [
-          { id: 'top-trt-5', name: 'Competência da Justiça do Trabalho (Art. 114 CF) e Regime dos Servidores', frequencyInBanca: 'Alta', accuracyRate: 70, status: 'Instável' }
+          { id: 'top-trt-5', name: 'Competência da Justiça do Trabalho (Art. 114 CF) e Regime dos Servidores', frequencyInBanca: 'Alta', accuracyRate: 0, status: 'Não Estudado' }
         ]
       }
     ]

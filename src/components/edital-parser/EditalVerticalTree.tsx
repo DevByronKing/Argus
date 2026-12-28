@@ -120,7 +120,11 @@ export const EditalVerticalTree: React.FC<EditalVerticalTreeProps> = ({
                             <p className="text-[10px] text-slate-500 dark:text-slate-400">Proficiência</p>
                             <p
                               className={`text-xs font-bold ${
-                                topic.accuracyRate >= 70 ? 'text-emerald-500 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'
+                                topic.status === 'Não Estudado'
+                                  ? 'text-slate-500 dark:text-slate-400'
+                                  : topic.accuracyRate >= 70
+                                  ? 'text-emerald-500 dark:text-emerald-400'
+                                  : 'text-rose-500 dark:text-rose-400'
                               }`}
                             >
                               {topic.accuracyRate}%

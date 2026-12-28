@@ -22,27 +22,27 @@ import { analytics, CoreAnalyticsEvent, AnalyticsEventPayload } from '@/lib/anal
 
 export const RetentionFunnelDashboard: React.FC = () => {
   const [eventCounts, setEventCounts] = useState<Record<CoreAnalyticsEvent, number>>({
-    diagnosis_completed: 142,
-    mascot_strategy_interacted: 284,
-    daily_mission_completed: 419,
-    flashcard_srs_reviewed: 890,
-    paywall_checkout_started: 38,
-    subscription_activated: 19,
+    diagnosis_completed: 0,
+    mascot_strategy_interacted: 0,
+    daily_mission_completed: 0,
+    flashcard_srs_reviewed: 0,
+    paywall_checkout_started: 0,
+    subscription_activated: 0,
   });
 
   const [recentEvents, setRecentEvents] = useState<AnalyticsEventPayload[]>([]);
 
   useEffect(() => {
-    // Sincroniza com o serviço de analytics
+    // Sincroniza com o serviço de analytics sem acumular valores mockados
     const liveCounts = analytics.getCounts();
-    setEventCounts(prev => ({
-      diagnosis_completed: prev.diagnosis_completed + liveCounts.diagnosis_completed,
-      mascot_strategy_interacted: prev.mascot_strategy_interacted + liveCounts.mascot_strategy_interacted,
-      daily_mission_completed: prev.daily_mission_completed + liveCounts.daily_mission_completed,
-      flashcard_srs_reviewed: prev.flashcard_srs_reviewed + liveCounts.flashcard_srs_reviewed,
-      paywall_checkout_started: prev.paywall_checkout_started + liveCounts.paywall_checkout_started,
-      subscription_activated: prev.subscription_activated + liveCounts.subscription_activated,
-    }));
+    setEventCounts({
+      diagnosis_completed: liveCounts.diagnosis_completed || 0,
+      mascot_strategy_interacted: liveCounts.mascot_strategy_interacted || 0,
+      daily_mission_completed: liveCounts.daily_mission_completed || 0,
+      flashcard_srs_reviewed: liveCounts.flashcard_srs_reviewed || 0,
+      paywall_checkout_started: liveCounts.paywall_checkout_started || 0,
+      subscription_activated: liveCounts.subscription_activated || 0,
+    });
     setRecentEvents(analytics.getEvents().slice(0, 8));
 
     const unsubscribe = analytics.subscribe((newEvent) => {
@@ -61,56 +61,66 @@ export const RetentionFunnelDashboard: React.FC = () => {
     return unsubscribe;
   }, []);
 
+  const topCount = eventCounts.diagnosis_completed;
+  const computeStepPercent = (count: number, isFirst = false): string => {
+    if (count <= 0) return '0%';
+    if (isFirst) return '100%';
+    if (topCount > 0) {
+      return `${Math.min(100, Math.round((count / topCount) * 1000) / 10)}%`;
+    }
+    return '100%';
+  };
+
   const funnelSteps = [
     {
       id: 'diagnosis_completed',
       label: '1. Ativação Core (Aha Moment)',
       desc: 'Concluiu o diagnóstico e viu o Termômetro da Nota de Corte',
       count: eventCounts.diagnosis_completed,
-      percent: '100%',
+      percent: computeStepPercent(eventCounts.diagnosis_completed, true),
       color: 'from-cyan-500 to-blue-600',
       badgeColor: 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-500/30',
-      insight: 'Usuários que chegam ao termômetro têm 4.2x mais chance de retenção D7.',
+      insight: 'Usuários que chegam ao termômetro têm maior chance de retenção D7.',
     },
     {
       id: 'mascot_strategy_interacted',
       label: '2. Conexão Emocional & Mascote',
       desc: 'Interagiu com o Copiloto (Atena/Áquila/Fenrir/Apolo)',
       count: eventCounts.mascot_strategy_interacted,
-      percent: '84.2%',
+      percent: computeStepPercent(eventCounts.mascot_strategy_interacted),
       color: 'from-blue-600 to-cyan-500',
       badgeColor: 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/30',
-      insight: 'Acolhimento diário reduz a ansiedade de desistência pós-simulado em 68%.',
+      insight: 'Acolhimento diário reduz a ansiedade de desistência pós-simulado.',
     },
     {
       id: 'daily_mission_completed',
       label: '3. Loop de Hábito Diário (D1 -> D7)',
       desc: 'Completou metas do dia e acumulou pontos de XP',
       count: eventCounts.daily_mission_completed,
-      percent: '71.5%',
+      percent: computeStepPercent(eventCounts.daily_mission_completed),
       color: 'from-amber-500 to-orange-600',
       badgeColor: 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30',
-      insight: 'Completar 2 missões diárias garante que o aluno retorne no dia seguinte.',
+      insight: 'Completar missões diárias incentiva o retorno consistente no dia seguinte.',
     },
     {
       id: 'flashcard_srs_reviewed',
       label: '4. Retenção Cognitiva (SRS Anki)',
       desc: 'Revisou cards no algoritmo de repetição espaçada',
       count: eventCounts.flashcard_srs_reviewed,
-      percent: '58.9%',
+      percent: computeStepPercent(eventCounts.flashcard_srs_reviewed),
       color: 'from-emerald-500 to-teal-600',
       badgeColor: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30',
-      insight: 'Retenção da memória de 88.4% aos 21 dias conforme a curva de Ebbinghaus.',
+      insight: 'Revisão ativa espaçada baseada na curva de Ebbinghaus.',
     },
     {
       id: 'subscription_activated',
       label: '5. Conversão B2C (PRO & Elite)',
       desc: 'Assinatura paga ativada (R$ 69,90/mês ou R$ 497/ano)',
       count: eventCounts.subscription_activated,
-      percent: '13.4%',
+      percent: computeStepPercent(eventCounts.subscription_activated),
       color: 'from-rose-500 to-pink-600',
       badgeColor: 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30',
-      insight: 'Conversão acima da média do setor EdTech B2C (benchmark é 3% a 5%).',
+      insight: 'Aguardando eventos reais de assinatura para cálculo de conversão.',
     },
   ];
 
@@ -123,11 +133,11 @@ export const RetentionFunnelDashboard: React.FC = () => {
         <div className="glass-panel bg-white/70 dark:bg-dark-card/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 p-5 rounded-2xl relative overflow-hidden shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Cohort Retenção D7</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500" />
           </div>
           <div className="flex items-baseline space-x-2 mt-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white">68.4%</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">+14.2% vs EdTech B2C</span>
+            <span className="text-3xl font-black text-slate-900 dark:text-white">0%</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Sem coorte ativa</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Alunos ativos no 7º dia consecutivo</p>
         </div>
@@ -138,10 +148,10 @@ export const RetentionFunnelDashboard: React.FC = () => {
             <Sparkles className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
           </div>
           <div className="flex items-baseline space-x-2 mt-2">
-            <span className="text-3xl font-black text-indigo-600 dark:text-indigo-400">74.2%</span>
+            <span className="text-3xl font-black text-indigo-600 dark:text-indigo-400">0%</span>
             <span className="text-xs text-indigo-500 dark:text-indigo-300 font-bold">Meta &gt; 40%</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">"Ficaria muito desapontado sem o app"</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">&quot;Ficaria muito desapontado sem o app&quot;</p>
         </div>
 
         <div className="glass-panel bg-white/70 dark:bg-dark-card/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 p-5 rounded-2xl relative overflow-hidden shadow-sm">
@@ -150,10 +160,10 @@ export const RetentionFunnelDashboard: React.FC = () => {
             <Award className="w-4 h-4 text-amber-500 dark:text-amber-400" />
           </div>
           <div className="flex items-baseline space-x-2 mt-2">
-            <span className="text-3xl font-black text-amber-500 dark:text-amber-400">+68</span>
-            <span className="text-xs text-amber-500/80 dark:text-amber-300 font-bold">Zona de Excelência</span>
+            <span className="text-3xl font-black text-amber-500 dark:text-amber-400">0</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Aguardando avaliações</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Baseado em 86 avaliações de usuários</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Baseado em 0 avaliações de usuários</p>
         </div>
 
         <div className="glass-panel bg-white/70 dark:bg-dark-card/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 p-5 rounded-2xl relative overflow-hidden shadow-sm">
@@ -162,7 +172,7 @@ export const RetentionFunnelDashboard: React.FC = () => {
             <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
           </div>
           <div className="flex items-baseline space-x-2 mt-2">
-            <span className="text-3xl font-black text-cyan-600 dark:text-cyan-400">28 min</span>
+            <span className="text-3xl font-black text-cyan-600 dark:text-cyan-400">0 min</span>
             <span className="text-xs text-cyan-600/80 dark:text-cyan-300 font-bold">Mobile + Web</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Sessões de alta intensidade cognitiva</p>

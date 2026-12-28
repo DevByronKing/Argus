@@ -45,12 +45,12 @@ export const StudentAchievements: React.FC<StudentAchievementsProps> = ({
   const [selectedMascotId, setSelectedMascotId] = useState<MascotId>('coruja');
   const [isMascotSelectorOpen, setIsMascotSelectorOpen] = useState(false);
   
-  // Gamificação / XP e Nível
-  const [userXp, setUserXp] = useState(2450);
-  const [userLevel, setUserLevel] = useState(4);
-  const nextLevelXp = 3000;
-  const currentLevelBaseXp = 2000;
-  const xpProgressPercent = Math.round(((userXp - currentLevelBaseXp) / (nextLevelXp - currentLevelBaseXp)) * 100);
+  // Gamificação / XP e Nível (inicia zerado)
+  const [userXp, setUserXp] = useState(0);
+  const userLevel = Math.floor(userXp / 1000) + 1;
+  const currentLevelBaseXp = (userLevel - 1) * 1000;
+  const nextLevelXp = userLevel * 1000;
+  const xpProgressPercent = Math.min(100, Math.round(((userXp - currentLevelBaseXp) / 1000) * 100));
 
   // Missões Diárias
   const [missions, setMissions] = useState<DailyMission[]>(INITIAL_DAILY_MISSIONS);
@@ -278,11 +278,17 @@ export const StudentAchievements: React.FC<StudentAchievementsProps> = ({
               </div>
 
               <span className={`px-3 py-1 rounded-full text-xs font-extrabold border shadow-sm ${
-                isAboveCutoff 
+                metrics.totalAnswered === 0
+                  ? 'bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                  : isAboveCutoff 
                   ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40' 
                   : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-500/40'
               }`}>
-                {isAboveCutoff ? '✓ ZONA DE CLASSIFICAÇÃO' : '⚡ DISPUTANDO CADASTRO'}
+                {metrics.totalAnswered === 0
+                  ? '⏳ INICIANDO'
+                  : isAboveCutoff
+                  ? '✓ ZONA DE CLASSIFICAÇÃO'
+                  : '⚡ DISPUTANDO CADASTRO'}
               </span>
             </div>
 
@@ -325,13 +331,17 @@ export const StudentAchievements: React.FC<StudentAchievementsProps> = ({
             {/* Diagnóstico em Linguagem Humana */}
             <div className="mt-6 p-4 rounded-2xl bg-slate-100 dark:bg-dark-surface/60 border border-slate-200 dark:border-white/5">
               <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                {isAboveCutoff ? (
+                {metrics.totalAnswered === 0 ? (
+                  <span>
+                    Resolva sua primeira bateria de questões na Arena para calcular seu índice preditivo e mapear seus pontos cegos reais.
+                  </span>
+                ) : isAboveCutoff ? (
                   <span>
                     🎉 <strong>Excelente momento!</strong> Seu índice preditivo superou a nota de corte histórica para o {selectedExam.institution}. Mantenha a constância e o treino das discursivas para consolidar sua vaga imediata.
                   </span>
                 ) : (
                   <span>
-                    🎯 <strong>Faltam apenas {distanceToCutoff} pontos percentuais</strong> para você cruzar a nota de corte para as vagas imediatas. O segredo não é estudar mais horas, mas focar nos <strong>2 tópicos com status Ponto Cego</strong> de maior peso do edital.
+                    🎯 <strong>Faltam apenas {distanceToCutoff} pontos percentuais</strong> para você cruzar a nota de corte para as vagas imediatas. O segredo não é estudar mais horas, mas focar nos tópicos de menor desempenho e maior peso do edital.
                   </span>
                 )}
               </p>

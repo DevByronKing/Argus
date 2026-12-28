@@ -304,16 +304,29 @@ export function ArgusApp() {
   // Load from LocalStorage if available
   useEffect(() => {
     try {
-      // Limpeza automática única de mocks legados (zera erros, flashcards e métricas falsas)
-      if (!localStorage.getItem('argus_clean_slate_v4')) {
-        localStorage.removeItem('argus_metrics');
-        localStorage.removeItem('aprovalens_metrics');
-        localStorage.removeItem('argus_mistakes');
-        localStorage.removeItem('aprovalens_mistakes');
-        localStorage.removeItem('argus_flashcards');
-        localStorage.removeItem('argus_achievements');
-        localStorage.removeItem('argus_daily_missions');
-        localStorage.setItem('argus_clean_slate_v4', 'true');
+      // Limpeza automática única de mocks e caches legados (zera métricas, erros, flashcards, progressão e analytics)
+      if (!localStorage.getItem('argus_clean_slate_v5')) {
+        const keysToReset = [
+          'argus_metrics',
+          'aprovalens_metrics',
+          'argus_mistakes',
+          'aprovalens_mistakes',
+          'argus_flashcards',
+          'argus_achievements',
+          'argus_daily_missions',
+          'argus_tactical_progression_v1',
+          'argus-study-storage',
+          'learning_ai_analytics_events',
+          'argus_referrals_count',
+          'learning_ai_subscription_detail',
+          'argus_subscription_detail',
+          'argus_ai_feedback_votes',
+          'aprovalens_ai_feedback_votes',
+          'learning_ai_sean_ellis_survey_completed',
+          'learning_ai_sean_ellis_survey_result',
+        ];
+        keysToReset.forEach((k) => localStorage.removeItem(k));
+        localStorage.setItem('argus_clean_slate_v5', 'true');
       }
 
       // Segurança: nunca confia em argus_plan editável no localStorage para liberar HardPaywallGate.
@@ -981,10 +994,15 @@ export function ArgusApp() {
                     : idx === 0;
                   if (!topicMatches) return top;
 
-                  const baseRate = top.accuracyRate ?? 50;
-                  const nextRate = attempt.isCorrect
+                  const isFirstAttempt = top.status === 'Não Estudado' || top.accuracyRate === undefined;
+                  const baseRate = top.accuracyRate ?? 0;
+                  const nextRate = isFirstAttempt
+                    ? attempt.isCorrect
+                      ? 100
+                      : 0
+                    : attempt.isCorrect
                     ? Math.min(100, baseRate + 5)
-                    : Math.max(10, baseRate - 8);
+                    : Math.max(0, baseRate - 8);
                   const nextStatus =
                     nextRate >= 75 ? 'Dominado' : nextRate < 50 ? 'Ponto Cego' : 'Instável';
                   return {
