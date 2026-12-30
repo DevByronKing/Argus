@@ -377,8 +377,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div
                           className={`w-80 rounded-2xl border p-2.5 z-50 ${
                             isLight
-                              ? 'bg-white/98 backdrop-blur-xl border-slate-200/90 text-slate-900 shadow-xl shadow-slate-300/60'
-                              : 'bg-[#0c1322]/98 backdrop-blur-xl border-slate-700/90 text-white shadow-2xl shadow-black/90'
+                              ? 'bg-white backdrop-blur-xl border-slate-200 text-slate-900 shadow-xl shadow-slate-300/60'
+                              : 'bg-[#0c1322] backdrop-blur-xl border-slate-700 text-white shadow-2xl shadow-black/90'
                           }`}
                         >
                             <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-white/10 mb-1.5">
