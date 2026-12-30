@@ -1159,3 +1159,8 @@ html.dark .argus-modal-backdrop {
   outline-offset: 2px;
 }
 
+/* Aba Início: seções abaixo da dobra só renderizam quando se aproximam do viewport (PRD-home-inicio AC-14) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}

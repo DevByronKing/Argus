@@ -167,6 +167,21 @@ export function ArgusApp() {
   const [isSeanEllisSurveyOpen, setIsSeanEllisSurveyOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Aba Início: painel "Hoje" para aluno logado (spec: specs/PRD-home-inicio.md)
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const authName = useAuthStore((s) => s.user?.name);
+  const [hasHydrated, setHasHydrated] = useState(false);
+  const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
+  useEffect(() => {
+    if (isOnboardingTerminalOpen) return;
+    try {
+      setIsOnboardingCompleted(Boolean(localStorage.getItem(ONBOARDING_COMPLETED_KEY)));
+    } catch {}
+  }, [isOnboardingTerminalOpen]);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
@@ -1194,6 +1209,25 @@ export function ArgusApp() {
             onOpenPsychometrics={() => handleNavigateWithHistory('psychometrics')}
             onNavigateTab={(tab) => handleNavigateWithHistory(tab)}
             onOpenFlashChallenge={() => setIsFlashChallengeOpen(true)}
+            homePanel={
+              hasHydrated && isAuthenticated
+                ? {
+                    profile: studentProfile,
+                    authName,
+                    metrics,
+                    flashcards,
+                    mistakes,
+                    onboardingCompleted: isOnboardingCompleted,
+                    exam: selectedExam
+                      ? { title: selectedExam.title, banca: selectedExam.banca, daysRemaining: selectedExam.daysRemaining }
+                      : null,
+                    plan,
+                    onNavigateTab: (tab) => handleNavigateWithHistory(tab),
+                    onOpenOnboarding: () => setIsOnboardingTerminalOpen(true),
+                    onOpenPricing: handleOpenPricing,
+                  }
+                : null
+            }
           />
         )}
 
