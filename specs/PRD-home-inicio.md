@@ -13,7 +13,7 @@
 
 | Público | Render |
 | :--- | :--- |
-| Visitante (`isAuthenticated = false`) | Hero (SSR) → Módulos → Lead Magnet → Metodologia → Features → Psicometria → Planos → Footer (seções abaixo da dobra via `next/dynamic` + `content-visibility`). |
+| Visitante (`isAuthenticated = false`) | Hero (SSR) → Módulos → Lead Magnet → Metodologia → Psicometria → Planos → Footer (6 seções abaixo da dobra via `next/dynamic` + `content-visibility`). |
 | Aluno logado (`isAuthenticated = true`, após hidratação) | `HomeTodayPanel` ("Hoje") → Módulos → Planos (somente `plan = aspirante`) → Footer. |
 
 ## 3. Critérios de Aceite
@@ -35,7 +35,7 @@
 - **AC-12** Light/Dark via classes `dark:` + tokens; mobile 360px sem overflow horizontal.
 
 ### 3.3 Performance
-- **AC-13** As 7 seções abaixo da dobra são carregadas via `next/dynamic` (chunks separados); `HomeTodayPanel` (~3KB) é importado diretamente para renderização instantânea pós-hidratação sem roundtrip de chunk assíncrono.
+- **AC-13** As 6 seções abaixo da dobra são carregadas via `next/dynamic` (chunks separados); `HomeTodayPanel` (~3KB) é importado diretamente para renderização instantânea pós-hidratação sem roundtrip de chunk assíncrono.
 - **AC-14** Seções abaixo da dobra usam `content-visibility: auto` com `contain-intrinsic-size`.
 
 ## 4. Fora de Escopo

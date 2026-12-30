@@ -47,6 +47,7 @@ export async function performFullSignOut(): Promise<void> {
   }
 
   if (typeof window !== 'undefined') {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/');
   }
 }

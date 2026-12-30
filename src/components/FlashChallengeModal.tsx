@@ -311,7 +311,7 @@ export const FlashChallengeModal: React.FC<FlashChallengeModalProps> = ({
                         <span className="text-xs font-black text-slate-900 dark:text-white truncate">
                           {item.title}
                         </span>
-                        <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300 shrink-0">
+                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300 shrink-0">
                           {item.banca}
                         </span>
                       </div>

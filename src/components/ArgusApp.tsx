@@ -200,9 +200,6 @@ export function ArgusApp() {
   const [isInactivityBannerForceOpen, setIsInactivityBannerForceOpen] = useState(false);
 
   const [dailyAiCount, setDailyAiCount] = useState<number>(0);
-  // Navigation Style Mode: 'sidebar' (Opção 1) | 'megamenu' (Opção 2) | 'dock' (Opção 3)
-  const [navMode, setNavMode] = useState<'sidebar' | 'megamenu' | 'dock'>('dock');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // O dock flutuante é ocultado quando qualquer overlay/gaveta/modal estiver ativo
   const isAnyOverlayOpen = Boolean(
@@ -217,7 +214,7 @@ export function ArgusApp() {
     isReferralModalOpen
   );
 
-  const [isSplashDone, setIsSplashDone] = useState(false);
+  const [isSplashDone, setIsSplashDone] = useState(true);
   const [hasLgpdConsent, setHasLgpdConsent] = useState(false);
   const lazyQuestionsRef = useRef<Question[] | null>(null);
 
@@ -433,10 +430,6 @@ export function ArgusApp() {
         document.body.classList.add(savedTheme);
       }
 
-      // Carregar preferência de estilo de navegação (Padrão: Dock Flutuante)
-      const savedNavMode = (localStorage.getItem('learning_ai_nav_mode') as 'sidebar' | 'megamenu' | 'dock') || 'dock';
-      setNavMode(savedNavMode);
-
       // Captura de parâmetros de URL originados de Landing Pages de SEO (?edital=...&tab=...)
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
@@ -581,15 +574,6 @@ export function ArgusApp() {
       };
     } catch {}
   }, [setActiveTab, setTabHistory]);
-
-  const handleSetNavMode = (mode: 'sidebar' | 'megamenu' | 'dock') => {
-    setNavMode(mode);
-    try {
-      localStorage.setItem('learning_ai_nav_mode', mode);
-    } catch {}
-    const label = mode === 'sidebar' ? 'Sidebar Lateral (Opção 1)' : mode === 'megamenu' ? 'Mega-Menu Topo (Opção 2)' : 'Dock Flutuante (Opção 3)';
-    showToast(`Estilo alterado para: ${label}`);
-  };
 
   const applyThemeClasses = (t: 'dark' | 'light') => {
     document.documentElement.classList.remove('light', 'dark');
@@ -1396,6 +1380,7 @@ export function ArgusApp() {
               if (subj) showToast(`Atacando vulnerabilidade na Arena: ${subj}`);
             }}
             onNavigateTab={(tab) => handleNavigateWithHistory(tab)}
+            isServerVerifiedAdmin={isServerVerifiedAdmin}
           />
         )}
 

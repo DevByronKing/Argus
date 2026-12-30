@@ -25,9 +25,6 @@ const LandingLeadMagnet = dynamic(() => import('./landing/LandingLeadMagnet').th
 const LandingMethodology = dynamic(() => import('./landing/LandingMethodology').then((m) => m.LandingMethodology), {
   loading: sectionFallback(500),
 });
-const LandingFeatures = dynamic(() => import('./landing/LandingFeatures').then((m) => m.LandingFeatures), {
-  loading: sectionFallback(600),
-});
 const LandingPsychometrics = dynamic(() => import('./landing/LandingPsychometrics').then((m) => m.LandingPsychometrics), {
   loading: sectionFallback(600),
 });
@@ -115,10 +112,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       <Deferred intrinsic={500}>
         <LandingMethodology />
-      </Deferred>
-
-      <Deferred intrinsic={600}>
-        <LandingFeatures onStartEdital={onStartEdital} onStartDiscursivas={onStartDiscursivas} />
       </Deferred>
 
       <Deferred intrinsic={600}>

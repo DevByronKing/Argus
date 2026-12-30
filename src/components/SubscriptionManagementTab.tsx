@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   CreditCard, 
   CheckCircle2, 
@@ -54,12 +54,28 @@ export const SubscriptionManagementTab: React.FC<SubscriptionManagementTabProps>
     };
   });
 
+  useEffect(() => {
+    setSubscription((prev) => ({
+      ...prev,
+      planId: currentPlan,
+      status: currentPlan === 'aspirante' ? 'cancelada' : prev.status === 'trial_ativo' ? 'trial_ativo' : 'ativa',
+      currentPeriodEnd:
+        currentPlan === 'aspirante'
+          ? 'Sem assinatura ativa'
+          : prev.currentPeriodEnd === 'Sem assinatura ativa'
+          ? 'Aguardando confirmação'
+          : prev.currentPeriodEnd,
+    }));
+  }, [currentPlan]);
+
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
 
   const planTitle = 
     currentPlan === 'black' ? 'Plano BLACK VITALÍCIO (Até a Posse)' :
     currentPlan === 'elite' ? 'Plano ELITE VIP (Argus Neural • Gemini 4 Hydrogen)' :
-    currentPlan === 'pro' ? 'Plano Gabarito PRO (Gemini 3.8 Flash)' : 'Passe Até a Prova (1 Edital Exclusivo)';
+    currentPlan === 'pro' ? 'Plano Gabarito PRO (Gemini 3.8 Flash)' :
+    currentPlan === 'lancamento' ? 'Passe Edital Único (1 Concurso • Até 180 dias)' :
+    'Conta Gratuita (Sem assinatura ativa)';
 
   const handleToggleAutoRenew = () => {
     const nextVal = !subscription.autoRenew;
@@ -112,17 +128,13 @@ Este comprovante é válido como recibo de prestação de serviços.
 
     try {
       localStorage.setItem('learning_ai_subscription_detail', JSON.stringify(updated));
-      // Atualizar cookie de acesso
-      document.cookie = `learning_ai_user_access=${encodeURIComponent(JSON.stringify({
-        status: 'cancelada',
-        isPayingOrCommitted: false,
-        canceledAt: new Date().toISOString()
-      }))}; Path=/; Max-Age=3600; SameSite=Lax`;
     } catch {}
 
     setIsCancelModalOpen(false);
     showToast(`Assinatura cancelada com sucesso. Agradecemos pelo feedback sobre o módulo ${feedback.failedModule}.`);
   };
+
+  const isFreeAccount = currentPlan === 'aspirante';
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fadeIn">
@@ -133,25 +145,31 @@ Este comprovante é válido como recibo de prestação de serviços.
           <div>
             <div className="flex items-center gap-3">
               <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${
-                subscription.status === 'ativa'
+                isFreeAccount
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700'
+                  : subscription.status === 'ativa'
                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                   : subscription.status === 'trial_ativo'
                   ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
                   : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
               }`}>
                 <span className={`w-2 h-2 rounded-full ${
+                  isFreeAccount ? 'bg-slate-400' :
                   subscription.status === 'ativa' ? 'bg-emerald-500 animate-pulse' :
                   subscription.status === 'trial_ativo' ? 'bg-blue-500 animate-pulse' :
                   'bg-rose-500'
                 }`} />
-                {subscription.status === 'ativa' ? 'Assinatura Ativa' :
+                {isFreeAccount ? 'Sem Assinatura Ativa' :
+                 subscription.status === 'ativa' ? 'Assinatura Ativa' :
                  subscription.status === 'trial_ativo' ? 'Trial com Cartão Ativo (7 Dias)' :
                  'Cancelada (Acesso até o fim do ciclo)'}
               </span>
 
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                Ciclo {subscription.billingCycle}
-              </span>
+              {!isFreeAccount && (
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  Ciclo {subscription.billingCycle}
+                </span>
+              )}
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2 flex items-center gap-2">
@@ -165,7 +183,9 @@ Este comprovante é válido como recibo de prestação de serviços.
               {planTitle}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {currentPlan === 'black' && subscription.billingCycle === 'vitalicio' ? (
+              {isFreeAccount ? (
+                <span>Escolha um plano para liberar todos os módulos.</span>
+              ) : currentPlan === 'black' && subscription.billingCycle === 'vitalicio' ? (
                 <span>Acesso Vitalício Permanente • Válido até a posse oficial</span>
               ) : (
                 <>Próxima renovação em: <strong>{subscription.currentPeriodEnd}</strong> via {subscription.paymentMethodDesc}</>

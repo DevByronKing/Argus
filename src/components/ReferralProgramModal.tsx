@@ -256,7 +256,7 @@ export const ReferralProgramModal: React.FC<ReferralProgramModalProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">{tier.title}</h4>
-                        <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
                           {tier.required} {tier.required === 1 ? 'amigo' : 'amigos'}
                         </span>
                       </div>

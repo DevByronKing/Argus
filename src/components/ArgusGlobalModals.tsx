@@ -16,7 +16,6 @@ import { DIAGNOSTIC_TASTING_STORAGE_KEY } from '@/lib/autoCognitivePipeline';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { FloatingContactSupport } from '@/components/FloatingContactSupport';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
-import { SplashScreen } from '@/components/SplashScreen';
 import { GoogleAdSense } from '@/components/GoogleAdSense';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getSyncUserId } from '@/lib/authIdentity';
@@ -308,8 +307,6 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
         }}
       />
 
-      {!isSplashDone && <SplashScreen onFinish={handleSplashFinish} />}
-
       <CookieConsentBanner
         canShow={isSplashDone && !hasLgpdConsent}
         onConsentGiven={handleLgpdConsentGiven}
@@ -319,7 +316,7 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
 
       <ScrollToTop />
 
-      {isSplashDone && hasLgpdConsent && !isOnboardingTerminalOpen && (
+      {activeTab !== 'landing' && !isCopilotOpen && isSplashDone && hasLgpdConsent && !isOnboardingTerminalOpen && (
         <FloatingContactSupport
           currentTab={activeTab}
           targetExam={selectedExam?.title || studentProfile?.targetExamTitle || 'Concurso Público'}
@@ -356,7 +353,7 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
       />
 
       {typeof window !== 'undefined' && window.location.search.includes('dev=1') && (
-        <div className="fixed top-20 right-4 sm:top-22 sm:right-6 z-[60] flex items-center gap-2">
+        <div className="fixed top-20 right-4 sm:top-20 sm:right-6 z-[60] flex items-center gap-2">
           <button
             onClick={() => setIsOnboardingTerminalOpen(true)}
             className="group relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white font-black text-xs tracking-wide shadow-xl shadow-blue-500/30 border border-white/20 transition-all transform hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
@@ -368,7 +365,7 @@ export const ArgusGlobalModals: React.FC<ArgusGlobalModalsProps> = ({
             </span>
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>Testar Onboarding</span>
-            <span className="px-1.5 py-0.2 rounded bg-white/20 text-[9px] font-mono font-bold uppercase tracking-wider">
+            <span className="px-1.5 py-0.5 rounded bg-white/20 text-[9px] font-mono font-bold uppercase tracking-wider">
               DEV
             </span>
           </button>

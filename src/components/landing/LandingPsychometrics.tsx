@@ -104,38 +104,36 @@ export const LandingPsychometrics: React.FC<LandingPsychometricsProps> = ({
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-3 text-xs font-bold text-slate-200 justify-center sm:justify-start">
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 shadow-sm">
-              <span>🔬</span> <strong className="text-cyan-300">18.400+</strong> Itens Classificados
+              <span>🔬</span> <strong className="text-cyan-300">2.600+</strong> Questões Auditadas
             </span>
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 shadow-sm">
               <span>⚡</span> <strong className="text-amber-300">8</strong> Tipos Decodificados
             </span>
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 shadow-sm">
-              <span>🛡️</span> <strong className="text-emerald-300">-34%</strong> Erros por Desatenção
+              <span>🛡️</span> <strong className="text-emerald-300">4</strong> Bancas Mapeadas
             </span>
           </div>
         </div>
 
-        {/* Live Visual Preview & CTA on the right */}
+        {/* Visual Summary & CTA on the right */}
         <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-4 shrink-0 w-full sm:w-auto relative z-10">
-          <div className="w-full sm:w-72 p-4 rounded-2xl bg-white/[0.08] backdrop-blur-md border border-cyan-400/30 text-xs space-y-2.5 shadow-xl">
+          <div className="w-full sm:w-72 p-4 rounded-2xl bg-white/[0.08] backdrop-blur-md border border-cyan-400/30 text-xs space-y-3 shadow-xl">
             <div className="flex items-center justify-between text-[11px] font-mono font-bold text-cyan-300">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                MODELO TRI 3PL
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                MODELO TRI
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-bold">CALIBRADO</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 font-bold">8 ARQUÉTIPOS</span>
             </div>
-            <div className="flex items-baseline justify-between pt-1">
-              <span className="text-slate-300 text-xs font-medium">Score Psicométrico:</span>
-              <span className="text-xl font-black text-white font-mono">842.5 <span className="text-[11px] text-cyan-300 font-normal">pts</span></span>
+            <div className="space-y-1.5 pt-1 border-t border-white/10">
+              <span className="text-slate-300 text-[11px] font-medium block">Bancas decodificadas:</span>
+              <p className="text-sm font-black text-white tracking-tight">
+                Cebraspe • FGV • FCC • Vunesp
+              </p>
             </div>
-            <div className="w-full h-2 bg-black/40 rounded-full overflow-hidden border border-white/10">
-              <div className="h-full bg-gradient-to-r from-cyan-400 to-indigo-400 rounded-full w-[88%]" />
-            </div>
-            <div className="text-[11px] text-slate-300 flex justify-between pt-0.5">
-              <span>Distratores Decodificados</span>
-              <span className="font-bold text-emerald-400">100% Imunizado</span>
-            </div>
+            <p className="text-[11px] text-slate-300 leading-relaxed">
+              Cada erro classificado na raiz com antídoto específico e revisão espaçada.
+            </p>
           </div>
 
           <button

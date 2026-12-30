@@ -67,8 +67,6 @@ interface NavbarProps {
   onOpenSettings?: () => void;
   onOpenFlashChallenge?: () => void;
   onOpenReferral?: () => void;
-  navMode?: 'sidebar' | 'megamenu' | 'dock';
-  setNavMode?: (mode: 'sidebar' | 'megamenu' | 'dock') => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -91,8 +89,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSettings,
   onOpenFlashChallenge,
   onOpenReferral,
-  navMode = 'dock',
-  setNavMode,
 }) => {
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -347,7 +343,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span>{pillar.name}</span>
 
                         {isPillarActive && activeTabInfo && (
-                          <span className="hidden xl:inline-block text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-white/20 text-white">
+                          <span className="hidden xl:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/20 text-white">
                             {activeTabInfo.shortLabel}
                           </span>
                         )}
@@ -381,8 +377,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div
                           className={`w-80 rounded-2xl border p-2.5 z-50 ${
                             isLight
-                              ? 'bg-white/98 backdrop-blur-xl border-slate-200/90 text-slate-900 shadow-xl shadow-slate-300/60'
-                              : 'bg-[#0c1322]/98 backdrop-blur-xl border-slate-700/90 text-white shadow-2xl shadow-black/90'
+                              ? 'bg-white backdrop-blur-xl border-slate-200 text-slate-900 shadow-xl shadow-slate-300/60'
+                              : 'bg-[#0c1322] backdrop-blur-xl border-slate-700 text-white shadow-2xl shadow-black/90'
                           }`}
                         >
                             <div className="px-2.5 py-1.5 border-b border-slate-100 dark:border-white/10 mb-1.5">
@@ -429,7 +425,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                         <span className="text-xs font-bold truncate">{subItem.label}</span>
                                         <div className="flex items-center gap-1 shrink-0">
                                           {subItem.badge && (
-                                            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-rose-500 text-white">
+                                            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">
                                               {subItem.badge}
                                             </span>
                                           )}
@@ -483,7 +479,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={onOpenCopilot}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       isLight
-                        ? 'text-indigo-700 hover:bg-white hover:shadow-2xs'
+                        ? 'text-indigo-700 hover:bg-white hover:shadow-sm'
                         : 'text-cyan-300 hover:bg-white/10'
                     }`}
                     title="Abrir Tutor IA / Copiloto para tirar dúvidas de qualquer matéria"
@@ -493,21 +489,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="hidden xl:inline whitespace-nowrap">Tutor IA</span>
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-focus-selector'))}
-                  className={`hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    isLight
-                      ? 'text-slate-600 hover:text-slate-950 hover:bg-white hover:shadow-2xs'
-                      : 'text-slate-300 hover:text-white hover:bg-white/10'
-                  }`}
-                  title="Escolher suas matérias em foco e ativar Modo Foco"
-                  aria-label="Escolher Meus Focos de Estudo"
-                >
-                  <Crosshair className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span className="hidden 2xl:inline">Focos</span>
-                </button>
 
                 <div
                   className={`hidden sm:flex lg:hidden xl:flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold select-none ${
@@ -532,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={onToggleTheme}
                     className={`w-7 h-7 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer ${
                       isLight
-                        ? 'text-slate-600 hover:text-slate-950 hover:bg-white hover:shadow-2xs'
+                        ? 'text-slate-600 hover:text-slate-950 hover:bg-white hover:shadow-sm'
                         : 'text-amber-300 hover:bg-white/10'
                     }`}
                     title={isLight ? 'Alternar para Modo Escuro' : 'Alternar para Modo Claro'}
@@ -548,7 +529,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div
                   className={`flex items-center rounded-full border p-0.5 transition-all ${
                     isLight
-                      ? 'bg-white border-slate-200/90 shadow-2xs'
+                      ? 'bg-white border-slate-200/90 shadow-sm'
                       : 'bg-slate-900/85 border-white/10'
                   }`}
                 >
@@ -847,7 +828,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <ItemIcon className="w-3.5 h-3.5 shrink-0" />
                       <span>{item.label}</span>
                       {item.badge && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                        <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
                           {item.badge}
                         </span>
                       )}

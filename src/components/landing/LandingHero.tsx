@@ -101,16 +101,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </span>
                   <span className="text-slate-300 dark:text-slate-700">•</span>
                   <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    Bancas 2026
+                    Bancas 2027
                   </span>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-indigo-600 to-emerald-500 shrink-0" />
-                <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 tracking-tight leading-snug">
-                  Ecossistema de IA Aplicada a Estudos de Concursos Públicos e Exame de Ordem do Brasil
-                </p>
               </div>
             </div>
 
@@ -203,24 +196,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> Garantia 7 Dias (CDC)
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> Gabaritos &amp; TRI 2026
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> Gabaritos &amp; TRI 2027
               </span>
-            </div>
-
-            {/* Faixa Útil de Cobertura das Bancas & OAB */}
-            <div className="pt-2.5 flex items-center gap-3 border-t border-slate-200/80 dark:border-slate-800/80">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25 ring-1 ring-indigo-500/30">
-                <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-snug">
-                <strong className="text-slate-900 dark:text-slate-200 font-bold">
-                  Bancas &amp; OAB Mapeadas:
-                </strong>{' '}
-                Calibração psicométrica ativa contra pegadinhas para{' '}
-                <strong className="text-indigo-600 dark:text-indigo-400 font-bold">
-                  FGV, Cebraspe, FCC, Vunesp e Exame de Ordem
-                </strong>.
-              </p>
             </div>
 
           </div>

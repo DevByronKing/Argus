@@ -6,7 +6,6 @@ import {
   Clock,
   ChevronRight,
   ArrowLeft,
-  Home,
   Check,
   Sparkles,
   X,
@@ -223,22 +222,11 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
                 <button
                   type="button"
                   onClick={handleBackClick}
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-sm"
                   title="Voltar para a tela anterior"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                   <span>Voltar</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleHomeClick}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-bold text-xs transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
-                  title="Voltar para a Página Inicial"
-                  aria-label="Início"
-                >
-                  <Home className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
-                  <span className="hidden sm:inline">Início</span>
                 </button>
               </div>
 
@@ -281,7 +269,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFocusModalOpen(true)}
-                className="flex-1 md:flex-none inline-flex items-center justify-between md:justify-start gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition-all cursor-pointer min-w-0 shadow-2xs active:scale-95"
+                className="flex-1 md:flex-none inline-flex items-center justify-between md:justify-start gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition-all cursor-pointer min-w-0 shadow-sm active:scale-95"
                 title="Clique para escolher uma ou mais matérias em foco a qualquer momento"
               >
                 <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -299,7 +287,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
               <button
                 type="button"
                 onClick={toggleDistractionFree}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] sm:min-h-0 rounded-xl border text-xs font-extrabold transition-all cursor-pointer shrink-0 shadow-sm active:scale-95 ${
                   isDistractionFreeMode
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-white/10'
@@ -320,30 +308,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
                 )}
               </button>
 
-              {/* Concurso Ativo (Desktop) */}
-              <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 min-w-0 shrink-0">
-                <Target className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                <span
-                  className="font-black text-slate-900 dark:text-slate-100 text-xs truncate max-w-[160px]"
-                  title={selectedExam.title}
-                >
-                  {selectedExam.title}
-                </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-cyan-300 shrink-0">
-                  {selectedExam.banca}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 text-[11px] pl-1 shrink-0 ${
-                    isUrgent
-                      ? 'text-amber-700 dark:text-amber-300 font-bold'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  <Clock className="w-3 h-3 text-amber-500" />
-                  <span>{days}d</span>
-                </span>
-              </div>
-
+              {/* Concurso Ativo (Desktop — botão único clicável) */}
               <button
                 type="button"
                 onClick={() => {
@@ -353,11 +318,27 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
                     onNavigateTab('edital');
                   }
                 }}
-                className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/20 dark:hover:bg-indigo-500/30 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-500/30 text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap shrink-0"
-                title="Trocar de concurso ou enviar novo edital em PDF"
+                className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/80 hover:bg-indigo-50 dark:bg-white/5 dark:hover:bg-indigo-500/20 border border-slate-200/80 hover:border-indigo-300 dark:border-white/10 dark:hover:border-indigo-500/40 min-w-0 shrink-0 transition-all cursor-pointer shadow-sm active:scale-95"
+                title={`Concurso ativo: ${selectedExam.title} (${selectedExam.banca}). Clique para trocar ou enviar edital.`}
               >
-                <span>Trocar Concurso</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <Target className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <span className="font-black text-slate-900 dark:text-slate-100 text-xs truncate max-w-[180px]">
+                  {selectedExam.title}
+                </span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-cyan-300 shrink-0">
+                  {selectedExam.banca}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] pl-0.5 shrink-0 ${
+                    isUrgent
+                      ? 'text-amber-700 dark:text-amber-300 font-bold'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  <Clock className="w-3 h-3 text-amber-500" />
+                  <span>{days}d</span>
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
               </button>
             </div>
 
@@ -467,7 +448,7 @@ export const GlobalExamContextBar: React.FC<GlobalExamContextBarProps> = ({
                     onClick={() => toggleFocusSubject(item.name)}
                     className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
                       isChecked
-                        ? 'bg-blue-50/90 dark:bg-blue-500/20 border-blue-500 ring-1 ring-blue-500/30 shadow-2xs'
+                        ? 'bg-blue-50/90 dark:bg-blue-500/20 border-blue-500 ring-1 ring-blue-500/30 shadow-sm'
                         : 'bg-white dark:bg-slate-900/70 hover:bg-slate-50 dark:hover:bg-white/5 border-slate-200 dark:border-white/10'
                     }`}
                   >
