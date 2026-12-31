@@ -67,6 +67,12 @@ describe('agent-core — CORS allowlist estrita (AC-2)', () => {
 
     const capCors = resolveAgentCorsHeaders('capacitor://localhost');
     expect(capCors['Access-Control-Allow-Origin']).toBe('capacitor://localhost');
+
+    const expoCors = resolveAgentCorsHeaders('http://localhost:8081');
+    expect(expoCors['Access-Control-Allow-Origin']).toBe('http://localhost:8081');
+
+    const expoLegacyCors = resolveAgentCorsHeaders('http://localhost:19006');
+    expect(expoLegacyCors['Access-Control-Allow-Origin']).toBe('http://localhost:19006');
   });
 
   it('rejeita origens não autorizadas omitindo Access-Control-Allow-Origin', () => {
