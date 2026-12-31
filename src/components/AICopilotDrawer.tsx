@@ -1,19 +1,14 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { 
-  BrainCircuit, 
-  X, 
-  Send, 
-  Sparkles, 
-  Flame, 
-  Target, 
-  Zap, 
-  Compass, 
-  BookOpen, 
-  HelpCircle, 
-  Lightbulb, 
-  CheckCircle2, 
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  X,
+  Flame,
+  Target,
+  Zap,
+  Compass,
+  Lightbulb,
+  CheckCircle2,
   ArrowRight,
   MessageSquare,
   FileText,
@@ -22,11 +17,13 @@ import {
   Volume2,
   VolumeX,
   Minus,
-  Maximize2
+  Maximize2,
 } from 'lucide-react';
-import { UserMetrics, ExamNotice, MicroSummary, CopilotMessage, StudentProfile } from '@/lib/types';
+import { UserMetrics, ExamNotice, MicroSummary, StudentProfile } from '@/lib/types';
 import { INITIAL_MICRO_SUMMARIES } from '@/lib/mockData';
 import { GUARDIAN_ANIMALS } from '@/lib/guardianAnimals';
+import { useAuthStore } from '@/store/useAuthStore';
+import { AgentChatView, useAgentChat } from '@/modules/agent-ui';
 
 interface AICopilotDrawerProps {
   isOpen: boolean;
@@ -62,19 +59,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
   const copilotTitle = guardian.title;
   const copilotEmoji = guardian.emoji;
   
-  // Chat state
-  const [messages, setMessages] = useState<CopilotMessage[]>([
-    {
-      id: 'msg-welcome',
-      sender: 'assistant',
-      text: `**Tutor Jurídico Argus Ativo (${selectedExam?.banca || 'Cebraspe'})**\n\nEstou calibrado para o edital **${selectedExam?.title || 'Concurso Público'}**. Pergunte qualquer prazo, artigo de lei, súmula do STF/STJ ou diferença cobrada em prova para receber:\n• **Resposta Direta**\n• **Base Legal / Jurisprudência**\n• **Pegadinha da Banca ${selectedExam?.banca || 'Cebraspe'}**`,
-      timestamp: 'Agora'
-    }
-  ]);
-  const [inputQuery, setInputQuery] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-
-  // Audio playback state
+  // Audio playback state (shared with Summaries subtab)
   const [speakingId, setSpeakingId] = useState<string | null>(null);
 
   // Stop audio on unmount
@@ -88,7 +73,6 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
 
   const handleToggleSpeech = (targetId: string, textToSpeak: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Síntese de voz nativa não disponível neste navegador.');
       return;
     }
 
@@ -112,6 +96,71 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
+  const banca = selectedExam?.banca || profile?.targetBanca || 'Cebraspe';
+
+  const platformAdapter = useMemo(
+    () => ({
+      speak: (id: string, text: string) => handleToggleSpeech(id, text),
+      stopSpeak: () => {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        setSpeakingId(null);
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [speakingId]
+  );
+
+  const actionAdapter = useMemo(
+    () => ({
+      onNavigateTab: (tab: string) => {
+        onClose();
+        onNavigateTab(tab);
+      },
+      onStartDrill: () => {
+        onClose();
+        onNavigateTab('simulator');
+      },
+    }),
+    [onClose, onNavigateTab]
+  );
+
+  const studentContext = useMemo(
+    () => ({
+      name: profile?.name,
+      warName: profile?.warName,
+      targetExamTitle: profile?.targetExamTitle,
+      targetBanca: profile?.targetBanca,
+      weakSubject: profile?.weakSubject,
+      focusSubjects: profile?.focusSubjects,
+      metrics,
+    }),
+    [profile, metrics]
+  );
+
+  const examContext = useMemo(
+    () =>
+      selectedExam
+        ? {
+            title: selectedExam.title,
+            banca: selectedExam.banca,
+            daysRemaining: selectedExam.daysRemaining,
+          }
+        : undefined,
+    [selectedExam]
+  );
+
+  const agentChat = useAgentChat({
+    appOrigin: 'argus_main',
+    getAccessToken: () => useAuthStore.getState().token,
+    examContext,
+    studentProfile: studentContext,
+    initialWelcomeText: `**Tutor Jurídico Argus Ativo (${banca})**\n\nEstou calibrado para o edital **${selectedExam?.title || 'Concurso Público'}**. Pergunte qualquer prazo, artigo de lei, súmula ou peça um desafio rápido para receber:\n• **Resposta Direta**\n• **Base Legal / Jurisprudência**\n• **Pegadinha da Banca ${banca}**`,
+    actionAdapter,
+    platformAdapter,
+  });
+
   // Micro-summaries state
   const [summaries] = useState<MicroSummary[]>(INITIAL_MICRO_SUMMARIES);
   const [selectedSummary, setSelectedSummary] = useState<MicroSummary | null>(INITIAL_MICRO_SUMMARIES[0]);
@@ -126,103 +175,22 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
 
   const quickPrompts = [
     {
-      label: '🎯 Pegadinhas Cebraspe vs FGV',
-      prompt: 'Qual a principal diferença de malícia entre o modelo C/E do Cebraspe e os casos longos da FGV?'
+      label: `Pegadinhas ${banca} & teste rápido`,
+      prompt: `Me testa em uma pegadinha da ${banca}`,
     },
     {
-      label: '💡 Mnemônico Lei 8.112/90',
-      prompt: 'Gere os mnemônicos essenciais para não esquecer os prazos de posse e exercício da Lei 8.112/90.'
+      label: 'O que estudar hoje?',
+      prompt: 'O que estudar hoje?',
     },
     {
-      label: '⚖️ Súmula Vinculante 57 STF',
-      prompt: 'Explique em 3 pontos como o STF aplica a imunidade tributária de livros digitais (SV 57) e como a FGV cobra isso.'
+      label: 'Art. 5º CF/88 e armadilhas',
+      prompt: 'O que diz o art. 5º da CF/88 e quais as pegadinhas?',
     },
     {
-      label: '🛡️ Nova LIA (Lei 14.230)',
-      prompt: 'Quais as 3 alterações mais fatais da reforma da Lei de Improbidade Administrativa que as bancas estão usando como distratores?'
-    }
+      label: 'Criar flashcard Lei 8.112/90',
+      prompt: 'Transforma em flashcard: prazos de posse (30d) e exercício (15d) na Lei 8.112/90',
+    },
   ];
-
-  const handleSendPrompt = async (textToSend?: string) => {
-    const query = textToSend || inputQuery;
-    if (!query.trim()) return;
-
-    const userMsg: CopilotMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: query,
-      timestamp: 'Agora'
-    };
-
-    setMessages(prev => [...prev, userMsg]);
-    if (!textToSend) setInputQuery('');
-    setActiveSubTab('chat');
-    setIsTyping(true);
-
-    // Chama a API do Tutor IA (/api/copilot)
-    try {
-      const res = await fetch('/api/copilot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query,
-          studentProfile: profile,
-          examContext: selectedExam,
-          history: messages.slice(-4)
-        })
-      });
-
-      if (!res.ok) {
-        throw new Error('Falha ao comunicar com o Tutor IA');
-      }
-
-      const data = await res.json();
-      const replyText = data.text || data.reply || 'Aqui está a explicação solicitada.';
-      const actionObj = data.quickAction || (data.recommendedAction ? {
-        label: data.recommendedAction.label || 'Ver no Simulador',
-        actionTab: data.recommendedAction.tab || 'simulator'
-      } : undefined);
-      
-      const botMsg: CopilotMessage = {
-        id: `bot-${Date.now()}`,
-        sender: 'assistant',
-        text: replyText,
-        timestamp: 'Agora',
-        quickAction: actionObj ? {
-          label: actionObj.label || 'Treinar no Simulador',
-          actionTab: actionObj.actionTab || actionObj.tab || 'simulator'
-        } : undefined
-      };
-
-      setMessages(prev => [...prev, botMsg]);
-      setIsTyping(false);
-    } catch (err) {
-      console.error('Erro na resposta do copiloto:', err);
-      
-      // Fallback cognitivo local
-      let botResponse = `Pela ótica da banca **${selectedExam?.banca || 'examinadora'}**, a questão fundamental aqui é a precisão na letra da lei e a jurisprudência pacificada dos tribunais superiores.`;
-      let actionRecommendation: { label: string; actionTab: string } | undefined = undefined;
-
-      if (query.toLowerCase().includes('posse') || query.toLowerCase().includes('8.112')) {
-        botResponse = `📌 **Lei 8.112/90 — Prazos Críticos de Validação:**\n\n1. **Nomeação -> Posse:** 30 dias improrrogáveis (art. 13, § 1º).\n2. **Posse -> Exercício:** 15 dias improrrogáveis (art. 15, § 1º).\n\n⚠️ **Armadilha clássica da banca:** Inverter os prazos (dizer 15 para posse e 30 para exercício) ou dizer que a posse pode ser prorrogada por requerimento. Não caia nisso!`;
-        actionRecommendation = { label: 'Praticar Lei 8.112 no Simulador', actionTab: 'simulator' };
-      } else if (query.toLowerCase().includes('cebraspe') || query.toLowerCase().includes('fgv')) {
-        botResponse = `🔍 **Diferença de Perfil Tático:**\n\n• **Cebraspe (C/E):** Busca a palavra absoluta (*sempre*, *nunca*, *exclusivamente*) para invalidar itens. O erro anula um acerto (Fator de Correção).\n• **FGV (Múltipla Escolha):** Cria enunciados com historinhas fáticas complexas onde 3 alternativas parecem certas, mas uma traz uma exceção doutrinária sutil.\n\n🎯 **Estratégia:** No Cebraspe, chute consciente apenas se eliminar 50% da dúvida. Na FGV, leia primeiro o comando final da questão antes do caso fático.`;
-        actionRecommendation = { label: 'Treinar Distratores de Banca', actionTab: 'distratores' };
-      }
-
-      const botMsg: CopilotMessage = {
-        id: `bot-${Date.now()}`,
-        sender: 'assistant',
-        text: botResponse,
-        timestamp: 'Agora',
-        quickAction: actionRecommendation
-      };
-
-      setMessages(prev => [...prev, botMsg]);
-      setIsTyping(false);
-    }
-  };
 
   if (!isOpen) return null;
 
@@ -259,7 +227,7 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
   return (
     <aside 
       aria-label="Copiloto de estudos"
-      className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[80] w-auto sm:w-[450px] md:w-[480px] h-[min(640px,85dvh)] max-h-[85dvh] bg-white/98 dark:bg-[#0c1427]/98 border border-slate-200 dark:border-indigo-500/30 rounded-3xl shadow-2xl shadow-slate-900/20 dark:shadow-black/80 flex flex-col backdrop-blur-2xl animate-slideUp overflow-hidden"
+      className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[80] w-auto sm:w-[450px] md:w-[480px] h-[min(640px,85dvh)] max-h-[85dvh] bg-white dark:bg-[#0c1427] border border-slate-200 dark:border-indigo-500/30 rounded-3xl shadow-2xl shadow-slate-900/20 dark:shadow-black/80 flex flex-col backdrop-blur-2xl animate-slideUp overflow-hidden"
     >
       {/* Companion Header */}
       <div className="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/40 dark:from-indigo-950/40 dark:via-[#0c1427] dark:to-slate-900/40 shrink-0">
@@ -284,8 +252,16 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
           </div>
         </div>
 
-        {/* Header Action Buttons (Minimize & Close) */}
+        {/* Header Action Buttons (Fullscreen /tutor, Minimize & Close) */}
         <div className="flex items-center gap-1 shrink-0">
+          <a
+            href="/tutor"
+            aria-label="Abrir Argus Tutor em tela cheia"
+            title="Abrir Argus Tutor em tela cheia"
+            className="w-10 h-10 sm:w-8 sm:h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-cyan-300 transition-all cursor-pointer"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </a>
           <button
             onClick={() => setIsMinimized(true)}
             aria-label="Minimizar copiloto"
@@ -347,7 +323,13 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
       </div>
 
       {/* Companion Body Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div
+        className={`flex-1 min-h-0 ${
+          activeSubTab === 'chat'
+            ? 'flex flex-col overflow-hidden'
+            : 'overflow-y-auto p-4 space-y-4'
+        }`}
+      >
         
         {/* SUBTAB 1: MISSÃO DO DIA (WAZE DOS ESTUDOS) */}
         {activeSubTab === 'mission' && (
@@ -457,147 +439,23 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
           </div>
         )}
 
-        {/* SUBTAB 2: CHAT COGNITIVO TIRA-DÚVIDAS */}
+        {/* SUBTAB 2: CHAT COGNITIVO TIRA-DÚVIDAS (Módulo Compartilhado agent-ui) */}
         {activeSubTab === 'chat' && (
-          <div className="space-y-3 flex flex-col h-full animate-fadeIn">
-            
-            {/* Quick Prompt Chips */}
-            <div className="space-y-1.5">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-black tracking-wider">
-                Dúvidas Rápidas da Banca:
-              </span>
-              <div className="grid grid-cols-1 gap-1.5">
-                {quickPrompts.map((qp, i) => (
-                  <button
-                    key={i}
-                    onClick={() => handleSendPrompt(qp.prompt)}
-                    className="text-left px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] hover:bg-blue-50 dark:hover:bg-blue-500/10 border border-slate-200 dark:border-white/5 hover:border-blue-400/40 text-slate-700 dark:text-slate-200 text-xs transition-all flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="truncate">{qp.label}</span>
-                    <ArrowRight className="w-3 h-3 text-slate-400 shrink-0 ml-1.5" />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Messages Thread */}
-            <div className="space-y-2.5 pt-1">
-              {messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
-                >
-                  <div
-                    className={`max-w-[92%] p-3 rounded-2xl text-xs leading-relaxed ${
-                      m.sender === 'user'
-                        ? 'bg-blue-600 text-white rounded-br-none shadow-sm'
-                        : 'bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 rounded-bl-none shadow-xs'
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      {m.text
-                        .split(/\n+/)
-                        .map((rawLine) => rawLine.trim())
-                        .filter((line) => line && line !== '---')
-                        .map((line, lIdx) => {
-                          const cleanHeading = line.replace(/^#{1,4}\s*/, '');
-                          const isHeading = /^#{1,4}\s+/.test(line) || /^\*\*(Resposta Direta|Fundamentação|Base Legal|Como cai na prova)[^*]*\*\*$/i.test(line);
-                          const isQuote = line.startsWith('>');
-                          const isTrap = /^(⚠️|⚠|\*\*Como cai|\*\*Pegadinha|\*\*Armadilha)/i.test(line);
-                          const isBullet = /^[•*-]\s+|^\d+\.\s+/.test(line);
-
-                          const renderBoldInline = (str: string) =>
-                            str.split(/(\*\*[^*]+\*\*)/g).map((part, pIdx) =>
-                              part.startsWith('**') && part.endsWith('**') ? (
-                                <strong key={pIdx} className={m.sender === 'user' ? 'font-black text-white' : 'font-extrabold text-slate-950 dark:text-white'}>
-                                  {part.slice(2, -2)}
-                                </strong>
-                              ) : (
-                                <React.Fragment key={pIdx}>{part.replace(/\*/g, '')}</React.Fragment>
-                              )
-                            );
-
-                          if (m.sender === 'user') {
-                            return <p key={lIdx}>{renderBoldInline(line)}</p>;
-                          }
-                          if (isHeading) {
-                            return (
-                              <h4 key={lIdx} className="text-xs font-black uppercase tracking-wide text-indigo-700 dark:text-cyan-300 pt-1">
-                                {cleanHeading.replace(/\*\*/g, '')}
-                              </h4>
-                            );
-                          }
-                          if (isQuote) {
-                            return (
-                              <blockquote key={lIdx} className="p-2.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/50 border-l-3 border-indigo-500 text-[11.5px] italic text-indigo-950 dark:text-indigo-200">
-                                {renderBoldInline(line.replace(/^>\s*/, ''))}
-                              </blockquote>
-                            );
-                          }
-                          if (isTrap) {
-                            return (
-                              <div key={lIdx} className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300/70 dark:border-amber-500/40 text-[11.5px] text-amber-950 dark:text-amber-200">
-                                {renderBoldInline(line)}
-                              </div>
-                            );
-                          }
-                          if (isBullet) {
-                            return (
-                              <div key={lIdx} className="flex items-start gap-1.5 pl-0.5">
-                                <span className="text-blue-600 dark:text-cyan-400 font-black mt-0.5">•</span>
-                                <span className="flex-1">{renderBoldInline(line.replace(/^[•*-]\s+/, ''))}</span>
-                              </div>
-                            );
-                          }
-                          return <p key={lIdx} className="leading-relaxed">{renderBoldInline(line)}</p>;
-                        })}
-                    </div>
-
-                    {m.sender === 'assistant' && (
-                      <div className="mt-2 pt-2 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-                        <button
-                          onClick={() => handleToggleSpeech(m.id, m.text)}
-                          className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border transition-all cursor-pointer ${
-                            speakingId === m.id
-                              ? 'bg-blue-600 text-white border-blue-500 animate-pulse'
-                              : 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30'
-                          }`}
-                          title={speakingId === m.id ? 'Pausar áudio' : 'Ouvir resposta'}
-                        >
-                          {speakingId === m.id ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-                          <span>{speakingId === m.id ? 'Pausar' : 'Ouvir'}</span>
-                        </button>
-
-                        {m.quickAction && (
-                          <button
-                            onClick={() => {
-                              onClose();
-                              onNavigateTab(m.quickAction!.actionTab);
-                            }}
-                            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 text-[10px] font-black cursor-pointer"
-                          >
-                            <span>{m.quickAction.label}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <span className="text-[10px] text-slate-400 mt-0.5 px-1 font-mono">
-                    {m.timestamp}
-                  </span>
-                </div>
-              ))}
-
-              {isTyping && (
-                <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-cyan-400 p-2 font-medium">
-                  <Sparkles className="w-3.5 h-3.5 animate-spin" />
-                  <span>{copilotName} analisando banca e jurisprudência...</span>
-                </div>
-              )}
-            </div>
-
-          </div>
+          <AgentChatView
+            variant="drawer"
+            assistantName={copilotName}
+            banca={banca}
+            messages={agentChat.messages}
+            isTyping={agentChat.isTyping}
+            quota={agentChat.quota}
+            speakingId={speakingId}
+            onSend={(q) => {
+              void agentChat.sendMessage(q);
+            }}
+            onToggleSpeech={handleToggleSpeech}
+            actionAdapter={actionAdapter}
+            quickPrompts={quickPrompts}
+          />
         )}
 
         {/* SUBTAB 3: MICRO-RESUMOS TEÓRICOS */}
@@ -703,30 +561,6 @@ export const AICopilotDrawer: React.FC<AICopilotDrawerProps> = ({
         )}
 
       </div>
-
-      {/* Bottom Input Area for Chat */}
-      {activeSubTab === 'chat' && (
-        <div className="p-3 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0c1427] shrink-0">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={inputQuery}
-              onChange={(e) => setInputQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSendPrompt()}
-              placeholder="Tire sua dúvida com a banca..."
-              className="flex-1 bg-slate-50 dark:bg-black/30 border border-slate-300 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-blue-500"
-            />
-            <button
-              onClick={() => handleSendPrompt()}
-              disabled={!inputQuery.trim()}
-              className="p-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all shadow-md shadow-blue-600/30 cursor-pointer"
-              title="Enviar pergunta"
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
 
     </aside>
   );

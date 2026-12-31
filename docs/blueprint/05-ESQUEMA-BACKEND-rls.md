@@ -43,12 +43,14 @@ erDiagram
 | `public.admin_allowlist` | PK `id` (`UUID`); FK ops `user_id -> auth.users.id` | `user_id`, `email`, `role` (`admin` \| `secops`), `is_active`, `created_at` | Allowlist server-only de administradores (nunca gravável por cliente). |
 | `public.security_audit_logs` | PK `id` (`TEXT`) | `event_type`, `severity`, `source_ip`, `user_id`, `actor_email`, `route`, `details (JSONB)`, `created_at` | Logs append-only de segurança (SIEM persistente). |
 | `public.rate_limit_counters` | PK `rate_key` (`TEXT`) | `request_count`, `reset_at` | Contadores distribuídos para RPC `increment_rate_limit`. |
+| `public.agent_conversations` | PK `id` (`UUID`); FK `user_id -> profiles.id` | `app_origin` (`argus_main` \| `argus_mobile` \| `argus_agent` \| `argus_agent_mobile`), `title`, `exam_context (JSONB)`, `is_deleted`, `deleted_at`, `updated_at` | Threads sincronizadas cross-app e cross-device (Web + Mobile) do Agente de IA (Soft Delete obrigatório). |
+| `public.agent_messages` | PK `id` (`UUID`); FKs `conversation_id -> agent_conversations.id`, `user_id -> profiles.id` | `role` (`user` \| `assistant` \| `tool`), `content`, `tool_calls (JSONB)`, `model_used`, `created_at` | Histórico persistente de mensagens e invocações de tools. |
 
 ### 2.1. Triggers de Integridade & Segurança
 1. **`on_auth_user_created` -> `public.handle_new_user()`:** Cria automaticamente a linha correspondente em `public.profiles` após signup no Supabase Auth.
 2. **`trg_protect_profile_subscription` -> `public.protect_profile_subscription_fields()`:** Em `BEFORE UPDATE ON public.profiles`, bloqueia qualquer alteração de `subscription_tier`, `subscription_status` ou manipulação indevida de `daily_ai_requests_count` quando a sessão não for `service_role`, `postgres` ou `supabase_admin`. Impede elevação fraudulenta de plano pelo client.
 
-### 2.2. Índices de Performance (14 Índices Verificados)
+### 2.2. Índices de Performance (16 Índices Verificados)
 - `idx_flashcards_user_review` `(user_id, next_review_date)`
 - `idx_attempts_user_analytics` `(user_id, is_correct, answered_at DESC)`
 - `idx_attempts_question` `(question_id)`
@@ -63,12 +65,14 @@ erDiagram
 - `idx_transactions_external_id` `(external_id)`
 - `idx_profiles_email` `(email)`
 - `idx_exam_notices_user` `(user_id)`
+- `idx_agent_conversations_user_active` `(user_id, updated_at DESC) WHERE is_deleted = false`
+- `idx_agent_messages_conv_created` `(conversation_id, created_at ASC)`
 
 ---
 
 ## 3. Matriz de Regras de Acesso (Row-Level Security — RLS)
 
-Todas as **13 tabelas** possuem `ENABLE ROW LEVEL SECURITY` ativo no `supabase/schema.sql`:
+Todas as **15 tabelas** possuem `ENABLE ROW LEVEL SECURITY` ativo no `supabase/schema.sql`:
 
 | Tabela | Política Aplicada (`supabase/schema.sql`) | Quem lê (`SELECT`) | Quem escreve (`INSERT` / `UPDATE` / `DELETE`) |
 | :--- | :--- | :--- | :--- |
@@ -85,6 +89,8 @@ Todas as **13 tabelas** possuem `ENABLE ROW LEVEL SECURITY` ativo no `supabase/s
 | `admin_allowlist` | `"Service role manages admin allowlist"` | Exclusivo `service_role` | Exclusivo `service_role` / SQL Editor. |
 | `security_audit_logs` | `"Service role manages security audit logs"` | Exclusivo `service_role` | Append-only exclusivo `service_role`. |
 | `rate_limit_counters` | `"Service role manages rate limit counters"` | Exclusivo `service_role` | Exclusivo `service_role` / RPC `increment_rate_limit`. |
+| `agent_conversations` | Owner `SELECT` (`is_deleted = false`), `INSERT`, `UPDATE` (`auth.uid() = user_id`) + `service_role` | Apenas dono (`is_deleted = false`) + `service_role` | Dono cria/edita (Soft Delete); **sem `DELETE` físico** para clientes. |
+| `agent_messages` | Owner `SELECT`, `INSERT`, `UPDATE` (`auth.uid() = user_id`) + `service_role` | Apenas dono + `service_role` | Dono cria/edita; **sem `DELETE` físico** para clientes. |
 
 ---
 
@@ -102,7 +108,10 @@ Todas as **13 tabelas** possuem `ENABLE ROW LEVEL SECURITY` ativo no `supabase/s
 | `/api/edital/jobs` & `/api/edital/jobs/[id]` | `POST`, `GET` | Enfileiramento e consulta de jobs assíncronos de parsing (`src/lib/queue/jobManager.ts`). |
 | `/api/questions` | `GET` | Consulta filtrada ao banco de questões. |
 | `/api/diagnosis` | `POST` | Diagnóstico cognitivo de erro (Quota -> Cache L1/L2 -> Gemini -> Fallback). |
-| `/api/copilot` | `POST` | Chat contextual do Tutor IA. |
+| `/api/copilot` | `POST` | Chat contextual legado do Tutor IA (mantido como alias retrocompatível). |
+| `/api/agent/chat` | `OPTIONS`, `POST` | Backend unificado do Agente (Argus principal + Spin-off): CORS allowlist, Bearer JWT (`resolveServerUserSession`), quota por plano em `profiles`, 5 tools e persistência cross-app. |
+| `/api/agent/conversations` | `OPTIONS`, `GET`, `DELETE` | Listagem de threads ativas (`is_deleted = false`) e arquivamento via Soft Delete (`UPDATE is_deleted = true`). |
+| `/api/agent/conversations/[id]/messages` | `OPTIONS`, `GET` | Histórico ordenado (`created_at ASC`) de mensagens de uma thread ativa do usuário autenticado (sincronização cross-device Web + Mobile). |
 | `/api/discursive` | `POST` | Avaliação estruturada de redações e peças OAB por critérios e linha-a-linha. |
 | `/api/oral-exam` | `POST` | Avaliação estruturada de sustentação oral por banca (Magistratura, MP, DPE, Delegado, CACD, Cartórios) com Gemini Free-Tier + fallback determinístico. |
 | `/api/generate-question` | `POST` | Geração de questões inéditas calibradas por banca (8 bancas) e disciplina via Gemini Free-Tier com fallback local. |

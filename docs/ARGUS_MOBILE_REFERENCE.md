@@ -231,6 +231,28 @@ Content-Type: application/json
 
 ---
 
+### 3.3b Agente Unificado Cross-Device (`Argus-Mobile` + `Argus Tutor`)
+
+> O endpoint legado `POST /api/copilot` permanece ativo para retrocompatibilidade. Novos fluxos de `DevByronKing/Argus-Mobile` (Expo React Native) devem migrar para `/api/agent/*` usando o hook compartilhado sem DOM `useAgentChat` (`src/modules/agent-core/useAgentChat.ts`).
+
+**Headers obrigatórios:**
+```
+Authorization: Bearer {supabase_jwt}
+Content-Type: application/json
+X-Argus-App-Origin: argus_mobile   // ou "argus_agent_mobile" (spin-off mobile)
+```
+
+| Endpoint | Métodos | Função |
+| :--- | :--- | :--- |
+| `/api/agent/chat` | `OPTIONS`, `POST` | Envia turno do aluno com `appOrigin` (`argus_mobile` \| `argus_agent_mobile`), valida quota por plano no servidor (`429 AGENT_QUOTA_EXCEEDED`), executa as 5 tools (`get_today_briefing`, `lookup_law_and_traps`, `start_trap_drill`, `save_flashcard_sm2`, `diagnose_error_cached`) e persiste em `agent_conversations`/`agent_messages`. |
+| `/api/agent/conversations` | `OPTIONS`, `GET`, `DELETE` | Lista threads ativas (`is_deleted = false`) do usuário autenticado (Web + Mobile unificados) ou arquiva via Soft Delete (`UPDATE is_deleted = true`). |
+| `/api/agent/conversations/[id]/messages` | `OPTIONS`, `GET` | Retorna histórico ordenado (`created_at ASC`) de uma thread pertencente ao usuário, permitindo continuar no mobile conversas iniciadas em `/tutor` ou no drawer web. |
+
+- **CORS nativo/dev liberado na allowlist:** `capacitor://localhost`, `ionic://localhost`, `http://localhost`, e em dev `http://localhost:8081` / `http://localhost:19006`.
+- **Assinatura & Lojas (Apple 3.1.1 / Google Play Billing):** Compras digitais no app nativo seguem as regras de faturamento da loja; assinantes ativos no Argus Web já desbloqueiam automaticamente as mesmas quotas diárias do agente no mobile via `profiles.subscription_tier`.
+
+---
+
 ### 3.4 Redação & Discursivas
 
 #### `POST /api/discursive`

@@ -208,6 +208,7 @@ export async function middleware(request: NextRequest) {
     else if (pathname.startsWith('/api/admin')) profile = 'admin';
     else if (
       pathname.startsWith('/api/copilot') ||
+      pathname.startsWith('/api/agent') ||
       pathname.startsWith('/api/discursive') ||
       pathname.startsWith('/api/oral-exam') ||
       pathname.startsWith('/api/generate-question')
@@ -233,6 +234,7 @@ export async function middleware(request: NextRequest) {
   const isPublicRoute = 
     pathname === '/' ||
     pathname.startsWith('/startup') ||
+    pathname.startsWith('/tutor') ||
     pathname.startsWith('/auth') ||
     pathname.startsWith('/redefinir-senha') ||
     pathname.startsWith('/reset-password') ||
@@ -242,6 +244,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api/webhooks') ||
     pathname.startsWith('/api/welcome-email') ||
     pathname.startsWith('/api/copilot') ||
+    pathname.startsWith('/api/agent') ||
     pathname.startsWith('/api/diagnosis') ||
     pathname.startsWith('/api/retention') ||
     pathname.startsWith('/edital') ||
