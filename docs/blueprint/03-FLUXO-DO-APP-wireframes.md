@@ -11,6 +11,7 @@
 | Rota | Arquivo | Tipo / Acesso | Função |
 | :--- | :--- | :--- | :--- |
 | `/` | `src/app/page.tsx` | Pública (SPA Shell) | Carrega `ArgusApp` (Landing + Workspace completo controlado por `activeTab`). |
+| `/tutor` | `src/app/tutor/page.tsx` | Pública (Spin-off MVP) | Carrega `ArgusTutorApp` (shell standalone chat-first do **Argus Tutor**, consumindo `useAgentChat` + `AgentChatView` e `/api/agent/*` com identidade Cyan/Teal). |
 | `/startup` | `src/app/startup/page.tsx` | Institucional / Pública | Site institucional da startup Argus Tecnologia Educacional para programas de aceleração, créditos cloud e parcerias. |
 | `/edital/[slug]` | `src/app/edital/[slug]/page.tsx` | Pública (SEO Programático) | Página específica por concurso/edital para captação orgânica e formulário de leads (`POST /api/leads`). |
 | `/auth/callback` | `src/app/auth/callback/page.tsx` | Pública (Auth Callback) | Recebe retorno do Supabase Auth (Google OAuth / Magic Link OTP) e conclui sessão. |

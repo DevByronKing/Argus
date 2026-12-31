@@ -2,7 +2,7 @@
 
 > **Documento 01 de 06 — Blueprint Fundacional do Produto**  
 > **Escopo:** Definição do problema, público-alvo, escopo funcional (`IN-SCOPE`), métricas de ativação e fronteiras explícitas de exclusão (`OUT-OF-SCOPE / Explicitly Rejected`).  
-> **Specs Modulares Complementares:** [`PRD-01` (Simulador)](../../specs/PRD-01-study-simulator.md) • [`PRD-02` (Onboarding)](../../specs/PRD-02-onboarding-activation.md) • [`PRD-03` (Guardrails)](../../specs/PRD-03-guardrails-data-safety.md)
+> **Specs Modulares Complementares:** [`PRD-01` (Simulador)](../../specs/PRD-01-study-simulator.md) • [`PRD-02` (Onboarding)](../../specs/PRD-02-onboarding-activation.md) • [`PRD-03` (Guardrails)](../../specs/PRD-03-guardrails-data-safety.md) • [`PRD-home-inicio` (Aba Início)](../../specs/PRD-home-inicio.md) • [`PRD-agent-spinoff` (Argus Tutor Spin-off)](../../specs/PRD-agent-spinoff.md)
 
 ---
 
