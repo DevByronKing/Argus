@@ -6,6 +6,10 @@ const PRODUCTION_AGENT_ORIGINS = [
   'capacitor://localhost',
   'ionic://localhost',
   'http://localhost',
+  'http://localhost:8081',
+  'http://localhost:19006',
+  'http://127.0.0.1:8081',
+  'http://127.0.0.1:19006',
 ];
 
 const DEV_AGENT_ORIGINS = [
@@ -13,8 +17,6 @@ const DEV_AGENT_ORIGINS = [
   'http://localhost:3001',
   'http://127.0.0.1:3000',
   'http://127.0.0.1:3001',
-  'http://localhost:8081',
-  'http://localhost:19006',
 ];
 
 function normalizeOrigin(raw?: string | null): string | null {

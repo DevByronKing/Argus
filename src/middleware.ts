@@ -16,6 +16,7 @@ import {
   isValidJwtStructure,
   constantTimeEqualStrings,
 } from '@/lib/signedAccessToken';
+import { resolveAgentCorsHeaders } from '@/modules/agent-core/cors';
 
 // Rotas comuns de varredura automatizada (scanners de vulnerabilidades, WordPress, phpMyAdmin e painéis expostos)
 const BOT_PROBE_PATHS = [
@@ -199,7 +200,21 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 5. Rate Limiting por Perfil nos Endpoints de API
+  // 5. CORS estrito + Rate Limiting por Perfil nos Endpoints de API
+  const apiCorsHeaders = pathname.startsWith('/api/')
+    ? resolveAgentCorsHeaders(request.headers.get('origin'))
+    : null;
+
+  if (pathname.startsWith('/api/') && request.method === 'OPTIONS') {
+    const preflight = new NextResponse(null, { status: 204 });
+    if (apiCorsHeaders) {
+      for (const [key, value] of Object.entries(apiCorsHeaders)) {
+        preflight.headers.set(key, value);
+      }
+    }
+    return applySecurityHeaders(preflight);
+  }
+
   if (pathname.startsWith('/api/')) {
     let profile: 'auth' | 'admin' | 'ai' | 'checkout' | 'password_reset' | 'general' = 'general';
     if (pathname.startsWith('/api/auth/forgot-password')) profile = 'password_reset';
@@ -226,6 +241,11 @@ export async function middleware(request: NextRequest) {
         { status: 429 }
       );
       rateLimitResponse.headers.set('Retry-After', '60');
+      if (apiCorsHeaders) {
+        for (const [key, value] of Object.entries(apiCorsHeaders)) {
+          rateLimitResponse.headers.set(key, value);
+        }
+      }
       return applySecurityHeaders(rateLimitResponse);
     }
   }
@@ -286,6 +306,11 @@ export async function middleware(request: NextRequest) {
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
       });
+    }
+    if (apiCorsHeaders) {
+      for (const [key, value] of Object.entries(apiCorsHeaders)) {
+        res.headers.set(key, value);
+      }
     }
     return applySecurityHeaders(res);
   };
